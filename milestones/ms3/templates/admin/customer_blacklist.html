@@ -1,180 +1,114 @@
-
 {% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_ui.html' import admin_header %}
 
 {% block title %}Customer Blacklist | MAGYM Logistics{% endblock %}
 
 {% block content %}
-
 <div class="space-y-8">
 
-    <!-- Page Header -->
-    <div>
-        <a href="{{ url_for('admin.home') }}" class="btn btn-ghost btn-sm mb-3">
-            ← Back to Dashboard
-        </a>
-
-        <h1 class="text-3xl font-bold">Customer Blacklist</h1>
-
-        <p class="text-base-content/60 mt-2">
-            Manage blacklisted customers and restore their accounts.
-        </p>
-    </div>
+    {{ admin_header('Customer blacklist', 'Manage blacklisted customers and restore their accounts.', 'ban', 'tone-rose') }}
 
     <!-- Blacklist Customer Form -->
-    <div class="bg-base-100 rounded-2xl shadow-sm border border-base-300 p-6">
-
+    <section class="panel panel-pad" data-reveal>
         <div class="mb-6">
-            <h2 class="text-xl font-bold">Blacklist a Customer</h2>
-            <p class="text-sm text-base-content/60 mt-1">
-                Select a customer and provide a reason for blacklisting.
-            </p>
+            <h2 class="section-title">Blacklist a customer</h2>
+            <p class="text-sm text-base-content/60 mt-1">Select a customer and provide a reason for blacklisting.</p>
         </div>
 
-        <form method="POST" action="{{ url_for('admin.blacklist_customer') }}">
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                <div>
-                    <label class="label">
-                        <span class="label-text font-semibold">Customer *</span>
-                    </label>
-
-                    <select name="customer_id" required
-                            class="select select-bordered w-full">
+        <form method="POST" action="{{ url_for('admin.blacklist_customer') }}"
+              data-confirm="The customer will not be able to check out or place new orders until you lift the blacklist. Only you, the admin who blacklisted them, can lift it."
+              data-confirm-title="Blacklist this customer?" data-confirm-ok="Yes, blacklist">
+            <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto] gap-4 items-end">
+                <label>
+                    <span class="field-label">Customer *</span>
+                    <select name="customer_id" required class="select select-bordered w-full">
                         <option value="">Select a customer</option>
-
                         {% for customer in customers %}
                             <option value="{{ customer.customer_id }}">
                                 {{ customer.first_name }} {{ customer.last_name }}
                                 (ID: {{ customer.customer_id }})
                             </option>
                         {% endfor %}
-
                     </select>
-                </div>
-
-                <div>
-                    <label class="label">
-                        <span class="label-text font-semibold">Reason *</span>
-                    </label>
-
-                    <input type="text"
-                           name="reason"
-                           maxlength="255"
-                           required
-                           class="input input-bordered w-full"
-                           placeholder="Enter reason for blacklisting">
-                </div>
-
+                </label>
+                <label>
+                    <span class="field-label">Reason *</span>
+                    <input type="text" name="reason" maxlength="255" required class="input input-bordered w-full" placeholder="Enter reason for blacklisting">
+                </label>
+                <button type="submit" class="btn btn-error">{{ icon('ban', 'w-4 h-4') }} Blacklist customer</button>
             </div>
-
-            <div class="mt-6 flex justify-end">
-                <button type="submit" class="btn btn-error">
-                    Blacklist Customer
-                </button>
-            </div>
-
         </form>
-    </div>
+    </section>
 
     <!-- Blacklisted Customers -->
-    <div class="bg-base-100 rounded-2xl shadow-sm border border-base-300 p-6">
-
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
-
+    <section class="panel panel-pad" data-reveal>
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
             <div>
-                <h2 class="text-xl font-bold">Blacklisted Customers</h2>
-                <p class="text-sm text-base-content/60 mt-1">
-                    Customers whose accounts are currently blacklisted.
-                </p>
+                <h2 class="section-title">Blacklisted customers</h2>
+                <p class="text-sm text-base-content/60 mt-1">Customers whose accounts are currently blacklisted.</p>
             </div>
-
-            <span class="badge badge-error badge-lg">
-                {{ blacklisted_customers|length }} Blacklisted
-            </span>
-
+            <span class="chip chip-error !text-sm !py-1.5 !px-3"><span data-count>{{ blacklisted_customers|length }}</span> blacklisted</span>
         </div>
 
-        <div class="overflow-x-auto">
-
-            <table class="table table-zebra">
-
+        <div class="overflow-x-auto -mx-2 px-2">
+            <table class="table-pro">
                 <thead>
                     <tr>
-                        <th>Customer ID</th>
-                        <th>Customer Name</th>
+                        <th>ID</th>
+                        <th>Customer</th>
                         <th>Username</th>
                         <th>Reason</th>
-                        <th>Blacklisted By</th>
+                        <th>Blacklisted by</th>
                         <th>Action</th>
                     </tr>
                 </thead>
-
-                <tbody>
-
+                <tbody data-stagger="60" data-delay="200">
                     {% for customer in blacklisted_customers %}
-
                     <tr>
-                        <td>{{ customer.customer_id }}</td>
-
-                        <td class="font-semibold">
-                            {{ customer.first_name }} {{ customer.last_name }}
+                        <td><span class="id-pill">#{{ customer.customer_id }}</span></td>
+                        <td>
+                            <span class="inline-flex items-center gap-2 font-bold">
+                                <span class="w-8 h-8 rounded-full grid place-items-center text-[.7rem] font-extrabold tone-rose">{{ customer.first_name[:1] }}{{ customer.last_name[:1] }}</span>
+                                {{ customer.first_name }} {{ customer.last_name }}
+                            </span>
                         </td>
-
-                        <td>{{ customer.username }}</td>
-
-                        <td class="max-w-xs whitespace-normal">
-                            {{ customer.reason }}
+                        <td class="text-base-content/70">@{{ customer.username }}</td>
+                        <td class="max-w-xs whitespace-normal text-sm">{{ customer.reason }}</td>
+                        <td>
+                            {% if customer.admin_id == session.get('user_id') %}
+                                <span class="chip chip-primary">{{ icon('user', 'w-3.5 h-3.5') }}You</span>
+                            {% else %}
+                                <span class="id-pill">Admin #{{ customer.admin_id }}</span>
+                            {% endif %}
                         </td>
-
-                        <td>{{ customer.admin_id }}</td>
-
                         <td>
                             {% if customer.admin_id == session.get('user_id') %}
                                 <form method="POST"
                                       action="{{ url_for('admin.lift_customer_blacklist', customer_id=customer.customer_id) }}"
-                                      onsubmit="return confirm('Are you sure you want to restore this customer account?');">
-
-                                    <button type="submit" class="btn btn-success btn-sm">
-                                        Lift Blacklist
-                                    </button>
-
+                                      data-confirm="{{ customer.first_name }} {{ customer.last_name }}'s account will be restored and they can order again."
+                                      data-confirm-title="Restore this account?" data-confirm-ok="Yes, lift blacklist" data-confirm-tone="success">
+                                    <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('rotate-ccw', 'w-4 h-4') }} Lift blacklist</button>
                                 </form>
                             {% else %}
-                                <span class="text-xs text-base-content/50">
-                                    Only the original admin can lift
-                                </span>
+                                <span class="text-xs text-base-content/50 flex items-center gap-1.5">{{ icon('lock', 'w-3.5 h-3.5') }} Only the original admin can lift</span>
                             {% endif %}
                         </td>
                     </tr>
-
                     {% else %}
-
                     <tr>
-                        <td colspan="6" class="text-center py-12">
-
-                            <div class="text-4xl mb-3">✅</div>
-
-                            <p class="font-semibold">
-                                No blacklisted customers
-                            </p>
-
-                            <p class="text-sm text-base-content/50 mt-1">
-                                All customer accounts are currently active.
-                            </p>
-
+                        <td colspan="6">
+                            <div class="empty">
+                                <div class="empty-art">{{ icon('shield-check', 'w-9 h-9', 1.6) }}</div>
+                                <p class="font-display text-xl font-bold">No blacklisted customers</p>
+                                <p class="text-sm text-base-content/55 mt-1">All customer accounts are currently active.</p>
+                            </div>
                         </td>
                     </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-    </div>
-
+    </section>
 </div>
-
 {% endblock %}

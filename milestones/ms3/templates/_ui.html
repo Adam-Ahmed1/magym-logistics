@@ -1,0 +1,25 @@
+{# Small shared pieces for admin pages. #}
+{% from '_icons.html' import icon %}
+
+{% macro admin_header(title, subtitle, ic, tone='tone-saffron', back=True) -%}
+<header class="space-y-4" data-reveal>
+    {% if back %}
+    <a href="{{ url_for('admin.home') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-base-content/60 hover:text-base-content group">
+        <span class="w-8 h-8 rounded-xl grid place-items-center border border-base-300 bg-base-100 transition-transform group-hover:-translate-x-1">{{ icon('arrow-left', 'w-4 h-4') }}</span>
+        Back to dashboard
+    </a>
+    {% endif %}
+    <div class="flex items-center gap-4">
+        <span class="w-14 h-14 rounded-[1.1rem] grid place-items-center flex-none {{ tone }}">{{ icon(ic, 'w-7 h-7') }}</span>
+        <div>
+            <h1 class="page-title">{{ title }}</h1>
+            <p class="lede mt-1">{{ subtitle }}</p>
+        </div>
+    </div>
+</header>
+{%- endmacro %}
+
+{% macro initials_dot(name) -%}
+{% set parts = (name or '?').split() %}
+<span class="w-8 h-8 rounded-full grid place-items-center text-[.7rem] font-extrabold bg-base-200 border border-base-300 flex-none">{{ parts[0][:1] | upper }}{{ parts[-1][:1] | upper if parts | length > 1 }}</span>
+{%- endmacro %}

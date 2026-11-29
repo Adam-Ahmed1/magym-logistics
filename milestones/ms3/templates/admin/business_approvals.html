@@ -1,133 +1,75 @@
-
 {% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_ui.html' import admin_header, initials_dot %}
 
 {% block title %}Business Approvals | MAGYM Logistics{% endblock %}
 
 {% block content %}
+<div class="space-y-8">
 
-<div class="space-y-6">
+    {{ admin_header('Business approvals', 'Review pending business applications and decide whether to approve or reject them.', 'clipboard-check', 'tone-saffron') }}
 
-    <!-- Page Header -->
-    <div>
-        <a href="{{ url_for('admin.home') }}" class="btn btn-ghost btn-sm mb-3">
-            ← Back to Dashboard
-        </a>
-
-        <h1 class="text-3xl font-bold">Business Approvals</h1>
-
-        <p class="text-base-content/60 mt-2">
-            Review pending business applications and decide whether to approve or reject them.
-        </p>
-    </div>
-
-    <!-- Applications Table -->
-    <div class="bg-base-100 rounded-2xl shadow-sm border border-base-300 p-6">
-
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-5">
-
+    <!-- Applications -->
+    <section class="panel panel-pad" data-reveal>
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
             <div>
-                <h2 class="text-xl font-bold">Pending Applications</h2>
-
-                <p class="text-sm text-base-content/60">
-                    Businesses waiting for administrative review.
-                </p>
+                <h2 class="section-title">Pending applications</h2>
+                <p class="text-sm text-base-content/60 mt-1">Businesses waiting for administrative review.</p>
             </div>
-
-            <span class="badge badge-warning badge-lg">
-                {{ businesses|length }} Pending
-            </span>
-
+            <span class="chip chip-warning !text-sm !py-1.5 !px-3"><span class="dot {{ 'dot-live' if businesses }}"></span><span data-count>{{ businesses|length }}</span> pending</span>
         </div>
 
-        <div class="overflow-x-auto">
-
-            <table class="table table-zebra">
-
+        {% if businesses %}
+        <div class="overflow-x-auto -mx-2 px-2">
+            <table class="table-pro">
                 <thead>
                     <tr>
-                        <th>Business ID</th>
-                        <th>Business Name</th>
-                        <th>Business Type</th>
+                        <th>ID</th>
+                        <th>Business</th>
+                        <th>Type</th>
                         <th>Zone</th>
                         <th>Partner</th>
-                        <th>Actions</th>
+                        <th class="text-right">Decision</th>
                     </tr>
                 </thead>
-
-                <tbody>
-
+                <tbody data-stagger="60" data-delay="200">
                     {% for business in businesses %}
-
                     <tr>
-                        <td>{{ business.business_id }}</td>
-
-                        <td class="font-semibold">
-                            {{ business.business_name }}
-                        </td>
-
-                        <td>{{ business.business_type }}</td>
-
-                        <td>{{ business.zone_name }}</td>
-
-                        <td>{{ business.partner_name }}</td>
-
+                        <td><span class="id-pill">#{{ business.business_id }}</span></td>
+                        <td class="font-bold">{{ business.business_name }}</td>
                         <td>
-                            <div class="flex gap-2">
-
-                                <!-- Approve Form -->
-                                <form
-                                    action="{{ url_for('admin.approve_business', business_id=business.business_id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Are you sure you want to approve this business?');"
-                                >
-                                    <button type="submit" class="btn btn-success btn-xs">
-                                        Approve
-                                    </button>
+                            <span class="chip {{ 'chip-teal' if business.business_type == 'Pharmacy' else 'chip-primary' }}">
+                                {{ icon('pill' if business.business_type == 'Pharmacy' else 'utensils', 'w-3.5 h-3.5') }}{{ business.business_type }}
+                            </span>
+                        </td>
+                        <td><span class="inline-flex items-center gap-1.5 text-sm">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ business.zone_name }}</span></td>
+                        <td class="whitespace-nowrap"><span class="inline-flex items-center gap-2">{{ initials_dot(business.partner_name) }}{{ business.partner_name }}</span></td>
+                        <td>
+                            <div class="flex gap-2 justify-end">
+                                <form action="{{ url_for('admin.approve_business', business_id=business.business_id) }}" method="POST"
+                                      data-confirm="{{ business.business_name }} will become Active and can start taking orders from customers in {{ business.zone_name }}."
+                                      data-confirm-title="Approve {{ business.business_name }}?" data-confirm-ok="Yes, approve" data-confirm-tone="success">
+                                    <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('check', 'w-4 h-4', 2.6) }} Approve</button>
                                 </form>
-
-                                <!-- Reject Form -->
-                                <form
-                                    action="{{ url_for('admin.reject_business', business_id=business.business_id) }}"
-                                    method="POST"
-                                    onsubmit="return confirm('Are you sure you want to reject this business?');"
-                                >
-                                    <button type="submit" class="btn btn-error btn-xs">
-                                        Reject
-                                    </button>
+                                <form action="{{ url_for('admin.reject_business', business_id=business.business_id) }}" method="POST"
+                                      data-confirm="{{ business.business_name }} will be marked Rejected. The partner will need to register the business again."
+                                      data-confirm-title="Reject {{ business.business_name }}?" data-confirm-ok="Yes, reject">
+                                    <button type="submit" class="btn btn-ghost btn-sm text-error border border-error/30 hover:bg-error/10">{{ icon('x', 'w-4 h-4', 2.6) }} Reject</button>
                                 </form>
-
                             </div>
                         </td>
                     </tr>
-
-                    {% else %}
-
-                    <tr>
-                        <td colspan="6" class="text-center py-12">
-
-                            <div class="text-4xl mb-3">📭</div>
-
-                            <p class="font-semibold">
-                                No pending applications
-                            </p>
-
-                            <p class="text-sm text-base-content/50 mt-1">
-                                New business applications will appear here.
-                            </p>
-
-                        </td>
-                    </tr>
-
                     {% endfor %}
-
                 </tbody>
-
             </table>
-
         </div>
-
-    </div>
-
+        {% else %}
+        <div class="empty">
+            <div class="empty-art">{{ icon('clipboard-check', 'w-9 h-9', 1.6) }}</div>
+            <p class="font-display text-xl font-bold">No pending applications</p>
+            <p class="text-sm text-base-content/55 mt-1">New business applications will appear here.</p>
+        </div>
+        {% endif %}
+    </section>
 </div>
-
 {% endblock %}

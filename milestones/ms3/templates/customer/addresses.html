@@ -1,83 +1,83 @@
 {% extends "base.html" %}
+{% from '_icons.html' import icon %}
 {% block title %}My addresses | MAGYM Logistics{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
 
-<div class="space-y-6">
+<div class="space-y-10">
 
-    <div>
-        <h1 class="text-3xl font-bold">My addresses</h1>
-        <p class="text-base-content/60 mt-1">We deliver to your <strong>active</strong> address. Your cart and the businesses you can order from follow it.</p>
+    <div data-reveal>
+        <h1 class="page-title">My addresses</h1>
+        <p class="lede mt-2">We deliver to your <strong class="text-base-content">active</strong> address. Your cart and the businesses you can order from follow it.</p>
     </div>
 
     <!-- 3.5.b: list (h_MyAddresses) with edit / delete / make active -->
-    <div class="bg-base-100 rounded-2xl shadow-sm p-6">
-        {% if addresses %}
-        <div class="overflow-x-auto">
-            <table class="table">
-                <thead>
-                    <tr><th>Address</th><th>Zone</th><th></th><th class="text-right">Actions</th></tr>
-                </thead>
-                <tbody>
-                {% for a in addresses %}
-                    <tr class="{{ 'bg-primary/5' if a.is_active }}">
-                        <td class="font-medium">{{ a.description }}</td>
-                        <td>{{ a.zone_name }}</td>
-                        <td>{% if a.is_active %}<span class="badge badge-primary">Active</span>{% endif %}</td>
-                        <td>
-                            <div class="flex flex-wrap justify-end gap-2">
-                                {% if not a.is_active %}
-                                <form method="post" action="{{ url_for('customer.activate_address', address_id=a.address_id) }}">
-                                    <button type="submit" class="btn btn-sm btn-primary btn-outline">Make active</button>
-                                </form>
-                                {% endif %}
-                                <a href="{{ url_for('customer.edit_address', address_id=a.address_id) }}" class="btn btn-sm btn-ghost">Edit</a>
-                                <form method="post" action="{{ url_for('customer.delete_address', address_id=a.address_id) }}"
-                                      onsubmit="return confirm({{ ('Delete \"' ~ a.description ~ '\"? This cannot be undone.' ~ (' Your oldest remaining address will become your active address.' if a.is_active else '')) | tojson | forceescape }});">
-                                    <button type="submit" class="btn btn-sm btn-ghost text-error">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        <p class="text-xs text-base-content/50 mt-3">An address that has carts or orders linked to it can be edited but not deleted. An address with an order on its way can't be changed until the order arrives.</p>
-        {% else %}
-        <div class="text-center py-8">
-            <div class="text-4xl">📍</div>
-            <p class="text-lg font-semibold mt-2">You don't have any addresses yet.</p>
-            <p class="text-base-content/60">Add your first one below. It becomes your active address.</p>
-        </div>
-        {% endif %}
+    {% if addresses %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5" data-stagger="90">
+        {% for a in addresses %}
+        <article class="panel !rounded-[1.5rem] p-5 flex flex-col gap-4 relative overflow-hidden {{ '!border-primary ring-4 ring-primary/15' if a.is_active }}">
+            <div class="flex items-start gap-3">
+                <span class="w-12 h-12 rounded-2xl grid place-items-center flex-none {{ 'bg-primary text-primary-content' if a.is_active else 'tone-ink' }}">{{ icon('map-pin', 'w-6 h-6') }}</span>
+                <div class="min-w-0 flex-1">
+                    <p class="font-bold leading-snug">{{ a.description }}</p>
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                        <span class="chip">{{ icon('map', 'w-3.5 h-3.5') }}{{ a.zone_name }}</span>
+                        {% if a.is_active %}<span class="chip chip-primary"><span class="dot dot-live"></span>Active</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-auto pt-3 border-t border-dashed border-base-300">
+                {% if not a.is_active %}
+                <form method="post" action="{{ url_for('customer.activate_address', address_id=a.address_id) }}">
+                    <button type="submit" class="btn btn-sm btn-ghost border border-primary/60 hover:bg-primary/15">{{ icon('navigation', 'w-4 h-4') }} Make active</button>
+                </form>
+                {% endif %}
+                <a href="{{ url_for('customer.edit_address', address_id=a.address_id) }}" class="btn btn-sm btn-ghost border border-base-300">{{ icon('pencil', 'w-4 h-4') }} Edit</a>
+                <form method="post" action="{{ url_for('customer.delete_address', address_id=a.address_id) }}" class="ml-auto"
+                      data-confirm="{{ 'Delete \"' ~ a.description ~ '\"? This cannot be undone.' ~ (' Your oldest remaining address will become your active address.' if a.is_active else '') }}"
+                      data-confirm-title="Delete this address?" data-confirm-ok="Yes, delete it">
+                    <button type="submit" class="btn btn-sm btn-ghost text-error hover:bg-error/10" title="Delete {{ a.description }}">{{ icon('trash-2', 'w-4 h-4') }}<span class="sr-only">Delete</span></button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
     </div>
+    <p class="text-xs text-base-content/55 flex items-start gap-2 max-w-3xl" data-reveal>{{ icon('info', 'w-3.5 h-3.5 mt-0.5') }} An address that has carts or orders linked to it can be edited but not deleted. An address with an order on its way can't be changed until the order arrives.</p>
+    {% else %}
+    <div class="panel empty" data-reveal>
+        <div class="empty-art">{{ icon('map-pin', 'w-9 h-9', 1.6) }}</div>
+        <p class="font-display text-2xl font-bold">You don't have any addresses yet.</p>
+        <p class="text-base-content/60 mt-1">Add your first one below. It becomes your active address.</p>
+    </div>
+    {% endif %}
 
     <!-- 3.5.b: Add_Customer_Address -->
-    <div class="bg-base-100 rounded-2xl shadow-sm p-6">
-        <h2 class="text-xl font-bold">Add an address</h2>
-        <p class="text-base-content/60 text-sm mt-1">The new address becomes your active address.</p>
-        <form method="post" action="{{ url_for('customer.add_address') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 items-end">
-            <label class="form-control md:col-span-2">
-                <span class="label-text font-semibold mb-1">Description *</span>
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="section-title flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('plus', 'w-5 h-5') }}</span> Add an address
+        </h2>
+        <p class="text-base-content/60 text-sm mt-2">The new address becomes your active address.</p>
+        <form method="post" action="{{ url_for('customer.add_address') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 items-end">
+            <label class="md:col-span-2">
+                <span class="field-label">Description</span>
                 <input type="text" name="description" maxlength="150" required
                        placeholder="e.g. Home, 12 Street 9, apartment 4"
-                       class="input input-bordered w-full">
+                       class="input input-bordered w-full h-12">
             </label>
-            <label class="form-control">
-                <span class="label-text font-semibold mb-1">Zone *</span>
-                <select name="zone_id" required class="select select-bordered w-full">
+            <label>
+                <span class="field-label">Zone</span>
+                <select name="zone_id" required class="select select-bordered w-full h-12">
                     <option value="" disabled selected>Pick a zone</option>
                     {% for z in zones %}
-                        <option value="{{ z.zone_id }}">{{ z.zone_name }} — delivery {{ z.delivery_fee | egp }}</option>
+                        <option value="{{ z.zone_id }}">{{ z.zone_name }}, delivery {{ z.delivery_fee | egp }}</option>
                     {% endfor %}
                 </select>
             </label>
             <div class="md:col-span-3">
-                <button type="submit" class="btn btn-primary">Add address</button>
+                <button type="submit" class="btn btn-primary">{{ icon('map-pin', 'w-4 h-4') }} Add address</button>
             </div>
         </form>
-    </div>
+    </section>
 </div>
 {% endblock %}

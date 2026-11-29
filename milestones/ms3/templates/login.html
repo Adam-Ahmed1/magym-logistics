@@ -1,28 +1,53 @@
 {% extends "base.html" %}
-{% block title %}Login — {{ role_label }}{% endblock %}
+{% from '_icons.html' import icon %}
+{% block title %}Log in — {{ role_label }} | MAGYM Logistics{% endblock %}
 
 {% block content %}
-<div class="flex justify-center items-center min-h-[60vh]">
-    <div class="card w-full max-w-md bg-base-100 shadow-xl">
-        <div class="card-body">
-            <h2 class="card-title justify-center text-2xl mb-4">{{ role_label }} Login</h2>
+<div class="max-w-5xl mx-auto">
+    <div class="auth-shell" data-reveal="scale">
+        {% include '_auth_art.html' %}
 
-            <form method="POST">
-                <div class="form-control mb-3">
-                    <label class="label"><span class="label-text">Username</span></label>
-                    <input type="text" name="username" class="input input-bordered" required />
+        <section class="p-7 sm:p-10 lg:p-14 flex flex-col justify-center">
+            <!-- Switch portal -->
+            <nav class="role-tabs flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-base-200 w-fit mb-9" aria-label="Choose a portal">
+                {% for r, label in [('customer', 'Customer'), ('partner', 'Partner'), ('rider', 'Rider'), ('admin', 'Admin')] %}
+                    <a href="{{ url_for('auth.login', role=r) }}"
+                       class="px-3.5 py-1.5 rounded-xl text-sm font-bold {{ 'bg-base-100 shadow-sm text-base-content' if r == role else 'text-base-content/55 hover:text-base-content' }}"
+                       {% if r == role %}aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+
+            <h1 class="page-title">{{ role_label }} login</h1>
+            <p class="lede mt-2">Welcome back. Use the username you registered with.</p>
+
+            <form method="POST" class="mt-8 space-y-4" data-stagger="70" data-delay="150">
+                <div class="float-field">
+                    <input type="text" id="username" name="username" class="input input-bordered" placeholder=" " autocomplete="username" required autofocus />
+                    <label for="username">Username</label>
                 </div>
-                <div class="form-control mb-4">
-                    <label class="label"><span class="label-text">Password</span></label>
-                    <input type="password" name="password" class="input input-bordered" required />
+                <div class="float-field">
+                    <input type="password" id="password" name="password" class="input input-bordered pr-14" placeholder=" " autocomplete="current-password" required />
+                    <label for="password">Password</label>
+                    <button type="button" class="addon icon-btn w-10 h-10 border-0 bg-transparent" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+                        <span data-eye="show">{{ icon('eye', 'w-5 h-5') }}</span><span data-eye="hide" hidden>{{ icon('eye-off', 'w-5 h-5') }}</span>
+                    </button>
                 </div>
-                <button type="submit" class="btn btn-primary w-full">Log in</button>
+                <button type="submit" class="btn btn-primary btn-lg w-full rounded-2xl mt-2">
+                    {{ icon('log-in', 'w-5 h-5') }} Log in
+                </button>
             </form>
 
-            <div class="text-center mt-4">
-                <a href="{{ url_for('landing') }}" class="link link-hover text-sm">← Back to start</a>
-            </div>
-        </div>
+            {% if role in ['customer', 'partner', 'rider'] %}
+            <p class="mt-8 text-sm text-base-content/65" data-reveal>
+                New to MAGYM?
+                <a href="{{ url_for('auth.register', role=role) }}" class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4">Create a {{ role_label | lower }} account</a>
+            </p>
+            {% else %}
+            <p class="mt-8 text-sm text-base-content/55 flex items-center gap-2" data-reveal>
+                {{ icon('lock', 'w-4 h-4') }} Admin accounts are created by a Super Admin.
+            </p>
+            {% endif %}
+        </section>
     </div>
 </div>
 {% endblock %}

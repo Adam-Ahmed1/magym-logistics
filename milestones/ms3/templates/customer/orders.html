@@ -1,94 +1,112 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
+{% from '_icons.html' import icon %}
 {% block title %}My Orders | MAGYM Logistics{% endblock %}
 
 {% macro order_card(o, live) %}
-<div class="card bg-base-100 shadow-sm border {{ 'border-primary/40' if live else 'border-base-300' }}">
-    <div class="card-body gap-4">
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-            <div>
-                <h3 class="card-title">
-                    Order #{{ o.order_id }} {{ ui.status_badge(o.status) }}
-                </h3>
-                <p class="text-sm text-base-content/60">
-                    {{ o.order_date | dt }} · {{ o.zone_name }} · {{ o.number_of_suborders }} part{{ 's' if o.number_of_suborders != 1 }} · {{ o.payment_method or 'Unpaid' }}
-                </p>
-            </div>
-            <div class="text-right">
-                <p class="text-xl font-bold">{{ o.total_amount | egp }}</p>
-                {% if o.refunded_amount and o.refunded_amount > 0 %}
-                    <p class="text-xs text-success">{{ o.refunded_amount | egp }} refunded</p>
-                {% endif %}
+<article class="panel overflow-hidden {{ '!border-primary/50' if live }}">
+    <header class="px-6 sm:px-7 pt-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div>
+            <h3 class="font-display text-2xl font-extrabold tracking-tight flex flex-wrap items-center gap-3">
+                Order #{{ o.order_id }} {{ ui.status_badge(o.status) }}
+            </h3>
+            <div class="flex flex-wrap gap-1.5 mt-2.5">
+                <span class="chip">{{ icon('calendar', 'w-3.5 h-3.5') }}{{ o.order_date | dt }}</span>
+                <span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ o.zone_name }}</span>
+                <span class="chip">{{ icon('layers', 'w-3.5 h-3.5') }}{{ o.number_of_suborders }} part{{ 's' if o.number_of_suborders != 1 }}</span>
+                <span class="chip">{{ icon('wallet', 'w-3.5 h-3.5') }}{{ o.payment_method or 'Unpaid' }}</span>
             </div>
         </div>
+        <div class="sm:text-right">
+            <p class="font-display text-2xl font-extrabold tracking-tight tabular">{{ o.total_amount | egp }}</p>
+            {% if o.refunded_amount and o.refunded_amount > 0 %}
+                <p class="text-xs font-semibold text-success">{{ o.refunded_amount | egp }} refunded</p>
+            {% endif %}
+        </div>
+    </header>
 
+    <div class="px-6 sm:px-7 py-6 space-y-4">
         {% if live and o.eta %}
-            <div class="rounded-xl bg-primary/10 p-4">
+            <div class="eta-banner flex items-center gap-4">
+                <span class="w-12 h-12 rounded-2xl grid place-items-center bg-primary text-primary-content flex-none">{{ icon('bike', 'w-6 h-6') }}</span>
+                <div>
                 {% if o.eta_minutes is not none and o.eta_minutes > 0 %}
-                    <p class="text-lg font-bold">🛵 Everything should arrive in about {{ o.eta_minutes }} min</p>
+                    <p class="font-display text-lg sm:text-xl font-bold tracking-tight">Everything should arrive in about <span data-count>{{ o.eta_minutes }}</span> min</p>
                     <p class="text-sm text-base-content/70">Estimated arrival around {{ o.eta | dt('%I:%M %p') }}</p>
                 {% else %}
-                    <p class="text-lg font-bold">🛵 Arriving any minute now</p>
+                    <p class="font-display text-lg sm:text-xl font-bold tracking-tight">Arriving any minute now</p>
                     <p class="text-sm text-base-content/70">It was expected around {{ o.eta | dt('%I:%M %p') }}, so it is running a little late.</p>
                 {% endif %}
+                </div>
+                <span class="eta-road" aria-hidden="true"></span>
             </div>
         {% endif %}
 
-        <div class="space-y-4">
-            {% for p in o.parts %}
-            <div class="rounded-xl border border-base-200 p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="font-semibold">{{ p.business_name }}
-                        {% if p.rider_name %}<span class="font-normal text-sm text-base-content/60">· rider {{ p.rider_name }}</span>{% endif %}
-                    </div>
-                    {{ ui.status_badge(p.status) }}
-                </div>
-                {{ ui.journey(p) }}
-                {{ ui.eta_line(p) }}
+        {% for p in o.parts %}
+        <div class="inset-box p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="font-bold flex items-center gap-2">{{ icon('store', 'w-4 h-4') }} {{ p.business_name }}
+                    {% if p.rider_name %}<span class="font-medium text-sm text-base-content/60">with rider {{ p.rider_name }}</span>{% endif %}
+                </p>
+                {{ ui.status_badge(p.status) }}
             </div>
-            {% endfor %}
+            {{ ui.journey(p) }}
+            {{ ui.eta_line(p) }}
         </div>
-
-        <div class="card-actions justify-end">
-            {% if o.needs_feedback %}<span class="badge badge-warning badge-outline self-center">Feedback waiting</span>{% endif %}
-            <a href="{{ url_for('customer.order_detail', order_id=o.order_id) }}" class="btn btn-sm btn-primary">
-                {{ 'Details, cancel or reorder' if live else 'Details, feedback or reorder' }} →
-            </a>
-        </div>
+        {% endfor %}
     </div>
-</div>
+
+    <footer class="px-6 sm:px-7 py-4 border-t border-base-300 bg-base-200/40 flex flex-wrap items-center justify-end gap-3">
+        {% if o.needs_feedback %}<span class="chip chip-warning mr-auto">{{ icon('star', 'w-3.5 h-3.5') }}Feedback waiting</span>{% endif %}
+        <a href="{{ url_for('customer.order_detail', order_id=o.order_id) }}" class="btn btn-sm {{ 'btn-primary' if live else 'btn-ghost border border-base-300' }}">
+            {{ 'Details, cancel or reorder' if live else 'Details, feedback or reorder' }} {{ icon('chevron-right', 'w-4 h-4') }}
+        </a>
+    </footer>
+</article>
 {% endmacro %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
 
-<div class="space-y-8">
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-2">
+<div class="space-y-10">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3" data-reveal>
         <div>
-            <h1 class="text-3xl font-bold">My orders</h1>
-            <p class="text-base-content/60 mt-1">Where each order is now, and when it will arrive.</p>
+            <h1 class="page-title">My orders</h1>
+            <p class="lede mt-2">Where each order is now, and when it will arrive.</p>
         </div>
-        <p class="text-xs text-base-content/50">Updated {{ now | dt('%I:%M %p') }} · <a class="link" href="{{ url_for('customer.orders') }}">Refresh</a></p>
+        <a class="btn btn-ghost btn-sm border border-base-300 self-start md:self-auto" href="{{ url_for('customer.orders') }}">
+            {{ icon('refresh-cw', 'w-4 h-4') }} Updated {{ now | dt('%I:%M %p') }}, refresh
+        </a>
     </div>
 
     <section class="space-y-4">
-        <h2 class="text-xl font-bold">On the way <span class="badge badge-primary">{{ on_the_way | length }}</span></h2>
+        <h2 class="section-title flex items-center gap-3" data-reveal>
+            On the way <span class="chip chip-primary font-extrabold">{{ on_the_way | length }}</span>
+        </h2>
+        <div class="space-y-5" data-stagger="100">
         {% for o in on_the_way %}
             {{ order_card(o, True) }}
         {% else %}
-            <div class="bg-base-100 rounded-2xl p-8 text-center text-base-content/60">
-                Nothing on the way right now. <a class="link link-primary" href="{{ url_for('customer.browse') }}">Find something to order</a>.
+            <div class="panel empty">
+                <div class="empty-art">{{ icon('bike', 'w-9 h-9', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">Nothing on the way right now</p>
+                <a class="btn btn-primary btn-sm mt-4" href="{{ url_for('customer.browse') }}">{{ icon('search', 'w-4 h-4') }} Find something to order</a>
             </div>
         {% endfor %}
+        </div>
     </section>
 
     <section class="space-y-4">
-        <h2 class="text-xl font-bold">Past orders <span class="badge">{{ past | length }}</span></h2>
+        <h2 class="section-title flex items-center gap-3" data-reveal>
+            Past orders <span class="chip font-extrabold">{{ past | length }}</span>
+        </h2>
+        <div class="space-y-5" data-stagger="100">
         {% for o in past %}
             {{ order_card(o, False) }}
         {% else %}
             <p class="text-base-content/60">No past orders yet.</p>
         {% endfor %}
+        </div>
     </section>
 </div>
 {% endblock %}

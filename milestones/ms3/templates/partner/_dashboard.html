@@ -1,0 +1,48 @@
+{# Partner dashboard body. Included by partner/home.html and by admin/home.html,
+   because render_template('home.html') from the partner blueprint resolves to
+   the admin blueprint's home.html (admin is registered first). #}
+{% from '_icons.html' import icon %}
+<div class="space-y-10">
+    <section class="ink-panel p-7 sm:p-10" style="background: linear-gradient(140deg, #053B37, #0A5C55 60%, #0F7D73);" data-reveal>
+        <svg class="route-deco" viewBox="0 0 400 160" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+            <path class="road" d="M0 140 C 90 140, 110 60, 200 70 S 300 20, 400 30" />
+            <path class="trail" d="M0 140 C 90 140, 110 60, 200 70 S 300 20, 400 30" />
+        </svg>
+        <div class="flex items-center gap-4">
+            <span class="w-14 h-14 rounded-2xl grid place-items-center bg-[#5EEAD4] text-[#053B37]">{{ icon('store', 'w-7 h-7') }}</span>
+            <span class="chip !bg-white/10 !border-white/20 !text-white">Partner</span>
+        </div>
+        <p class="muted font-semibold mt-6"><span data-greeting>Welcome</span>,</p>
+        <h1 class="font-display font-extrabold tracking-tight leading-[1.02] text-4xl sm:text-5xl mt-1">{{ session.get('first_name', 'Partner') }}</h1>
+        <p class="muted mt-3 max-w-lg">This is where you run your business on MAGYM: its profile, its products and how it is doing.</p>
+    </section>
+
+    <section>
+        <h2 class="section-title mb-4" data-reveal>Your partner tools</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" data-stagger="90">
+            {% for ic, tone, title, text in [
+                ('building-2', 'tone-teal', 'My business', 'Register your business and see where it stands: pending, active, suspended or rejected. Update hours, website and phone numbers.'),
+                ('layers', 'tone-saffron', 'My products', 'Add or edit products, deactivate or reactivate them, and set or remove a discount.'),
+                ('gauge', 'tone-violet', 'Performance', 'Which products bring your revenue in a period, and what customers think of you.'),
+            ] %}
+            <div class="tile !border-dashed hover:!transform-none">
+                <div class="flex items-start justify-between">
+                    <span class="tile-icon {{ tone }}">{{ icon(ic, 'w-6 h-6') }}</span>
+                    <span class="chip">{{ icon('hourglass', 'w-3.5 h-3.5') }}Coming soon</span>
+                </div>
+                <h3 class="font-display text-xl font-bold tracking-tight">{{ title }}</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">{{ text }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="font-display text-lg font-bold mb-4">Your account</h2>
+        <dl class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="inset-box p-4"><dt class="text-xs font-semibold text-base-content/55">Name</dt><dd class="font-bold mt-1">{{ session.get('first_name', '') }} {{ session.get('last_name', '') }}</dd></div>
+            <div class="inset-box p-4"><dt class="text-xs font-semibold text-base-content/55">Username</dt><dd class="font-bold mt-1">{{ session.get('username', '-') }}</dd></div>
+            <div class="inset-box p-4"><dt class="text-xs font-semibold text-base-content/55">Account type</dt><dd class="font-bold mt-1">Partner</dd></div>
+        </dl>
+    </section>
+</div>

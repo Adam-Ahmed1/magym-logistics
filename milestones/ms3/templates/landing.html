@@ -1,112 +1,199 @@
 {% extends "base.html" %}
-{% block title %}Welcome — MAGYM Logistics{% endblock %}
+{% from '_icons.html' import icon %}
+{% block title %}MAGYM Logistics — your neighbourhood, delivered{% endblock %}
+{% block main_class %}w-full{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto py-8 px-2">
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+    <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
 
-    <!-- Header / Hero Section -->
-    <div class="text-center mb-12">
-        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-base-content mb-4">
-            MAGYM Logistics
-        </h1>
-        <p class="text-lg md:text-xl text-base-content/70 max-w-2xl mx-auto">
-            Fast, reliable local delivery connecting customers with neighborhood restaurants, pharmacies, and riders.
-        </p>
-        <div class="divider max-w-xs mx-auto my-6 text-sm text-base-content/50 uppercase tracking-wider font-medium">
-            Choose your portal
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-16 lg:pt-16 lg:pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-14 items-center">
+        <div>
+            <span class="chip chip-teal mb-6" data-reveal>
+                <span class="dot dot-live"></span> Restaurants, pharmacies and riders across Cairo
+            </span>
+
+            <h1 class="hero-title">
+                <span class="line"><span>Your</span></span>
+                <span class="line"><span>neighbourhood,</span></span>
+                <span class="line"><span class="road-underline">delivered.</span></span>
+            </h1>
+
+            <p class="mt-7 text-lg md:text-xl text-base-content/70 max-w-xl leading-relaxed" data-reveal style="--d:420ms">
+                From the shop on your corner to your door:
+                <span class="rotator font-bold text-base-content" data-rotator aria-live="off">
+                    <span>hot koshary.</span>
+                    <span>a pharmacy refill.</span>
+                    <span>fresh feteer.</span>
+                    <span>tonight's groceries.</span>
+                </span>
+                <br class="hidden sm:block">
+                Each shop's order travels separately, so you can track every rider.
+            </p>
+
+            <div class="mt-9 flex flex-wrap items-center gap-3" data-reveal style="--d:540ms">
+                <a href="{{ url_for('auth.login', role='customer') }}" class="btn btn-primary btn-lg rounded-2xl px-7" data-magnetic>
+                    {{ icon('shopping-bag', 'w-5 h-5') }} Start ordering
+                </a>
+                <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-ghost btn-lg rounded-2xl border border-base-300 bg-base-100/60">
+                    Create an account
+                </a>
+            </div>
+            <p class="mt-6 text-sm text-base-content/55" data-reveal style="--d:640ms">
+                Run a shop or ride with us? <a href="#portals" class="font-semibold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4">Open your portal</a>.
+            </p>
+        </div>
+
+        <!-- Animated route map -->
+        <div class="relative" data-reveal="scale" style="--d:250ms">
+            <div class="hero-map">
+                <svg viewBox="0 0 560 460" role="img" aria-label="A rider carrying an order from a shop to a home across the city">
+                    <defs>
+                        <path id="hero-route" d="M118 352 C 160 352, 170 300, 210 290 S 280 250, 300 205 S 360 150, 410 160 S 452 118, 462 92" />
+                    </defs>
+                    <!-- river -->
+                    <path class="nile" d="M-20 70 C 60 140, 20 230, 70 300 S 60 420, 20 490" />
+                    <!-- blocks -->
+                    {% for x, y, w, h in [(110,40,70,46),(200,30,90,60),(310,40,60,70),(390,30,120,40),(120,110,60,60),(220,110,50,40),(420,190,90,60),(330,260,80,60),(240,330,70,50),(170,400,90,40),(340,360,120,60),(470,300,60,90),(140,200,40,50)] %}
+                        <rect class="block" x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" rx="8" />
+                    {% endfor %}
+                    <!-- zones -->
+                    <path class="zone" d="M80 250 L 250 230 L 290 420 L 70 440 Z" />
+                    <path class="zone zone-b" d="M300 60 L 530 50 L 540 250 L 330 240 Z" />
+                    <text class="label-dim" x="92" y="430">Dokki</text>
+                    <text class="label-dim" x="470" y="236">Zamalek</text>
+                    <!-- streets -->
+                    <path class="street" d="M40 380 L 540 330" />
+                    <path class="street" d="M190 20 L 230 450" />
+                    <path class="street" d="M90 180 L 540 140" />
+                    <path class="street" d="M380 20 L 420 440" />
+                    <!-- route -->
+                    <use href="#hero-route" class="route-base" />
+                    <path class="route-draw" pathLength="1000" d="M118 352 C 160 352, 170 300, 210 290 S 280 250, 300 205 S 360 150, 410 160 S 452 118, 462 92" />
+                    <!-- shop pin -->
+                    <g transform="translate(118 352)">
+                        <circle class="pin-pulse" r="12" fill="#FFB703" opacity=".5" />
+                        <circle r="15" fill="#FFB703" />
+                        <g transform="translate(-9 -9) scale(.75)" stroke="#0B2545" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" />
+                        </g>
+                    </g>
+                    <!-- home pin -->
+                    <g transform="translate(462 92)">
+                        <circle class="pin-pulse" r="12" fill="#2DD4BF" opacity=".5" style="animation-delay:1s" />
+                        <circle r="15" fill="#2DD4BF" />
+                        <g transform="translate(-9 -9) scale(.75)" stroke="#053B37" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        </g>
+                    </g>
+                    <!-- the rider -->
+                    <g>
+                        <animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.55;1" rotate="0">
+                            <mpath href="#hero-route" />
+                        </animateMotion>
+                        <circle r="17" fill="#FFFFFF" />
+                        <g transform="translate(-10 -11) scale(.85)" stroke="#0B2545" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18.5" cy="17.5" r="3.5" /><circle cx="5.5" cy="17.5" r="3.5" /><circle cx="15" cy="5" r="1" /><path d="M12 17.5V14l-3-3 4-3 2 3h2" />
+                        </g>
+                    </g>
+                </svg>
+
+                <div class="map-card left-4 bottom-4 sm:left-6 sm:bottom-6">
+                    <span class="w-9 h-9 rounded-xl grid place-items-center bg-[#FFB703] text-[#0B2545]">{{ icon('store', 'w-5 h-5') }}</span>
+                    <span><span class="k block">Picked up from</span><span class="v">Corner Koshary</span></span>
+                </div>
+                <div class="map-card right-4 top-4 sm:right-6 sm:top-6" style="animation-delay:-2.5s">
+                    <span class="w-9 h-9 rounded-xl grid place-items-center bg-[#2DD4BF] text-[#053B37]">{{ icon('timer', 'w-5 h-5') }}</span>
+                    <span><span class="k block">Arriving in</span><span class="v" data-eta-loop>14 min</span></span>
+                </div>
+            </div>
         </div>
     </div>
+</section>
 
-    <!-- 3 Persona Tiles -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-12">
-
-        <!-- Customer Tile -->
-        <div class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 border border-base-200 flex flex-col justify-between">
-            <div class="card-body p-6">
-                <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-3xl mb-4">
-                    🛒
-                </div>
-                <div class="badge badge-primary badge-sm font-semibold mb-1">Customer</div>
-                <h2 class="card-title text-2xl mb-2 text-base-content">Order Food & Essentials</h2>
-                <p class="text-sm text-base-content/70 leading-relaxed mb-6">
-                    Browse active restaurants and pharmacies in your zone, customize orders with vouchers, and track live deliveries.
-                </p>
-                <div class="card-actions flex flex-col gap-2 mt-auto">
-                    <a href="{{ url_for('auth.login', role='customer') }}" class="btn btn-primary w-full shadow-sm">
-                        Customer Log In
-                    </a>
-                    <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-outline btn-primary w-full">
-                        Create Account
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Partner Tile -->
-        <div class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 border border-base-200 flex flex-col justify-between">
-            <div class="card-body p-6">
-                <div class="w-14 h-14 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center text-3xl mb-4">
-                    🏪
-                </div>
-                <div class="badge badge-secondary badge-sm font-semibold mb-1">Partner</div>
-                <h2 class="card-title text-2xl mb-2 text-base-content">Grow Your Business</h2>
-                <p class="text-sm text-base-content/70 leading-relaxed mb-6">
-                    Manage restaurant and pharmacy profiles, maintain product catalogs, set promotional discounts, and track revenue.
-                </p>
-                <div class="card-actions flex flex-col gap-2 mt-auto">
-                    <a href="{{ url_for('auth.login', role='partner') }}" class="btn btn-secondary w-full shadow-sm">
-                        Partner Log In
-                    </a>
-                    <a href="{{ url_for('auth.register', role='partner') }}" class="btn btn-outline btn-secondary w-full">
-                        Register Business
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rider Tile -->
-        <div class="card bg-base-100 shadow-lg hover:shadow-xl transition-all duration-200 border border-base-200 flex flex-col justify-between">
-            <div class="card-body p-6">
-                <div class="w-14 h-14 rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-3xl mb-4">
-                    🏍️
-                </div>
-                <div class="badge badge-accent badge-sm font-semibold mb-1">Rider</div>
-                <h2 class="card-title text-2xl mb-2 text-base-content">Deliver & Earn</h2>
-                <p class="text-sm text-base-content/70 leading-relaxed mb-6">
-                    Toggle your availability in assigned zones, manage active orders from pickup to delivery, and view performance ratings.
-                </p>
-                <div class="card-actions flex flex-col gap-2 mt-auto">
-                    <a href="{{ url_for('auth.login', role='rider') }}" class="btn btn-accent w-full shadow-sm">
-                        Rider Log In
-                    </a>
-                    <a href="{{ url_for('auth.register', role='rider') }}" class="btn btn-outline btn-accent w-full">
-                        Register as Rider
-                    </a>
-                </div>
-            </div>
-        </div>
-
+<!-- ============================ PORTALS ============================ -->
+<section id="portals" class="mx-auto max-w-7xl px-4 sm:px-6 pb-16 scroll-mt-24">
+    <div class="max-w-2xl mb-10" data-reveal>
+        <h2 class="page-title">Pick your side of the delivery</h2>
+        <p class="lede mt-3 text-lg">Customers order, partners run the shops, riders connect the two. Each has its own portal.</p>
     </div>
 
-    <!-- Discrete Admin Portal Bar -->
-    <div class="card bg-base-100/70 border border-dashed border-base-300 p-4 rounded-2xl">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            <div class="flex items-center gap-3">
-                <div class="p-2.5 rounded-xl bg-neutral/10 text-neutral text-xl">
-                    🛡️
-                </div>
-                <div>
-                    <h3 class="font-bold text-base text-base-content">Platform Administration</h3>
-                    <p class="text-xs text-base-content/60">
-                        System health, business approvals, zone oversight, and audit reports.
-                    </p>
-                </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" data-stagger="110">
+        <!-- Customer -->
+        <article class="portal portal-customer" data-tilt="5">
+            <div class="portal-art tone-saffron">{{ icon('shopping-bag', 'w-14 h-14', 1.6) }}</div>
+            <span class="chip chip-primary self-start">Customer</span>
+            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">Order food &amp; essentials</h3>
+            <p class="text-base-content/65 leading-relaxed">Browse open restaurants and pharmacies in your zone, pay with cash, card or wallet, and follow every rider to your door.</p>
+            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
+                <a href="{{ url_for('auth.login', role='customer') }}" class="btn btn-primary">{{ icon('log-in', 'w-4 h-4') }} Log in</a>
+                <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-ghost border border-base-300">Create account</a>
             </div>
-            <a href="{{ url_for('auth.login', role='admin') }}" class="btn btn-neutral btn-sm px-6">
-                Admin Sign In →
-            </a>
-        </div>
+        </article>
+
+        <!-- Partner -->
+        <article class="portal portal-partner" data-tilt="5">
+            <div class="portal-art tone-teal">{{ icon('store', 'w-14 h-14', 1.6) }}</div>
+            <span class="chip chip-teal self-start">Partner</span>
+            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">Grow your business</h3>
+            <p class="text-base-content/65 leading-relaxed">Manage your restaurant or pharmacy profile, keep the menu up to date, run discounts and watch revenue come in.</p>
+            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
+                <a href="{{ url_for('auth.login', role='partner') }}" class="btn btn-secondary">{{ icon('log-in', 'w-4 h-4') }} Log in</a>
+                <a href="{{ url_for('auth.register', role='partner') }}" class="btn btn-ghost border border-base-300">Register business</a>
+            </div>
+        </article>
+
+        <!-- Rider -->
+        <article class="portal portal-rider" data-tilt="5">
+            <div class="portal-art tone-violet">{{ icon('bike', 'w-14 h-14', 1.6) }}</div>
+            <span class="chip chip-violet self-start">Rider</span>
+            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">Deliver &amp; earn</h3>
+            <p class="text-base-content/65 leading-relaxed">Go available in your zone, take each order from pickup to delivery and keep an eye on your ratings.</p>
+            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
+                <a href="{{ url_for('auth.login', role='rider') }}" class="btn btn-accent">{{ icon('log-in', 'w-4 h-4') }} Log in</a>
+                <a href="{{ url_for('auth.register', role='rider') }}" class="btn btn-ghost border border-base-300">Become a rider</a>
+            </div>
+        </article>
     </div>
 
-</div>
+    <!-- Admin -->
+    <div class="ink-panel mt-6 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5" data-reveal>
+        <svg class="route-deco" viewBox="0 0 400 120" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+            <path class="road" d="M0 90 C 80 90, 120 30, 200 40 S 320 100, 400 60" />
+            <path class="trail" d="M0 90 C 80 90, 120 30, 200 40 S 320 100, 400 60" />
+        </svg>
+        <span class="w-14 h-14 rounded-2xl grid place-items-center bg-white/10 border border-white/15 flex-none">{{ icon('shield-check', 'w-7 h-7') }}</span>
+        <div class="flex-1">
+            <h3 class="font-display text-2xl font-bold tracking-tight">Platform administration</h3>
+            <p class="muted mt-1 max-w-xl">Approve new businesses, look after zones, issue vouchers and keep customer accounts in good standing.</p>
+        </div>
+        <a href="{{ url_for('auth.login', role='admin') }}" class="btn bg-white text-[#0B2545] border-0 hover:bg-[#FFB703]">
+            {{ icon('lock', 'w-4 h-4') }} Admin sign in
+        </a>
+    </div>
+</section>
+
+<!-- ============================ HOW AN ORDER MOVES ============================ -->
+<section class="mx-auto max-w-7xl px-4 sm:px-6 pb-24">
+    <div class="panel panel-pad">
+        <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 items-center">
+            <div data-reveal>
+                <h2 class="page-title">How an order moves</h2>
+                <p class="lede mt-3">An order with products from two shops becomes two parts, each with its own rider, delivery fee and live progress.</p>
+            </div>
+            <div class="journey" style="--progress: 84%" aria-hidden="true">
+                <div class="journey-track"><div class="journey-fill"></div><div class="journey-rider">{{ icon('bike', 'w-4 h-4', 2.4) }}</div></div>
+                <ol class="journey-steps">
+                    {% for label, ic in [('Order placed', 'receipt'), ('Rider assigned', 'user'), ('On the way', 'navigation'), ('Delivered', 'house')] %}
+                    <li class="jstep {{ 'done' if loop.index < 3 else ('current' if loop.index == 3 else '') }}">
+                        <span class="jnode">{{ icon(ic, 'w-4 h-4') }}</span>
+                        <span class="jlabel">{{ loop.index }}. {{ label }}</span>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}

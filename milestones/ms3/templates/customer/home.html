@@ -1,127 +1,128 @@
 {% extends "base.html" %}
+{% from '_icons.html' import icon %}
 {% block title %}Customer Home | MAGYM Logistics{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
 
-<div class="space-y-8">
+<div class="space-y-10">
 
     <!-- 3.5.a: my name, my active address and my wallet balance (h_CustomerProfile) -->
-    <div class="bg-base-100 rounded-2xl shadow-sm p-8">
-        <p class="text-sm font-semibold text-primary uppercase tracking-wider">Customer</p>
-        <h1 class="text-3xl font-bold mt-2">
-            Welcome back, {{ profile.customer_name if profile else session.get('first_name', 'there') }}!
-        </h1>
-        <p class="text-base-content/60 mt-2">Find something you like, follow your orders and tell us how they went.</p>
+    <div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-5">
+        <section class="ink-panel p-7 sm:p-10 flex flex-col justify-between min-h-[19rem]" data-reveal>
+            <svg class="route-deco" viewBox="0 0 400 160" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+                <path class="road" d="M0 140 C 90 140, 110 60, 200 70 S 300 20, 400 30" />
+                <path class="trail" d="M0 140 C 90 140, 110 60, 200 70 S 300 20, 400 30" />
+            </svg>
+            <div>
+                <p class="muted font-semibold"><span data-greeting>Welcome back</span>,</p>
+                <h1 class="font-display font-extrabold tracking-tight leading-[1.02] text-4xl sm:text-5xl mt-1 text-balance">
+                    {{ profile.customer_name if profile else session.get('first_name', 'there') }}
+                </h1>
+                <p class="muted mt-3 max-w-md">Find something you like, follow your orders and tell us how they went.</p>
+            </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-            <div class="rounded-xl border border-base-300 p-5">
-                <p class="text-sm text-base-content/60">📍 Delivering to</p>
+            <div class="mt-8 flex flex-wrap items-end gap-x-6 gap-y-4">
                 {% if profile and profile.active_address %}
-                    <p class="text-xl font-semibold mt-1">{{ profile.active_address }}</p>
-                    <p class="text-base-content/60">{{ profile.active_zone }}</p>
-                    <a href="{{ url_for('customer.addresses') }}" class="link link-primary text-sm mt-2 inline-block">Change address</a>
+                    <div class="flex items-start gap-3">
+                        <span class="w-11 h-11 rounded-2xl grid place-items-center bg-[#FFB703] text-[#0B2545] flex-none">{{ icon('map-pin', 'w-5 h-5') }}</span>
+                        <div>
+                            <p class="muted text-sm">Delivering to</p>
+                            <p class="text-lg font-bold leading-snug">{{ profile.active_address }}</p>
+                            <p class="muted text-sm">{{ profile.active_zone }}</p>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('customer.addresses') }}" class="btn btn-sm bg-white/10 hover:bg-white/20 border-white/15 text-white">Change address</a>
                 {% else %}
-                    <p class="text-lg font-semibold mt-1">You don't have a delivery address yet.</p>
-                    <p class="text-base-content/60 text-sm">Add one so we can show the businesses that deliver to you.</p>
-                    <a href="{{ url_for('customer.addresses') }}" class="btn btn-primary btn-sm mt-3">Add an address</a>
+                    <div>
+                        <p class="text-lg font-bold">You don't have a delivery address yet.</p>
+                        <p class="muted text-sm">Add one so we can show the businesses that deliver to you.</p>
+                    </div>
+                    <a href="{{ url_for('customer.addresses') }}" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Add an address</a>
                 {% endif %}
             </div>
+        </section>
 
-            <div class="rounded-xl border border-base-300 p-5">
-                <p class="text-sm text-base-content/60">👛 Wallet balance</p>
-                <p class="text-3xl font-bold mt-1">{{ (profile.wallet_balance if profile else 0) | egp }}</p>
-                <p class="text-base-content/60 text-sm mt-1">Pay with it at checkout. Refunds of cancelled orders come back here.</p>
+        <section class="wallet-panel" data-reveal>
+            <div class="p-7 sm:p-8 flex flex-col h-full">
+                <div class="flex items-center justify-between">
+                    <span class="w-11 h-11 rounded-2xl grid place-items-center bg-[#0B2545] text-[#FFB703]">{{ icon('wallet', 'w-5 h-5') }}</span>
+                    <span class="text-sm font-bold opacity-70">Wallet</span>
+                </div>
+                <p class="mt-auto pt-10 text-sm font-semibold opacity-70">Balance</p>
+                <p class="font-display font-extrabold tracking-tight text-4xl sm:text-[2.7rem] leading-none tabular" data-count>{{ (profile.wallet_balance if profile else 0) | egp }}</p>
+                <p class="text-sm opacity-75 mt-3 leading-relaxed">Pay with it at checkout. Refunds of cancelled orders come back here.</p>
             </div>
-        </div>
+        </section>
     </div>
 
-    <!-- 3.5: account, cart and checkout -->
-    <div>
-        <h2 class="text-xl font-bold mb-3">Your account</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-            <a href="{{ url_for('customer.cart') }}"
-               class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-                <div class="card-body">
-                    <div class="text-3xl">🛒</div>
-                    <h3 class="card-title">My cart
-                        {% if cart_count %}<span class="badge badge-primary">{{ cart_count }}</span>{% endif %}
-                    </h3>
-                    <p class="text-base-content/60">
-                        {% if cart_count %}{{ cart_count }} item{{ 's' if cart_count != 1 }} waiting. Review them and check out.
-                        {% else %}Your cart for your active address, and checkout.{% endif %}
-                    </p>
-                    <div class="card-actions justify-end mt-2"><span class="text-primary font-semibold">Open cart →</span></div>
-                </div>
-            </a>
-
-            <a href="{{ url_for('customer.addresses') }}"
-               class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-                <div class="card-body">
-                    <div class="text-3xl">📍</div>
-                    <h3 class="card-title">My addresses</h3>
-                    <p class="text-base-content/60">Add, edit or delete addresses and choose which one we deliver to.</p>
-                    <div class="card-actions justify-end mt-2"><span class="text-primary font-semibold">Manage addresses →</span></div>
-                </div>
-            </a>
-
-            <a href="{{ url_for('customer.cards') }}"
-               class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-                <div class="card-body">
-                    <div class="text-3xl">💳</div>
-                    <h3 class="card-title">My cards
-                        {% if cards_count %}<span class="badge badge-ghost">{{ cards_count }}</span>{% endif %}
-                    </h3>
-                    <p class="text-base-content/60">Save a card to pay with at checkout. We only ever show its last 4 digits.</p>
-                    <div class="card-actions justify-end mt-2"><span class="text-primary font-semibold">Manage cards →</span></div>
-                </div>
-            </a>
-
+    {% if vouchers_count %}
+    <div class="ticket" style="--cut: 5.5rem" data-reveal>
+        <div class="ticket-stub items-center !p-0 grid place-items-center tone-saffron">{{ icon('ticket', 'w-7 h-7') }}</div>
+        <div class="ticket-body flex flex-wrap items-center justify-between gap-3">
+            <p class="font-semibold">You have <span class="font-display text-xl font-extrabold">{{ vouchers_count }}</span> voucher{{ 's' if vouchers_count != 1 }} you can use at checkout.</p>
+            <a href="{{ url_for('customer.cart') }}" class="btn btn-sm btn-ghost border border-base-300">Open cart</a>
         </div>
-        {% if vouchers_count %}
-        <div class="alert mt-4">
-            <span>🎟️ You have {{ vouchers_count }} voucher{{ 's' if vouchers_count != 1 }} you can use at checkout.</span>
-        </div>
-        {% endif %}
     </div>
+    {% endif %}
 
     <!-- 3.6: browsing, favorites and orders -->
-    <div>
-        <h2 class="text-xl font-bold mb-3">Shop and track</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-
-            <a href="{{ url_for('customer.browse') }}"
-               class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-                <div class="card-body">
-                    <div class="text-3xl">🔎</div>
-                    <h3 class="card-title">Browse businesses</h3>
-                    <p class="text-base-content/60">Search by name or browse by product category, then open a business to see its menu.</p>
-                    <div class="card-actions justify-end mt-2"><span class="text-primary font-semibold">Start browsing →</span></div>
-                </div>
+    <section>
+        <h2 class="section-title mb-4" data-reveal>Shop and track</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" data-stagger="90">
+            <a href="{{ url_for('customer.browse') }}" class="tile">
+                <span class="tile-icon tone-saffron">{{ icon('search', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Browse businesses</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Search by name or browse by product category, then open a business to see its menu.</p>
+                <span class="tile-go">Start browsing {{ icon('arrow-right', 'w-4 h-4') }}</span>
             </a>
-
-            <a href="{{ url_for('customer.favorites') }}"
-               class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-                <div class="card-body">
-                    <div class="text-3xl">❤️</div>
-                    <h3 class="card-title">Favorites &amp; picks for you</h3>
-                    <p class="text-base-content/60">Your saved businesses and products, and products recommended from what you order.</p>
-                    <div class="card-actions justify-end mt-2"><span class="text-primary font-semibold">Open favorites →</span></div>
-                </div>
+            <a href="{{ url_for('customer.favorites') }}" class="tile">
+                <span class="tile-icon tone-rose">{{ icon('heart', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Favorites &amp; picks for you</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Your saved businesses and products, and products recommended from what you order.</p>
+                <span class="tile-go">Open favorites {{ icon('arrow-right', 'w-4 h-4') }}</span>
             </a>
-
-            <a href="{{ url_for('customer.orders') }}"
-               class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-                <div class="card-body">
-                    <div class="text-3xl">📦</div>
-                    <h3 class="card-title">My orders</h3>
-                    <p class="text-base-content/60">Where each order is now and when it will arrive. Cancel, reorder or leave feedback.</p>
-                    <div class="card-actions justify-end mt-2"><span class="text-primary font-semibold">Track orders →</span></div>
-                </div>
+            <a href="{{ url_for('customer.orders') }}" class="tile">
+                <span class="tile-icon tone-teal">{{ icon('package', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">My orders</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Where each order is now and when it will arrive. Cancel, reorder or leave feedback.</p>
+                <span class="tile-go">Track orders {{ icon('arrow-right', 'w-4 h-4') }}</span>
             </a>
-
         </div>
-    </div>
+    </section>
+
+    <!-- 3.5: account, cart and checkout -->
+    <section>
+        <h2 class="section-title mb-4" data-reveal>Your account</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" data-stagger="90">
+            <a href="{{ url_for('customer.cart') }}" class="tile">
+                <div class="flex items-start justify-between">
+                    <span class="tile-icon tone-saffron">{{ icon('shopping-cart', 'w-6 h-6') }}</span>
+                    {% if cart_count %}<span class="chip chip-primary font-extrabold">{{ cart_count }} item{{ 's' if cart_count != 1 }}</span>{% endif %}
+                </div>
+                <h3 class="font-display text-xl font-bold tracking-tight">My cart</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">
+                    {% if cart_count %}{{ cart_count }} item{{ 's' if cart_count != 1 }} waiting. Review them and check out.
+                    {% else %}Your cart for your active address, and checkout.{% endif %}
+                </p>
+                <span class="tile-go">Open cart {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+            <a href="{{ url_for('customer.addresses') }}" class="tile">
+                <span class="tile-icon tone-blue">{{ icon('map-pin', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">My addresses</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Add, edit or delete addresses and choose which one we deliver to.</p>
+                <span class="tile-go">Manage addresses {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+            <a href="{{ url_for('customer.cards') }}" class="tile">
+                <div class="flex items-start justify-between">
+                    <span class="tile-icon tone-violet">{{ icon('credit-card', 'w-6 h-6') }}</span>
+                    {% if cards_count %}<span class="chip">{{ cards_count }} saved</span>{% endif %}
+                </div>
+                <h3 class="font-display text-xl font-bold tracking-tight">My cards</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Save a card to pay with at checkout. We only ever show its last 4 digits.</p>
+                <span class="tile-go">Manage cards {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+        </div>
+    </section>
 </div>
 {% endblock %}

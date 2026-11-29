@@ -1,63 +1,151 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="corporate">
+{% from '_icons.html' import icon %}
+{% set me_role = session.get('role', '') %}
+<html lang="en" data-theme="magym">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}MAGYM Logistics{% endblock %}</title>
+    <script>
+        /* Pick the saved theme before the first paint so the page never flashes. */
+        (function () {
+            var d = document.documentElement;
+            d.classList.add('js');
+            try {
+                var t = localStorage.getItem('magym-theme');
+                if (!t && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) t = 'magym-night';
+                if (t === 'magym' || t === 'magym-night') d.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B2545'/%3E%3Cpath d='M8 23V10l8 8 8-8v13' fill='none' stroke='%23FFB703' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS + DaisyUI via CDN (no build step) -->
     <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet" />
+    <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet" />
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{{ url_for('static', filename='tw-config.js') }}"></script>
+    {% block head %}{% endblock %}
 </head>
-<body class="min-h-screen bg-base-200">
+<body class="app-body font-sans text-base-content {% block body_class %}{% endblock %}">
+    <div class="map-paper" aria-hidden="true"></div>
 
-    <!-- Navbar -->
-    <nav class="navbar bg-base-100 shadow-md px-4">
-        <div class="flex-1">
-            <a href="{{ url_for('landing') }}" class="btn btn-ghost text-xl font-bold">🚀 MAGYM Logistics</a>
-        </div>
-        <div class="flex-none gap-2">
-            {% if session.get('user_id') %}
-                <span class="text-sm mr-2">
-                    Welcome, <strong>{{ session.get('first_name', 'User') }}</strong>
-                    <span class="badge badge-outline badge-sm ml-1">{{ session.get('role', '') }}</span>
-                </span>
-                <a href="{{ url_for('auth.logout') }}" class="btn btn-error btn-sm">Log out</a>
-            {% endif %}
-        </div>
-    </nav>
-
-    <!-- Flash messages (success / error alerts) -->
-    <div class="container mx-auto px-4 mt-4">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    {% if category == 'success' %}
-                        <div class="alert alert-success shadow-sm mb-3">
-                            <span>✅ {{ message }}</span>
-                        </div>
-                    {% elif category == 'error' %}
-                        <div class="alert alert-error shadow-sm mb-3">
-                            <span>❌ {{ message }}</span>
-                        </div>
-                    {% else %}
-                        <div class="alert alert-info shadow-sm mb-3">
-                            <span>ℹ️ {{ message }}</span>
-                        </div>
-                    {% endif %}
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
+    <!-- Loading bar: a scooter rides it while the next page loads -->
+    <div class="route-loader" aria-hidden="true">
+        <div class="fill"><span class="rider">{{ icon('bike', 'w-6 h-6', 2.2) }}</span></div>
     </div>
 
+    <!-- Top bar -->
+    <header class="topbar">
+        <nav class="mx-auto max-w-7xl px-4 sm:px-6 h-[4.4rem] flex items-center gap-3" aria-label="Main">
+            {% if session.get('user_id') and me_role in ['admin', 'customer', 'partner', 'rider'] %}
+                {% set home_url = url_for(me_role ~ '.home') %}
+            {% else %}
+                {% set home_url = url_for('landing') %}
+            {% endif %}
+            <a href="{{ home_url }}" class="brand mr-auto" aria-label="MAGYM Logistics home">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="route" d="M5 19V6l7 7 7-7v13" />
+                        <circle class="stop" cx="19" cy="19" r="2.2" />
+                    </svg>
+                </span>
+                <span class="hidden sm:block">
+                    <span class="brand-word">MAGYM</span>
+                    <span class="brand-sub">Logistics, Cairo</span>
+                </span>
+            </a>
+
+            {% if session.get('user_id') %}
+                {% set first = session.get('first_name', 'User') or 'User' %}
+                {% set last = session.get('last_name', '') or '' %}
+                <div class="user-chip" title="Signed in as {{ session.get('username', first) }}">
+                    <span class="avatar-dot" data-role="{{ me_role }}">{{ first[:1] | upper }}{{ last[:1] | upper }}</span>
+                    <span class="hidden md:flex flex-col leading-tight">
+                        <span class="text-sm font-bold">{{ first }}</span>
+                        <span class="text-[.7rem] font-semibold text-base-content/55">
+                            {% if me_role == 'admin' %}{{ session.get('admin_role', 'Admin') }}{% else %}{{ me_role | capitalize }}{% endif %}
+                        </span>
+                    </span>
+                </div>
+            {% endif %}
+
+            <button type="button" class="icon-btn theme-toggle relative" data-theme-toggle aria-label="Switch between day and night mode">
+                <span class="sr-only" data-theme-label>Switch to night mode</span>
+                {{ icon('moon', 'moon w-[1.15rem] h-[1.15rem]') }}
+                {{ icon('sun', 'sun w-[1.15rem] h-[1.15rem]') }}
+            </button>
+
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm h-10 min-h-10 px-3 sm:px-4 btn-ghost border border-base-300 hover:border-error hover:text-error">
+                    {{ icon('log-out', 'w-4 h-4') }}<span class="hidden sm:inline">Log out</span>
+                </a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- Flash messages as toasts (success / error / info) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="toast-stack" aria-live="polite">
+            {% for category, message in messages %}
+                {% set kind = category if category in ['success', 'error'] else 'info' %}
+                <div class="toast-card toast-{{ kind }}"
+                     role="{{ 'alert' if kind == 'error' else 'status' }}"
+                     data-life="{{ 11000 if kind == 'error' else 6500 }}"
+                     {% if kind == 'success' and message.startswith('Order placed') %}data-confetti{% endif %}>
+                    <span class="toast-icon">
+                        {% if kind == 'success' %}{{ icon('circle-check', 'w-5 h-5') }}
+                        {% elif kind == 'error' %}{{ icon('circle-alert', 'w-5 h-5') }}
+                        {% else %}{{ icon('info', 'w-5 h-5') }}{% endif %}
+                    </span>
+                    <div class="min-w-0">
+                        <p class="toast-title">{{ 'Done' if kind == 'success' else ('That didn’t go through' if kind == 'error' else 'Good to know') }}</p>
+                        <p class="toast-msg">{{ message }}</p>
+                    </div>
+                    <button type="button" class="toast-close" aria-label="Dismiss message">{{ icon('x', 'w-4 h-4') }}</button>
+                    <span class="toast-timer"></span>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+
     <!-- Page content -->
-    <main class="container mx-auto px-4 py-6">
+    <main id="main" class="{% block main_class %}w-full mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16{% endblock %}">
         {% block content %}{% endblock %}
     </main>
 
     <!-- Footer -->
-    <footer class="footer footer-center p-4 bg-base-100 text-base-content mt-auto">
-        <p>&copy; 2026 MAGYM Logistics. All rights reserved.</p>
+    <footer class="site-footer">
+        <div class="footer-road" aria-hidden="true"></div>
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-base-content/60">
+            <p class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-base-content tracking-tight">MAGYM</span>
+                Local delivery for restaurants, pharmacies and the riders who connect them.
+            </p>
+            <p>&copy; 2026 MAGYM Logistics. CSEN 501, Team 44.</p>
+        </div>
     </footer>
 
+    <!-- Shared confirmation dialog for actions that can't be undone -->
+    <dialog id="confirm-dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="confirm-title">
+        <div class="modal-box p-7">
+            <div class="confirm-icon mb-4">{{ icon('triangle-alert', 'w-6 h-6') }}</div>
+            <h3 id="confirm-title" class="font-display text-2xl font-bold tracking-tight" data-confirm-title>Are you sure?</h3>
+            <p class="py-3 text-base-content/75 leading-relaxed" data-confirm-message></p>
+            <div class="modal-action">
+                <form method="dialog"><button class="btn btn-ghost" data-confirm-cancel>Go back</button></form>
+                <button type="button" class="btn btn-error" data-confirm-ok>Yes, continue</button>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,19 @@
+{# Three-stop progress for checkout. Needs `current` (1, 2 or 3) and optional `pay_url`. #}
+{% from '_icons.html' import icon %}
+{% set stops = [('Cart', url_for('customer.cart')), ('Payment', pay_url or url_for('customer.checkout')), ('Review & confirm', None)] %}
+<nav class="journey max-w-xl" style="--progress: {{ ((current - 1) * 50) }}%" aria-label="Checkout progress" data-reveal="fade">
+    <div class="journey-track !left-[16.66%] !right-[16.66%]" aria-hidden="true"><div class="journey-fill"></div></div>
+    <ol class="journey-steps !grid-cols-3">
+        {% for label, href in stops %}
+            {% set n = loop.index %}
+            <li class="jstep {{ 'done' if n < current }} {{ 'current' if n == current }}" {% if n == current %}aria-current="step"{% endif %}>
+                {% if href and n < current %}
+                    <a href="{{ href }}" class="jnode" aria-label="Back to {{ label }}">{{ icon('check', 'w-4 h-4', 2.6) }}</a>
+                {% else %}
+                    <span class="jnode font-display font-extrabold">{{ n }}</span>
+                {% endif %}
+                <span class="jlabel">{{ label }}</span>
+            </li>
+        {% endfor %}
+    </ol>
+</nav>

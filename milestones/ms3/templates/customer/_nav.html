@@ -1,25 +1,32 @@
 {# Customer sub-navigation, shared by the customer pages. Links to Section 3.5
    pages appear automatically once their routes exist. #}
+{% from '_icons.html' import icon %}
 {% set nav_links = [
-    ('customer.home', 'Home', '🏠'),
-    ('customer.browse', 'Browse', '🔎'),
-    ('customer.favorites', 'Favorites', '❤️'),
-    ('customer.orders', 'My orders', '📦'),
-    ('customer.cart', 'Cart', '🛒'),
-    ('customer.addresses', 'Addresses', '📍'),
-    ('customer.cards', 'Cards', '💳'),
+    ('customer.home', 'Home', 'house'),
+    ('customer.browse', 'Browse', 'search'),
+    ('customer.favorites', 'Favorites', 'heart'),
+    ('customer.orders', 'My orders', 'package'),
+    ('customer.cart', 'Cart', 'shopping-cart'),
+    ('customer.addresses', 'Addresses', 'map-pin'),
+    ('customer.cards', 'Cards', 'credit-card'),
 ] %}
-<div class="bg-base-100 rounded-2xl shadow-sm px-3 py-2 mb-6 overflow-x-auto">
-    <ul class="menu menu-horizontal flex-nowrap gap-1 p-0">
-        {% for endpoint, label, icon in nav_links %}
+<div class="subnav-wrap">
+    <nav class="subnav" aria-label="Customer">
+        <span class="pill" aria-hidden="true"></span>
+        {% for endpoint, label, ic in nav_links %}
             {% if has_endpoint(endpoint) %}
-            <li>
+                {% set is_active = request.endpoint == endpoint
+                    or (endpoint == 'customer.browse' and request.endpoint == 'customer.business_page')
+                    or (endpoint == 'customer.orders' and request.endpoint == 'customer.order_detail')
+                    or (endpoint == 'customer.cart' and request.endpoint in ['customer.checkout', 'customer.checkout_preview'])
+                    or (endpoint == 'customer.addresses' and request.endpoint == 'customer.edit_address') %}
                 <a href="{{ url_for(endpoint) }}"
-                   class="{{ 'active' if request.endpoint == endpoint or (endpoint == 'customer.browse' and request.endpoint == 'customer.business_page') or (endpoint == 'customer.orders' and request.endpoint == 'customer.order_detail') }}">
-                    <span aria-hidden="true">{{ icon }}</span> {{ label }}
+                   class="{{ 'active' if is_active }}"
+                   {% if endpoint == 'customer.cart' %}id="nav-cart"{% endif %}
+                   {% if is_active %}aria-current="page"{% endif %}>
+                    {{ icon(ic, 'w-[1.05rem] h-[1.05rem]') }} {{ label }}
                 </a>
-            </li>
             {% endif %}
         {% endfor %}
-    </ul>
+    </nav>
 </div>

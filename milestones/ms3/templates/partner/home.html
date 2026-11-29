@@ -1,8 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Partner Home{% endblock %}
+{% block title %}Partner Home | MAGYM Logistics{% endblock %}
 
 {% block content %}
-<h1 class="text-3xl font-bold mb-6">🏪 Partner Dashboard</h1>
-<p class="text-base-content/60">Welcome, {{ session.get('first_name') }}. Your partner pages go here.</p>
+{% include 'partner/_dashboard.html' %}
 <!-- TODO: Section 3.4 (a–d) routes -->
 {% endblock %}

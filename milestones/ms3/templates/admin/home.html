@@ -1,146 +1,102 @@
-
 {% extends "base.html" %}
-
-{% block title %}Admin Dashboard | MAGYM Logistics{% endblock %}
+{% from '_icons.html' import icon %}
+{#
+   Note: the partner and rider blueprints call render_template('home.html').
+   Flask finds this file first (the admin blueprint is registered before them),
+   so partners and riders get their own dashboard here, based on the session role.
+#}
+{% block title %}{% if session.get('role') == 'partner' %}Partner Home{% elif session.get('role') == 'rider' %}Rider Home{% else %}Admin Dashboard{% endif %} | MAGYM Logistics{% endblock %}
 
 {% block content %}
+{% if session.get('role') == 'partner' %}
+    {% include 'partner/_dashboard.html' %}
+{% elif session.get('role') == 'rider' %}
+    {% include 'rider/_dashboard.html' %}
+{% else %}
 
-<div class="space-y-8">
+<div class="space-y-10">
 
     <!-- Welcome Section -->
-    <div class="bg-base-100 rounded-2xl shadow-sm p-8">
-        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <section class="ink-panel p-7 sm:p-10" data-reveal>
+        <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
             <div>
-                <p class="text-sm font-semibold text-primary uppercase tracking-wider">
-                    Administration
-                </p>
-
-                <h1 class="text-3xl font-bold mt-2">
-                    Welcome back, {{ session.get('first_name', 'Admin') }}!
-                </h1>
-
-                <p class="text-base-content/60 mt-2">
-                    Manage businesses, customers, vouchers and platform operations.
-                </p>
+                <div class="flex items-center gap-3">
+                    <span class="w-12 h-12 rounded-2xl grid place-items-center bg-white/10 border border-white/15">{{ icon('shield-check', 'w-6 h-6') }}</span>
+                    <span class="chip !bg-[#FFB703] !border-0 !text-[#0B2545] font-extrabold">
+                        {% if session.get('admin_role') == 'Super Admin' %}{{ icon('crown', 'w-3.5 h-3.5') }}{% endif %}{{ session.get('admin_role', 'Admin') }}
+                    </span>
+                </div>
+                <p class="muted font-semibold mt-6"><span data-greeting>Welcome back</span>,</p>
+                <h1 class="font-display font-extrabold tracking-tight leading-[1.02] text-4xl sm:text-5xl mt-1">{{ session.get('first_name', 'Admin') }}</h1>
+                <p class="muted mt-3 max-w-lg">Manage businesses, customers, vouchers and platform operations.</p>
             </div>
 
-            <div class="badge badge-primary badge-lg p-4">
-                {{ session.get('admin_role', 'Admin') }}
-            </div>
+            <dl class="grid grid-cols-3 gap-2 sm:gap-3 lg:min-w-[28rem]">
+                <div class="rounded-2xl bg-white/[.07] border border-white/10 p-3 sm:p-4">
+                    <dt class="text-xs muted">Username</dt>
+                    <dd class="font-bold mt-1 truncate">{{ session.get('username', '-') }}</dd>
+                </div>
+                <div class="rounded-2xl bg-white/[.07] border border-white/10 p-3 sm:p-4">
+                    <dt class="text-xs muted">Admin role</dt>
+                    <dd class="font-bold mt-1 truncate">{{ session.get('admin_role', 'Admin') }}</dd>
+                </div>
+                <div class="rounded-2xl bg-white/[.07] border border-white/10 p-3 sm:p-4">
+                    <dt class="text-xs muted">Assigned zone</dt>
+                    <dd class="font-bold mt-1 truncate">{{ session.get('admin_zone_name') or 'All Zones' }}</dd>
+                </div>
+            </dl>
         </div>
-    </div>
+    </section>
 
     <!-- Management Overview -->
-    <div>
-        <h2 class="text-2xl font-bold">Management Overview</h2>
-        <p class="text-base-content/60 mt-1">
-            Select a section to manage your platform.
-        </p>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
-        <!-- Business Approvals -->
-        <a href="{{ url_for('admin.business_approvals') }}"
-           class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-            <div class="card-body">
-                <div class="text-3xl">📋</div>
-                <h3 class="card-title">Business Approvals</h3>
-                <p class="text-base-content/60">
-                    Review pending business applications and approve or reject them.
-                </p>
-                <div class="card-actions justify-end mt-2">
-                    <span class="text-primary font-semibold">View Applications →</span>
-                </div>
-            </div>
-        </a>
-
-        <!-- Business Management -->
-        <a href="{{ url_for('admin.business_management') }}"
-           class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-            <div class="card-body">
-                <div class="text-3xl">🏢</div>
-                <h3 class="card-title">Business Management</h3>
-                <p class="text-base-content/60">
-                    Browse registered businesses and manage their account status.
-                </p>
-                <div class="card-actions justify-end mt-2">
-                    <span class="text-primary font-semibold">View Businesses →</span>
-                </div>
-            </div>
-        </a>
-
-        <!-- Admin Management -->
-        {% if session.get('admin_role') == 'Super Admin' %}
-        <a href="{{ url_for('admin.admin_management') }}"
-           class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-            <div class="card-body">
-                <div class="text-3xl">👥</div>
-                <h3 class="card-title">Admin Management</h3>
-                <p class="text-base-content/60">
-                    Create administrators and assign Zone Admins to zones.
-                </p>
-                <div class="card-actions justify-end mt-2">
-                    <span class="text-primary font-semibold">Manage Admins →</span>
-                </div>
-            </div>
-        </a>
-        {% endif %}
-
-        <!-- Voucher Management -->
-        <a href="{{ url_for('admin.voucher_management') }}"
-           class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-            <div class="card-body">
-                <div class="text-3xl">🎟️</div>
-                <h3 class="card-title">Voucher Management</h3>
-                <p class="text-base-content/60">
-                    Issue customer vouchers and view currently active vouchers.
-                </p>
-                <div class="card-actions justify-end mt-2">
-                    <span class="text-primary font-semibold">Manage Vouchers →</span>
-                </div>
-            </div>
-        </a>
-
-        <!-- Customer Blacklist -->
-        <a href="{{ url_for('admin.customer_blacklist') }}"
-           class="card bg-base-100 shadow-sm border border-base-300 hover:shadow-lg hover:border-primary transition-all">
-            <div class="card-body">
-                <div class="text-3xl">🚫</div>
-                <h3 class="card-title">Customer Blacklist</h3>
-                <p class="text-base-content/60">
-                    Manage blacklisted customers and restore their accounts.
-                </p>
-                <div class="card-actions justify-end mt-2">
-                    <span class="text-primary font-semibold">Manage Blacklist →</span>
-                </div>
-            </div>
-        </a>
-
-    </div>
-
-    <!-- Account Information -->
-    <div class="bg-base-100 rounded-2xl shadow-sm p-6">
-        <h2 class="text-lg font-bold mb-4">Your Account</h2>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-                <p class="text-sm text-base-content/50">Username</p>
-                <p class="font-semibold">{{ session.get('username', '-') }}</p>
-            </div>
-
-            <div>
-                <p class="text-sm text-base-content/50">Admin Role</p>
-                <p class="font-semibold">{{ session.get('admin_role', 'Admin') }}</p>
-            </div>
-
-            <div>
-                <p class="text-sm text-base-content/50">Assigned Zone</p>
-                <p class="font-semibold">{{ session.get('admin_zone_name', 'All Zones') }}</p>
-            </div>
+    <section>
+        <div class="mb-5" data-reveal>
+            <h2 class="section-title">Management overview</h2>
+            <p class="text-base-content/60 mt-1">Select a section to manage your platform.</p>
         </div>
-    </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" data-stagger="80">
+            <a href="{{ url_for('admin.business_approvals') }}" class="tile lg:col-span-2 lg:flex-row lg:items-center lg:gap-6 lg:p-7">
+                <span class="tile-icon tone-saffron lg:!w-16 lg:!h-16 lg:!rounded-[1.3rem]">{{ icon('clipboard-check', 'w-7 h-7') }}</span>
+                <div class="flex-1">
+                    <h3 class="font-display text-xl lg:text-2xl font-bold tracking-tight">Business approvals</h3>
+                    <p class="text-base-content/60 text-sm leading-relaxed mt-1">Review pending business applications and approve or reject them.</p>
+                </div>
+                <span class="tile-go lg:!mt-0">View applications {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+
+            <a href="{{ url_for('admin.business_management') }}" class="tile">
+                <span class="tile-icon tone-teal">{{ icon('building-2', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Business management</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Browse registered businesses and manage their account status.</p>
+                <span class="tile-go">View businesses {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+
+            {% if session.get('admin_role') == 'Super Admin' %}
+            <a href="{{ url_for('admin.admin_management') }}" class="tile">
+                <span class="tile-icon tone-violet">{{ icon('users', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Admin management</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Create administrators and assign Zone Admins to zones.</p>
+                <span class="tile-go">Manage admins {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('admin.voucher_management') }}" class="tile">
+                <span class="tile-icon tone-blue">{{ icon('ticket', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Voucher management</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Issue customer vouchers and view currently active vouchers.</p>
+                <span class="tile-go">Manage vouchers {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+
+            <a href="{{ url_for('admin.customer_blacklist') }}" class="tile">
+                <span class="tile-icon tone-rose">{{ icon('ban', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Customer blacklist</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Manage blacklisted customers and restore their accounts.</p>
+                <span class="tile-go">Manage blacklist {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+        </div>
+    </section>
 </div>
 
+{% endif %}
 {% endblock %}
