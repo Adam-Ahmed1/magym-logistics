@@ -20,6 +20,9 @@ ROLE_LABELS = {
     'rider': 'Rider'
 }
 
+# Read by base.html to put the last used role first in the Sign in menu.
+LAST_ROLE_COOKIE = 'magym_last_role'
+
 
 # Access control decorators
 def login_required(f):
@@ -157,7 +160,11 @@ def login(role):
                 session['admin_zone_name'] = admin_info['zone_name']
 
             flash("Signed in successfully.", "success")
-            return redirect(url_for(f'{role}.home'))
+            response = redirect(url_for(f'{role}.home'))
+            # Remember the role on this browser so the Sign in menu lists it first next time.
+            # Only the role name is stored; it is not used for access control.
+            response.set_cookie(LAST_ROLE_COOKIE, role, max_age=365 * 24 * 3600, httponly=True, samesite='Lax')
+            return response
 
         flash("Wrong username or password.", "error")
 

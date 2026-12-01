@@ -674,5 +674,20 @@
         });
     });
 
+    /* ------------------------------------------------------------------
+       23. Small menus built on <details data-menu> (the Sign in menu):
+           close on a click outside or on Escape
+       ------------------------------------------------------------------ */
+    var menus = $$('details[data-menu]');
+    if (menus.length) {
+        doc.addEventListener('click', function (e) {
+            menus.forEach(function (m) { if (m.open && !m.contains(e.target)) m.open = false; });
+        });
+        doc.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            menus.forEach(function (m) { if (m.open) { m.open = false; $('summary', m).focus(); } });
+        });
+    }
+
     root.classList.add('is-ready');
 })();

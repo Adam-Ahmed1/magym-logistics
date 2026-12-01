@@ -1,5 +1,6 @@
 from flask import Flask, render_template
 from config import Config
+from landing_data import landing_data
 
 from auth import auth_bp
 from blueprints.admin import admin_bp
@@ -21,13 +22,15 @@ def create_app():
     app.register_blueprint(rider_bp, url_prefix='/rider')
     app.register_blueprint(customer_bp, url_prefix='/customer')
 
+    # The landing page shows live, read-only facts (zones, shops, a real basket).
+    # landing_data() never raises: without a database the page still renders.
     @app.route('/')
     def landing():
-        return render_template('landing.html')
+        return render_template('landing.html', **landing_data())
 
     @app.errorhandler(404)
     def page_not_found(e):
-        return render_template('landing.html'), 404
+        return render_template('landing.html', **landing_data()), 404
 
     return app
 

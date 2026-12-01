@@ -84,6 +84,46 @@
                 <a href="{{ url_for('auth.logout') }}" class="btn btn-sm h-10 min-h-10 px-3 sm:px-4 btn-ghost border border-base-300 hover:border-error hover:text-error">
                     {{ icon('log-out', 'w-4 h-4') }}<span class="hidden sm:inline">Log out</span>
                 </a>
+            {% else %}
+                {# Sign in: every role, with the one used last on this browser first
+                   (auth.login sets the magym_last_role cookie after a successful sign-in). #}
+                {% set roles = {
+                    'customer': ('Customer', 'Order from shops in your zone', 'shopping-bag', 'tone-saffron'),
+                    'partner': ('Shop partner', 'Manage your business', 'store', 'tone-teal'),
+                    'rider': ('Rider', 'Deliver and earn', 'bike', 'tone-violet'),
+                } %}
+                {% set last_role = request.cookies.get('magym_last_role') %}
+                {% set last_role = last_role if last_role in ['customer', 'partner', 'rider', 'admin'] else none %}
+                {% set order = ([last_role] if last_role in roles else []) + (['customer', 'partner', 'rider'] | reject('equalto', last_role) | list) %}
+                <details class="relative" data-menu>
+                    <summary class="btn btn-sm h-10 min-h-10 px-3 sm:px-4 btn-ghost border border-base-300 list-none [&::-webkit-details-marker]:hidden" aria-haspopup="true">
+                        {{ icon('log-in', 'w-4 h-4') }}<span>Sign in</span>{{ icon('chevron-right', 'w-3.5 h-3.5 rotate-90 opacity-60 hidden sm:block') }}
+                    </summary>
+                    <div class="absolute right-0 mt-2 w-[17.5rem] max-w-[calc(100vw-2rem)] panel !rounded-2xl p-2 shadow-xl z-50" role="menu" aria-label="Sign in as">
+                        {% if last_role == 'admin' %}
+                        <a href="{{ url_for('auth.login', role='admin') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-primary/10 hover:bg-primary/15">
+                            <span class="w-9 h-9 rounded-xl grid place-items-center flex-none tone-ink">{{ icon('shield-check', 'w-[1.1rem] h-[1.1rem]') }}</span>
+                            <span class="min-w-0 flex-1"><span class="block text-sm font-bold">Staff (admin)</span><span class="block text-xs text-base-content/55">Run the platform</span></span>
+                            <span class="chip chip-primary !text-[.65rem]">Last used</span>
+                        </a>
+                        {% endif %}
+                        {% for r in order %}
+                        {% set label, sub, ic, tone = roles[r] %}
+                        <a href="{{ url_for('auth.login', role=r) }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {{ 'bg-primary/10 hover:bg-primary/15' if r == last_role else 'hover:bg-base-200' }}">
+                            <span class="w-9 h-9 rounded-xl grid place-items-center flex-none {{ tone }}">{{ icon(ic, 'w-[1.1rem] h-[1.1rem]') }}</span>
+                            <span class="min-w-0 flex-1"><span class="block text-sm font-bold">{{ label }}</span><span class="block text-xs text-base-content/55">{{ sub }}</span></span>
+                            {% if r == last_role %}<span class="chip chip-primary !text-[.65rem]">Last used</span>{% endif %}
+                        </a>
+                        {% endfor %}
+                        {% if last_role != 'admin' %}
+                        <div class="border-t border-base-300 my-1.5 mx-2"></div>
+                        <a href="{{ url_for('auth.login', role='admin') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-base-content/65 hover:bg-base-200 hover:text-base-content">
+                            {{ icon('shield-check', 'w-4 h-4 opacity-70') }} Staff (admin)
+                        </a>
+                        {% endif %}
+                        <p class="px-3 pt-1.5 pb-1 text-xs text-base-content/55">New here? <a href="{{ url_for('landing') }}#get-started" class="font-semibold text-base-content underline decoration-primary decoration-2 underline-offset-4">Create an account</a></p>
+                    </div>
+                </details>
             {% endif %}
         </nav>
     </header>
@@ -126,9 +166,9 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-base-content/60">
             <p class="flex items-center gap-2">
                 <span class="font-display font-extrabold text-base-content tracking-tight">MAGYM</span>
-                Local delivery for restaurants, pharmacies and the riders who connect them.
+                Local delivery management system.
             </p>
-            <p>&copy; 2026 MAGYM Logistics. CSEN 501, Team 44.</p>
+            <p>&copy; 2026 MAGYM Logistics.</p>
         </div>
     </footer>
 

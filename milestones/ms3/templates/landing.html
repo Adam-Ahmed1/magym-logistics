@@ -1,14 +1,19 @@
 {% extends "base.html" %}
+{% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
 {% block title %}MAGYM Logistics — Many shops, One basket{% endblock %}
 {% block main_class %}w-full{% endblock %}
 
 {% block content %}
-<!-- ============================ HERO ============================ -->
+{% set hues = [32, 12, 172, 205, 262, 338, 150, 45, 290] %}
+{% set ex = example %}
+{% set zone_names = zones | map(attribute='zone_name') | sort | list %}
+
+<!-- ============================ 1. THE PROMISE ============================ -->
 <section class="hero">
     <div class="aurora" aria-hidden="true"><span class="a1"></span><span class="a2"></span><span class="a3"></span></div>
 
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-16 lg:pt-16 lg:pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-14 items-center">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 pt-10 pb-14 lg:pt-16 lg:pb-20 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-14 items-center">
         <div>
             <span class="chip chip-teal mb-6" data-reveal>
                 <span class="dot dot-live"></span> Order from several shops in one checkout
@@ -21,57 +26,52 @@
             </h1>
 
             <p class="mt-7 text-lg md:text-xl text-base-content/70 max-w-xl leading-relaxed" data-reveal style="--d:420ms">
-                From the shop on your corner to your door:
+                {% if highlights %}
+                From the shops in your neighbourhood to your door:
                 <span class="rotator font-bold text-base-content" data-rotator aria-live="off">
-                    <span>hot koshary.</span>
-                    <span>a pharmacy refill.</span>
-                    <span>fresh feteer.</span>
-                    <span>tonight's groceries.</span>
+                    {% for h in highlights %}<span>{{ h.name }} from {{ h.shop }}.</span>{% endfor %}
                 </span>
+                {% else %}
+                From the shops in your neighbourhood to your door.
+                {% endif %}
                 <br class="hidden sm:block">
-                Each shop's order travels separately, so you can track every rider.
+                Each shop's part of your order gets its own rider, so you can follow every bag.
             </p>
 
             <div class="mt-9 flex flex-wrap items-center gap-3" data-reveal style="--d:540ms">
-                <a href="{{ url_for('auth.login', role='customer') }}" class="btn btn-primary btn-lg rounded-2xl px-7" data-magnetic>
-                    {{ icon('shopping-bag', 'w-5 h-5') }} Start ordering
+                <a href="#how" class="btn btn-primary btn-lg rounded-2xl px-7" data-magnetic>
+                    {{ icon('route', 'w-5 h-5') }} See how it works
                 </a>
-                <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-ghost btn-lg rounded-2xl border border-base-300 bg-base-100/60">
-                    Create an account
+                <a href="#zones" class="btn btn-ghost btn-lg rounded-2xl border border-base-300 bg-base-100/60">
+                    {{ icon('map-pin', 'w-5 h-5') }} Where we deliver
                 </a>
             </div>
+            {% if zone_names %}
             <p class="mt-6 text-sm text-base-content/55" data-reveal style="--d:640ms">
-                Run a shop or ride with us? <a href="#portals" class="font-semibold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4">Open your portal</a>.
+                Delivering in {{ zone_names | length }} Cairo zones: {{ zone_names[:-1] | join(', ') }}{% if zone_names | length > 1 %} and {% endif %}{{ zone_names[-1] }}.
             </p>
+            {% endif %}
         </div>
 
-        <!-- Animated route map -->
+        <!-- Animated route map: one shop to one home, inside one zone -->
         <div class="relative" data-reveal="scale" style="--d:250ms">
             <div class="hero-map">
-                <svg viewBox="0 0 560 460" role="img" aria-label="A rider carrying an order from a shop to a home across the city">
+                <svg viewBox="0 0 560 460" role="img" aria-label="A rider carrying an order from a shop to a home in the same zone">
                     <defs>
                         <path id="hero-route" d="M118 352 C 160 352, 170 300, 210 290 S 280 250, 300 205 S 360 150, 410 160 S 452 118, 462 92" />
                     </defs>
-                    <!-- river -->
                     <path class="nile" d="M-20 70 C 60 140, 20 230, 70 300 S 60 420, 20 490" />
-                    <!-- blocks -->
                     {% for x, y, w, h in [(110,40,70,46),(200,30,90,60),(310,40,60,70),(390,30,120,40),(120,110,60,60),(220,110,50,40),(420,190,90,60),(330,260,80,60),(240,330,70,50),(170,400,90,40),(340,360,120,60),(470,300,60,90),(140,200,40,50)] %}
                         <rect class="block" x="{{ x }}" y="{{ y }}" width="{{ w }}" height="{{ h }}" rx="8" />
                     {% endfor %}
-                    <!-- zones -->
-                    <path class="zone" d="M80 250 L 250 230 L 290 420 L 70 440 Z" />
-                    <path class="zone zone-b" d="M300 60 L 530 50 L 540 250 L 330 240 Z" />
-                    <text class="label-dim" x="92" y="430">Dokki</text>
-                    <text class="label-dim" x="470" y="236">Zamalek</text>
-                    <!-- streets -->
+                    <path class="zone" d="M70 440 L 60 90 L 530 40 L 545 420 Z" />
+                    {% if ex %}<text class="label-dim" x="482" y="410">{{ ex.zone.zone_name }}</text>{% endif %}
                     <path class="street" d="M40 380 L 540 330" />
                     <path class="street" d="M190 20 L 230 450" />
                     <path class="street" d="M90 180 L 540 140" />
                     <path class="street" d="M380 20 L 420 440" />
-                    <!-- route -->
                     <use href="#hero-route" class="route-base" />
                     <path class="route-draw" pathLength="1000" d="M118 352 C 160 352, 170 300, 210 290 S 280 250, 300 205 S 360 150, 410 160 S 452 118, 462 92" />
-                    <!-- shop pin -->
                     <g transform="translate(118 352)">
                         <circle class="pin-pulse" r="12" fill="#FFB703" opacity=".5" />
                         <circle r="15" fill="#FFB703" />
@@ -79,7 +79,6 @@
                             <path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" />
                         </g>
                     </g>
-                    <!-- home pin -->
                     <g transform="translate(462 92)">
                         <circle class="pin-pulse" r="12" fill="#2DD4BF" opacity=".5" style="animation-delay:1s" />
                         <circle r="15" fill="#2DD4BF" />
@@ -87,7 +86,6 @@
                             <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                         </g>
                     </g>
-                    <!-- the rider -->
                     <g>
                         <animateMotion dur="6s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.55;1" rotate="0">
                             <mpath href="#hero-route" />
@@ -101,7 +99,7 @@
 
                 <div class="map-card left-4 bottom-4 sm:left-6 sm:bottom-6">
                     <span class="w-9 h-9 rounded-xl grid place-items-center bg-[#FFB703] text-[#0B2545]">{{ icon('store', 'w-5 h-5') }}</span>
-                    <span><span class="k block">Picked up from</span><span class="v">Corner Koshary</span></span>
+                    <span><span class="k block">Picked up from</span><span class="v">{{ ex.parts[0].shop.business_name if ex else 'Your corner shop' }}</span></span>
                 </div>
                 <div class="map-card right-4 top-4 sm:right-6 sm:top-6" style="animation-delay:-2.5s">
                     <span class="w-9 h-9 rounded-xl grid place-items-center bg-[#2DD4BF] text-[#053B37]">{{ icon('timer', 'w-5 h-5') }}</span>
@@ -112,88 +110,269 @@
     </div>
 </section>
 
-<!-- ============================ PORTALS ============================ -->
-<section id="portals" class="mx-auto max-w-7xl px-4 sm:px-6 pb-16 scroll-mt-24">
+<!-- On-this-page bar: section links (sign in lives in the top bar) -->
+<div class="subnav-wrap mx-auto max-w-7xl px-4 sm:px-6 !mb-0">
+    <nav class="subnav" data-spy aria-label="On this page">
+        <a href="#how">{{ icon('route', 'w-[1.05rem] h-[1.05rem]') }} How it works</a>
+        <a href="#shops">{{ icon('store', 'w-[1.05rem] h-[1.05rem]') }} Shops</a>
+        <a href="#zones">{{ icon('map-pin', 'w-[1.05rem] h-[1.05rem]') }} Zones</a>
+        <a href="#join">{{ icon('users', 'w-[1.05rem] h-[1.05rem]') }} Shops and riders</a>
+        <a href="#faq">{{ icon('info', 'w-[1.05rem] h-[1.05rem]') }} Questions</a>
+    </nav>
+</div>
+
+<!-- ============================ 2. HOW IT WORKS ============================ -->
+<section id="how" class="mx-auto max-w-7xl px-4 sm:px-6 pt-16 pb-20 scroll-mt-40">
     <div class="max-w-2xl mb-10" data-reveal>
-        <h2 class="page-title">Pick your side of the delivery</h2>
-        <p class="lede mt-3 text-lg">Customers order, partners run the shops, riders connect the two. Each has its own portal.</p>
+        <h2 class="page-title">One basket, split by shop</h2>
+        <p class="lede mt-3 text-lg">Add things from any open restaurant or pharmacy in your zone. At checkout each shop gets its own part, its own rider and its own live progress.</p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" data-stagger="110">
-        <!-- Customer -->
-        <article class="portal portal-customer" data-tilt="5">
-            <div class="portal-art tone-saffron">{{ icon('shopping-bag', 'w-14 h-14', 1.6) }}</div>
-            <span class="chip chip-primary self-start">Customer</span>
-            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">Order food &amp; essentials</h3>
-            <p class="text-base-content/65 leading-relaxed">Browse open restaurants and pharmacies in your zone, pay with cash, card or wallet, and follow every rider to your door.</p>
-            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
-                <a href="{{ url_for('auth.login', role='customer') }}" class="btn btn-primary">{{ icon('log-in', 'w-4 h-4') }} Log in</a>
-                <a href="{{ url_for('auth.register', role='customer') }}" class="btn btn-ghost border border-base-300">Create account</a>
+    <ol class="grid grid-cols-1 md:grid-cols-3 gap-5" data-stagger="100">
+        {% for ic, title, text in [
+            ('shopping-bag', 'Fill one basket', 'Mix dishes and pharmacy items from the open shops in your zone.'),
+            ('layers', 'It splits by shop', "Checkout turns your basket into one part per shop, each with your zone's delivery fee."),
+            ('bike', 'A rider for each part', 'Every part is picked up on its own. Follow each one from rider assigned to delivered.')] %}
+        <li class="panel p-6 flex flex-col gap-3">
+            <div class="flex items-center gap-3">
+                <span class="w-11 h-11 rounded-2xl grid place-items-center tone-saffron">{{ icon(ic, 'w-5 h-5') }}</span>
+                <span class="font-display text-sm font-extrabold text-base-content/45 tabular">Step {{ loop.index }}</span>
             </div>
-        </article>
+            <h3 class="font-display text-xl font-bold tracking-tight">{{ title }}</h3>
+            <p class="text-base-content/65 leading-relaxed">{{ text }}</p>
+        </li>
+        {% endfor %}
+    </ol>
 
-        <!-- Partner -->
-        <article class="portal portal-partner" data-tilt="5">
-            <div class="portal-art tone-teal">{{ icon('store', 'w-14 h-14', 1.6) }}</div>
-            <span class="chip chip-teal self-start">Partner</span>
-            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">Grow your business</h3>
-            <p class="text-base-content/65 leading-relaxed">Manage your restaurant or pharmacy profile, keep the menu up to date, run discounts and watch revenue come in.</p>
-            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
-                <a href="{{ url_for('auth.login', role='partner') }}" class="btn btn-secondary">{{ icon('log-in', 'w-4 h-4') }} Log in</a>
-                <a href="{{ url_for('auth.register', role='partner') }}" class="btn btn-ghost border border-base-300">Register business</a>
+    {% if ex %}
+    <!-- A real basket, built from today's menus -->
+    <div class="panel panel-pad mt-8" data-reveal>
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <div>
+                <h3 class="section-title">A real basket in {{ ex.zone.zone_name }}</h3>
+                <p class="text-sm text-base-content/60 mt-1">Built from today's menus on MAGYM.</p>
             </div>
-        </article>
-
-        <!-- Rider -->
-        <article class="portal portal-rider" data-tilt="5">
-            <div class="portal-art tone-violet">{{ icon('bike', 'w-14 h-14', 1.6) }}</div>
-            <span class="chip chip-violet self-start">Rider</span>
-            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">Deliver &amp; earn</h3>
-            <p class="text-base-content/65 leading-relaxed">Go available in your zone, take each order from pickup to delivery and keep an eye on your ratings.</p>
-            <div class="mt-auto pt-2 grid grid-cols-2 gap-2">
-                <a href="{{ url_for('auth.login', role='rider') }}" class="btn btn-accent">{{ icon('log-in', 'w-4 h-4') }} Log in</a>
-                <a href="{{ url_for('auth.register', role='rider') }}" class="btn btn-ghost border border-base-300">Become a rider</a>
-            </div>
-        </article>
-    </div>
-
-    <!-- Admin -->
-    <div class="ink-panel mt-6 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-5" data-reveal>
-        <svg class="route-deco" viewBox="0 0 400 120" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-            <path class="road" d="M0 90 C 80 90, 120 30, 200 40 S 320 100, 400 60" />
-            <path class="trail" d="M0 90 C 80 90, 120 30, 200 40 S 320 100, 400 60" />
-        </svg>
-        <span class="w-14 h-14 rounded-2xl grid place-items-center bg-white/10 border border-white/15 flex-none">{{ icon('shield-check', 'w-7 h-7') }}</span>
-        <div class="flex-1">
-            <h3 class="font-display text-2xl font-bold tracking-tight">Platform administration</h3>
-            <p class="muted mt-1 max-w-xl">Approve new businesses, look after zones, issue vouchers and keep customer accounts in good standing.</p>
+            <span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ ex.zone.zone_name }} · EGP {{ '%.0f' | format(ex.fee) }} delivery per shop</span>
         </div>
-        <a href="{{ url_for('auth.login', role='admin') }}" class="btn bg-white text-[#0B2545] border-0 hover:bg-[#FFB703]">
-            {{ icon('lock', 'w-4 h-4') }} Admin sign in
-        </a>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto_1.15fr] gap-5 items-center">
+            <div class="inset-box p-5">
+                <p class="text-xs font-bold uppercase tracking-wider text-base-content/55 mb-3 flex items-center gap-1.5">{{ icon('shopping-bag', 'w-3.5 h-3.5') }} Your basket</p>
+                <ul class="space-y-2.5">
+                    {% for part in ex.parts %}{% for it in part['items'] %}
+                    <li class="flex items-baseline justify-between gap-3">
+                        <span class="min-w-0">
+                            <span class="font-semibold">{{ it.name }}</span>
+                            <span class="block text-xs text-base-content/55">{{ part.shop.business_name }}</span>
+                        </span>
+                        <span class="tabular font-bold whitespace-nowrap">
+                            {% if it.final < it.price %}<span class="text-xs font-medium text-base-content/45 line-through mr-1">{{ it.price | egp }}</span>{% endif %}{{ it.final | egp }}
+                        </span>
+                    </li>
+                    {% endfor %}{% endfor %}
+                </ul>
+                <p class="mt-4 pt-3 border-t border-dashed border-base-300 flex justify-between text-sm"><span class="text-base-content/60">Items</span><span class="tabular font-bold">{{ ex.items_total | egp }}</span></p>
+            </div>
+
+            <div class="grid place-items-center text-base-content/40" aria-hidden="true">
+                <span class="w-11 h-11 rounded-full grid place-items-center border border-base-300 rotate-90 lg:rotate-0">{{ icon('arrow-right', 'w-5 h-5') }}</span>
+            </div>
+
+            <ol class="space-y-3">
+                {% for part in ex.parts %}
+                <li class="inset-box p-4 flex items-start gap-4">
+                    <span class="cover monogram w-11 h-11 rounded-xl text-lg flex-none" style="--hue: {{ hues[part.shop.business_id % hues | length] }}" aria-hidden="true">{{ part.shop.business_name[:1] | upper }}</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold uppercase tracking-wider text-base-content/55">Part {{ loop.index }} of {{ ex.parts | length }}</p>
+                        <p class="font-display text-lg font-bold tracking-tight leading-tight">{{ part.shop.business_name }}</p>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="chip">{{ icon('utensils' if part.shop.business_type == 'Restaurant' else 'pill', 'w-3.5 h-3.5') }}{{ part['items'] | length }} item{{ 's' if part['items'] | length != 1 }}</span>
+                            <span class="chip">{{ icon('bike', 'w-3.5 h-3.5') }}Its own rider</span>
+                            <span class="chip">{{ icon('banknote', 'w-3.5 h-3.5') }}Delivery {{ part.fee | egp }}</span>
+                            <span class="chip">{{ icon('timer', 'w-3.5 h-3.5') }}~{{ part.shop.expected_delivery_time }} min promised</span>
+                        </div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+
+        <div class="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl bg-base-200/60 px-5 py-4">
+            <p class="text-sm text-base-content/70">
+                {{ ex.items_total | egp }} of items + {{ ex.parts | length }} × {{ ex.fee | egp }} delivery.
+                {% if ex.zone.delivery_count %}Riders in {{ ex.zone.zone_name }} take about {{ '%.0f' | format(ex.zone.avg_tracking_time | float) }} min from pickup to door.{% endif %}
+            </p>
+            <p class="font-display text-2xl font-extrabold tabular whitespace-nowrap">You pay {{ ex.total | egp }}</p>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- ============================ 3. WHAT YOU CAN ORDER ============================ -->
+{% if shops %}
+<section id="shops" class="mx-auto max-w-7xl px-4 sm:px-6 pb-20 scroll-mt-40">
+    <div class="max-w-2xl mb-10" data-reveal>
+        <h2 class="page-title">What you can order</h2>
+        <p class="lede mt-3 text-lg">
+            {% if cuisines %}Restaurants cooking {{ cuisines[:-1] | join(', ') }}{% if cuisines | length > 1 %} and {% endif %}{{ cuisines[-1] }} food{% endif %}{% if cuisines and pharmacy_types %}, and {% endif %}{% if pharmacy_types %}{{ pharmacy_types | join(' and ') | lower }} pharmacies for everyday health needs{% endif %}. These are the shops open for orders now.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6" data-stagger="80">
+        {% for b in shops[:8] %}
+        <article class="panel !rounded-[1.6rem] overflow-hidden flex flex-col">
+            <div class="relative">
+                <div class="cover h-28" style="--hue: {{ hues[b.business_id % hues | length] }}">
+                    <span class="absolute right-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}~{{ b.expected_delivery_time }} min</span>
+                </div>
+                <span class="cover monogram monogram-lift absolute left-5 -bottom-6 w-14 h-14 rounded-2xl text-xl" style="--hue: {{ hues[b.business_id % hues | length] }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
+            </div>
+            <div class="p-5 pt-9 flex flex-col gap-2.5 flex-1">
+                <h3 class="font-display text-lg font-bold tracking-tight leading-tight">{{ b.business_name }}</h3>
+                <div>{{ ui.stars(b.avg_rating, b.number_of_ratings) }}</div>
+                {% if b.description %}<p class="text-sm text-base-content/65 line-clamp-2">{{ b.description }}</p>{% endif %}
+                <div class="flex flex-wrap gap-1.5 mt-auto pt-1">
+                    <span class="chip">{{ icon('utensils' if b.business_type == 'Restaurant' else 'pill', 'w-3.5 h-3.5') }}{{ b.cuisine_type if b.business_type == 'Restaurant' else (b.pharmacy_type ~ ' pharmacy') }}</span>
+                    <span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ b.zone_name }}</span>
+                    {{ ui.open_badge(b.is_open_now, b.opening_hour, b.closing_hour) }}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ============================ 4. WHERE WE DELIVER ============================ -->
+{% if zones %}
+<section id="zones" class="mx-auto max-w-7xl px-4 sm:px-6 pb-20 scroll-mt-40">
+    <div class="max-w-2xl mb-10" data-reveal>
+        <h2 class="page-title">Where we deliver</h2>
+        <p class="lede mt-3 text-lg">Shops deliver inside their own zone. Choose an address in your zone and you can mix any of its shops in one basket.</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" data-stagger="80">
+        {% for z in zones %}
+        <article class="panel p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="font-display text-2xl font-extrabold tracking-tight">{{ z.zone_name }}</h3>
+                <span class="w-10 h-10 rounded-xl grid place-items-center tone-teal">{{ icon('map-pin', 'w-5 h-5') }}</span>
+            </div>
+            <div>
+                <p class="font-display text-3xl font-extrabold tabular leading-none">{{ z.delivery_fee | egp }}</p>
+                <p class="text-xs text-base-content/55 mt-1">delivery per shop</p>
+            </div>
+            <ul class="mt-auto space-y-1.5 text-sm text-base-content/70">
+                <li class="flex items-center gap-2">{{ icon('store', 'w-4 h-4 opacity-60') }}{% if z.shop_count %}{{ z.shop_count }} shop{{ 's' if z.shop_count != 1 }} open for orders{% else %}Shops coming soon{% endif %}</li>
+                <li class="flex items-center gap-2">{{ icon('bike', 'w-4 h-4 opacity-60') }}{% if z.delivery_count %}About {{ '%.0f' | format(z.avg_tracking_time | float) }} min from pickup to door{% else %}No finished deliveries yet{% endif %}</li>
+            </ul>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- ============================ 5. SHOPS AND RIDERS ============================ -->
+<section id="join" class="mx-auto max-w-7xl px-4 sm:px-6 pb-20 scroll-mt-40">
+    <div class="max-w-2xl mb-10" data-reveal>
+        <h2 class="page-title">Run a shop? Ride with us?</h2>
+        <p class="lede mt-3 text-lg">MAGYM connects three sides of every delivery. Here's what it looks like from the other two.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" data-stagger="110">
+        {% for tone, art, chip, title, points, href, cta, btn in [
+            ('portal-partner', 'tone-teal', 'For restaurants and pharmacies', 'Sell to your neighbourhood',
+             ['Register your business. An admin reviews it before it goes live.',
+              'Keep your hours, products and discounts (up to half the price) up to date.',
+              'See your revenue, best sellers and what customers say.'],
+             url_for('auth.register', role='partner'), 'Register your business', 'btn-secondary'),
+            ('portal-rider', 'tone-violet', 'For riders', 'Deliver in your zone',
+             ['Go on or off shift whenever you like.',
+              'Keep 80% of the delivery fee on every order you deliver.',
+              'Track your earnings, speed and ratings. You need your vehicle, plate and licence details to join.'],
+             url_for('auth.register', role='rider'), 'Become a rider', 'btn-accent')] %}
+        <article class="portal {{ tone }}">
+            <div class="portal-art {{ art }}">{{ icon('store' if tone == 'portal-partner' else 'bike', 'w-14 h-14', 1.6) }}</div>
+            <span class="chip {{ 'chip-teal' if tone == 'portal-partner' else 'chip-violet' }} self-start">{{ chip }}</span>
+            <h3 class="font-display text-3xl font-extrabold tracking-tight leading-tight pr-16">{{ title }}</h3>
+            <ul class="space-y-2.5">
+                {% for p in points %}
+                <li class="flex gap-2.5 text-base-content/70 leading-relaxed"><span class="mt-1 text-success flex-none">{{ icon('check', 'w-4 h-4', 2.6) }}</span>{{ p }}</li>
+                {% endfor %}
+            </ul>
+            <div class="mt-auto pt-2"><a href="{{ href }}" class="btn {{ btn }}">{{ cta }} {{ icon('arrow-right', 'w-4 h-4') }}</a></div>
+        </article>
+        {% endfor %}
     </div>
 </section>
 
-<!-- ============================ HOW AN ORDER MOVES ============================ -->
-<section class="mx-auto max-w-7xl px-4 sm:px-6 pb-24">
-    <div class="panel panel-pad">
-        <div class="grid lg:grid-cols-[0.8fr_1.2fr] gap-10 items-center">
-            <div data-reveal>
-                <h2 class="page-title">How an order moves</h2>
-                <p class="lede mt-3">An order with products from two shops becomes two parts, each with its own rider, delivery fee and live progress.</p>
-            </div>
-            <div class="journey" style="--progress: 84%" aria-hidden="true">
-                <div class="journey-track"><div class="journey-fill"></div><div class="journey-rider">{{ icon('bike', 'w-4 h-4', 2.4) }}</div></div>
-                <ol class="journey-steps">
-                    {% for label, ic in [('Order placed', 'receipt'), ('Rider assigned', 'user'), ('On the way', 'navigation'), ('Delivered', 'house')] %}
-                    <li class="jstep {{ 'done' if loop.index < 3 else ('current' if loop.index == 3 else '') }}">
-                        <span class="jnode">{{ icon(ic, 'w-4 h-4') }}</span>
-                        <span class="jlabel">{{ loop.index }}. {{ label }}</span>
-                    </li>
-                    {% endfor %}
-                </ol>
-            </div>
+<!-- ============================ 6. QUESTIONS ============================ -->
+<section id="faq" class="mx-auto max-w-7xl px-4 sm:px-6 pb-20 scroll-mt-40">
+    <div class="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-10">
+        <div data-reveal>
+            <h2 class="page-title">Questions, answered</h2>
+            <p class="lede mt-3">The things people ask before their first order.</p>
         </div>
+        <div class="space-y-3" data-stagger="60">
+            {% for q, a in [
+                ('How much is delivery?', 'One delivery fee for each shop in your order, set by the zone you order in.'),
+                ('Can I mix shops from different zones?', 'Not in one order. Shops deliver inside their own zone, so a basket can mix any shops in the zone of your delivery address.'),
+                ('How can I pay?', 'Cash on delivery, a saved card or your MAGYM wallet. Vouchers take money off at checkout.'),
+                ('Can I cancel an order?', 'Yes, until a rider picks up any part of it. Card and wallet payments go back to your wallet.'),
+                ('How do I know where my order is?', 'Each part shows its own progress, from rider assigned to delivered, with an arrival estimate based on how fast riders in your zone really are.'),
+                ('Can I rate what I ordered?', "Yes. After delivery you can rate each shop's part of your order, and your ratings help other customers choose.")] %}
+            <details class="panel px-5 py-4 group" {{ 'open' if loop.first }}>
+                <summary class="list-none cursor-pointer flex items-center justify-between gap-4 font-display text-lg font-bold tracking-tight">
+                    {{ q }}
+                    <span class="w-8 h-8 rounded-full grid place-items-center border border-base-300 flex-none transition-transform group-open:rotate-90">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                </summary>
+                <p class="mt-3 text-base-content/70 leading-relaxed">
+                    {{ a }}
+                    {% if loop.first and zones %}
+                        <span class="flex flex-wrap gap-1.5 mt-3">{% for z in zones %}<span class="chip">{{ z.zone_name }} {{ z.delivery_fee | egp }}</span>{% endfor %}</span>
+                    {% endif %}
+                </p>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ============================ 7. GET STARTED (sign in comes last) ============================ -->
+<section id="get-started" class="mx-auto max-w-7xl px-4 sm:px-6 pb-24 scroll-mt-40">
+    <div class="panel panel-pad relative overflow-hidden isolate pb-24 sm:pb-24">
+        <!-- A road that rises out of the bottom edge and leaves through the right edge, so neither end shows -->
+        <svg class="absolute right-0 bottom-0 w-[62%] max-w-[480px] -z-10 pointer-events-none" viewBox="0 0 400 120" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+            <path class="stroke-base-content/10" d="M56 140 C 92 104, 128 40, 206 44 S 330 104, 430 58" />
+            <path class="stroke-[#FFB703] [stroke-dasharray:6_8] animate-[dash-flow_2.2s_linear_infinite]" d="M56 140 C 92 104, 128 40, 206 44 S 330 104, 430 58" />
+        </svg>
+
+        <div class="max-w-2xl" data-reveal>
+            <h2 class="page-title">Ready when you are</h2>
+            <p class="lede mt-3 text-lg">Sign in, or create an account for the part you play.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8" data-stagger="110">
+            {% for role, portal, art, chip, chip_cls, ic, title, text, btn, join in [
+                ('customer', 'portal-customer', 'tone-saffron', 'Customer', 'chip-primary', 'shopping-bag', 'I want to order', 'Browse the shops in your zone and fill one basket.', 'btn-primary', 'Create account'),
+                ('partner', 'portal-partner', 'tone-teal', 'Shop partner', 'chip-teal', 'store', 'I run a shop', 'Manage your business, products and discounts.', 'btn-secondary', 'Register shop'),
+                ('rider', 'portal-rider', 'tone-violet', 'Rider', 'chip-violet', 'bike', 'I deliver', 'Go on shift and take orders in your zone.', 'btn-accent', 'Become a rider')] %}
+            <article class="portal {{ portal }}">
+                <div class="portal-art {{ art }}">{{ icon(ic, 'w-14 h-14', 1.6) }}</div>
+                <span class="chip {{ chip_cls }} self-start">{{ chip }}</span>
+                <div>
+                    <h3 class="font-display text-2xl font-extrabold tracking-tight leading-tight pr-16">{{ title }}</h3>
+                    <p class="text-base-content/65 leading-relaxed mt-2">{{ text }}</p>
+                </div>
+                <div class="mt-auto pt-2 flex flex-wrap gap-2">
+                    <a href="{{ url_for('auth.login', role=role) }}" class="btn {{ btn }} flex-1 whitespace-nowrap">{{ icon('log-in', 'w-4 h-4') }} Sign in</a>
+                    <a href="{{ url_for('auth.register', role=role) }}" class="btn btn-ghost border border-base-300 flex-1 whitespace-nowrap">{{ join }}</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <p class="text-sm text-base-content/60 mt-8 flex items-center gap-2">{{ icon('shield-check', 'w-4 h-4') }} Platform staff? <a href="{{ url_for('auth.login', role='admin') }}" class="font-semibold text-base-content underline decoration-primary decoration-2 underline-offset-4">Admin sign in</a></p>
     </div>
 </section>
 {% endblock %}
