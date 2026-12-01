@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_ui.html' import admin_header %}
+
+{% block title %}Revenue of a Day | MAGYM Logistics{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    {{ admin_header('Revenue of a day', 'Where did the money of this day come from, and how much did the platform earn?', 'banknote', 'tone-saffron') }}
+
+    <section class="panel panel-pad" data-reveal>
+        <form method="get" action="{{ url_for('admin.daily_revenue') }}" class="flex flex-col lg:flex-row lg:items-end gap-4">
+            <label>
+                <span class="field-label">Day</span>
+                <input type="date" name="date" value="{{ report_date.isoformat() }}" max="{{ today.isoformat() }}" required class="input input-bordered h-12">
+            </label>
+            <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} Show</button>
+            <div class="flex flex-wrap gap-2 lg:ml-auto">
+                <a href="{{ url_for('admin.daily_revenue', date=previous_day.isoformat()) }}" class="chip hover:border-primary">{{ icon('arrow-left', 'w-3.5 h-3.5') }} Previous day</a>
+                {% if report_date != today %}
+                <a href="{{ url_for('admin.daily_revenue') }}" class="chip hover:border-primary">Today</a>
+                {% endif %}
+                {% if next_day <= today %}
+                <a href="{{ url_for('admin.daily_revenue', date=next_day.isoformat()) }}" class="chip hover:border-primary">Next day {{ icon('arrow-right', 'w-3.5 h-3.5') }}</a>
+                {% endif %}
+            </div>
+        </form>
+    </section>
+
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" data-stagger="70">
+        <div class="panel p-5">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('receipt', 'w-3.5 h-3.5') }} Gross sales</p>
+            <p class="font-display text-2xl font-extrabold tabular mt-1">{{ totals.gross | egp }}</p>
+        </div>
+        <div class="panel p-5">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('truck', 'w-3.5 h-3.5') }} Delivery fees</p>
+            <p class="font-display text-2xl font-extrabold tabular mt-1">{{ totals.fees | egp }}</p>
+        </div>
+        <div class="panel p-5">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('wallet', 'w-3.5 h-3.5') }} Platform earned</p>
+            <p class="font-display text-2xl font-extrabold tabular mt-1 text-success">{{ totals.commission | egp }}</p>
+            <p class="text-xs text-base-content/55 mt-1">10% commission on gross sales</p>
+        </div>
+        <div class="panel p-5">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('package', 'w-3.5 h-3.5') }} Order parts</p>
+            <p class="font-display text-2xl font-extrabold tabular mt-1">{{ totals.suborders }}</p>
+            <p class="text-xs text-base-content/55 mt-1">cancelled parts excluded</p>
+        </div>
+    </section>
+
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="section-title">Where the money came from</h2>
+        <p class="text-sm text-base-content/60 mt-1">Sales on {{ report_date.strftime('%A, %d %b %Y') }} by zone and business type, largest first.</p>
+
+        {% if rows %}
+        <ol class="mt-6 space-y-5">
+            {% for r in rows %}
+            {% set share = ((r.gross_sales | float) * 100 / (totals.gross | float)) if totals.gross else 0 %}
+            <li>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <p class="font-bold flex items-center gap-2">
+                        {{ r.zone_name }}
+                        <span class="chip {{ 'chip-teal' if r.business_type == 'Pharmacy' else 'chip-primary' }}">
+                            {{ icon('pill' if r.business_type == 'Pharmacy' else 'utensils', 'w-3.5 h-3.5') }}{{ r.business_type }}
+                        </span>
+                    </p>
+                    <p class="tabular text-sm">
+                        <span class="font-bold">{{ r.gross_sales | egp }}</span>
+                        <span class="text-base-content/55">· {{ '%.0f' | format(share) }}% of the day</span>
+                    </p>
+                </div>
+                <div class="h-3 mt-2 rounded-full bg-base-200" aria-hidden="true">
+                    <div class="h-full rounded-full viz-1 grow-bar w-var" style="--w: {{ '%.1f' | format(share) }}%; --delay: {{ loop.index0 * 70 }}ms"></div>
+                </div>
+                <p class="text-xs text-base-content/55 mt-1.5">
+                    {{ r.number_of_suborders }} part{{ 's' if r.number_of_suborders != 1 }} · {{ r.delivery_fees | egp }} delivery fees · platform earned {{ r.platform_commission | egp }}
+                </p>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <div class="empty">
+            <div class="empty-art">{{ icon('banknote', 'w-9 h-9', 1.6) }}</div>
+            <p class="font-display text-xl font-bold">No sales on this day</p>
+            <p class="text-sm text-base-content/55 mt-1">Pick another day to see its revenue.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
