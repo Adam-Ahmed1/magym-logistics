@@ -1,5 +1,5 @@
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
 from flask import render_template, session, redirect, url_for, flash, request
@@ -38,8 +38,40 @@ def flash_result(result, success_message, messages=None):
 @login_required
 @role_required('admin')
 def home():
-    return render_template('admin/home.html')
+    health = None
+    mismatches = []
 
+    try:
+        rows = db.call_tvf('Platform_Health_Snapshot')
+        health = rows[0] if rows else None
+        mismatches = db.call_tvf('Reconcile_Order_Totals')
+    except Exception as e:
+        print(f"Error loading platform dashboard: {e}")
+        flash(
+            "Could not load the platform dashboard. Please check the database connection.",
+            "error"
+        )
+
+    problems = []
+
+    if health:
+        if mismatches:
+            count = len(mismatches)
+            problems.append(f"{count} order{'s' if count != 1 else ''} with totals that do not match. Check them below.")
+        if health['available_riders'] == 0:
+            problems.append("No rider is available right now, so new orders cannot be assigned.")
+        if health['active_businesses'] == 0:
+            problems.append("There are no active businesses, so customers have nothing to order.")
+        if health['low_ratings_today']:
+            count = health['low_ratings_today']
+            problems.append(f"{count} low rating{'s' if count != 1 else ''} (2 stars or less) given today.")
+
+    return render_template(
+        'admin/home.html',
+        health=health,
+        mismatches=mismatches,
+        problems=problems
+    )
 
 # --------------------------------------------------
 # BUSINESS APPROVALS
@@ -730,3 +762,329 @@ def lift_customer_blacklist(customer_id):
         flash("An error occurred while restoring the customer account.", "error")
 
     return redirect(url_for('admin.customer_blacklist'))
+
+
+def read_period():
+    today = date.today()
+    default = (today - timedelta(days=29), today)
+
+    from_input = request.args.get('from', '').strip()
+    to_input = request.args.get('to', '').strip()
+
+    if not from_input and not to_input:
+        return default
+
+    try:
+        from_date = datetime.strptime(from_input, '%Y-%m-%d').date()
+        to_date = datetime.strptime(to_input, '%Y-%m-%d').date()
+    except ValueError:
+        flash("Please pick a valid start and end date. Showing the last 30 days instead.", "error")
+        return default
+
+    if from_date > to_date:
+        flash("The start date must be on or before the end date. Showing the last 30 days instead.", "error")
+        return default
+
+    return from_date, to_date
+
+
+def period_presets():
+    today = date.today()
+    return [
+        ('Last 7 days', today - timedelta(days=6), today),
+        ('Last 30 days', today - timedelta(days=29), today),
+        ('This month', today.replace(day=1), today),
+        ('This year', today.replace(month=1, day=1), today),
+    ]
+
+
+@admin_bp.route('/zones')
+@login_required
+@role_required('admin')
+def zones():
+    zone_list = []
+
+    try:
+        zone_list = db.query_all(
+            "SELECT * FROM dbo.h_ZoneList ORDER BY zone_name"
+        )
+    except Exception as e:
+        print(f"Error loading zones: {e}")
+        flash(
+            "Could not load zones. Please check the database connection.",
+            "error"
+        )
+
+    return render_template(
+        'zones.html',
+        zones=zone_list
+    )
+
+
+@admin_bp.route('/create-zone', methods=['POST'])
+@login_required
+@role_required('admin')
+def create_zone():
+
+    if not is_super_admin():
+        flash("Only Super Admins can create zones.", "error")
+        return redirect(url_for('admin.zones'))
+
+    zone_name = request.form.get('zone_name', '').strip()
+    fee_input = request.form.get('delivery_fee', '').strip()
+
+    if not zone_name or not fee_input:
+        flash("Please enter a zone name and a delivery fee.", "error")
+        return redirect(url_for('admin.zones'))
+
+    if len(zone_name) > 50:
+        flash("The zone name cannot exceed 50 characters.", "error")
+        return redirect(url_for('admin.zones'))
+
+    try:
+        delivery_fee = Decimal(fee_input)
+
+        if delivery_fee < 0:
+            flash("The delivery fee cannot be negative. Enter 0 or more.", "error")
+            return redirect(url_for('admin.zones'))
+
+        result = db.call_proc(
+            'Create_Zone',
+            [zone_name, delivery_fee, session.get('user_id')]
+        )
+
+        flash_result(result, f"The zone {zone_name} was created with a delivery fee of EGP {delivery_fee:.2f}.", {
+            -1: "Enter a zone name and a delivery fee of 0 or more, then try again.",
+            -2: f"A zone called {zone_name} already exists. Choose another name.",
+            -3: "Only a Super Admin can create zones.",
+        })
+
+    except InvalidOperation:
+        flash("Please enter the delivery fee as a number, for example 25 or 25.50.", "error")
+    except Exception as e:
+        print(f"Error creating zone: {e}")
+        flash("An error occurred while creating the zone.", "error")
+
+    return redirect(url_for('admin.zones'))
+
+
+@admin_bp.route('/update-zone-fee/<int:zone_id>', methods=['POST'])
+@login_required
+@role_required('admin')
+def update_zone_fee(zone_id):
+
+    if not is_super_admin():
+        flash("Only Super Admins can change zone fees.", "error")
+        return redirect(url_for('admin.zones'))
+
+    fee_input = request.form.get('new_fee', '').strip()
+
+    if not fee_input:
+        flash("Please enter the new delivery fee.", "error")
+        return redirect(url_for('admin.zones'))
+
+    try:
+        new_fee = Decimal(fee_input)
+
+        if new_fee < 0:
+            flash("The delivery fee cannot be negative. Enter 0 or more.", "error")
+            return redirect(url_for('admin.zones'))
+
+        result = db.call_proc(
+            'Update_Zone_Fee',
+            [zone_id, new_fee, session.get('user_id')]
+        )
+
+        flash_result(result, f"The delivery fee was changed to EGP {new_fee:.2f}. New orders in this zone will use it.", {
+            -1: "This zone no longer exists, or the fee is invalid. Refresh the list and enter a fee of 0 or more.",
+            -3: "Only a Super Admin can change zone fees.",
+        })
+
+    except InvalidOperation:
+        flash("Please enter the delivery fee as a number, for example 25 or 25.50.", "error")
+    except Exception as e:
+        print(f"Error updating zone fee: {e}")
+        flash("An error occurred while changing the zone fee.", "error")
+
+    return redirect(url_for('admin.zones'))
+
+
+@admin_bp.route('/zone-comparison')
+@login_required
+@role_required('admin')
+def zone_comparison():
+    from_date, to_date = read_period()
+    rows = []
+
+    try:
+        businesses = {
+            z['zone_id']: z['business_count']
+            for z in db.query_all("SELECT * FROM dbo.BusinessesPerZone")
+        }
+
+        speed = {
+            z['zone_id']: z
+            for z in db.query_all("SELECT * FROM dbo.ZoneDeliveryPerformance")
+        }
+
+        for zone in db.query_all("SELECT zone_id, zone_name FROM dbo.h_ZoneList ORDER BY zone_name"):
+            report = db.call_tvf(
+                'ZoneOrderReport',
+                [zone['zone_id'], from_date, to_date]
+            )
+            report = report[0] if report else {}
+            delivery = speed.get(zone['zone_id'], {})
+
+            rows.append({
+                'zone_id': zone['zone_id'],
+                'zone_name': zone['zone_name'],
+                'businesses': businesses.get(zone['zone_id'], 0),
+                'orders': report.get('number_of_orders') or 0,
+                'avg_order': report.get('avg_order_total'),
+                'commission': report.get('platform_commission') or 0,
+                'deliveries': delivery.get('delivery_count') or 0,
+                'avg_time': delivery.get('avg_tracking_time'),
+            })
+
+    except Exception as e:
+        print(f"Error loading zone comparison: {e}")
+        flash(
+            "Could not load the zone comparison. Please check the database connection.",
+            "error"
+        )
+
+    strongest = None
+    weakest = None
+
+    if len(rows) > 1 and any(r['orders'] for r in rows):
+        ranked = sorted(rows, key=lambda r: (r['commission'], r['orders'], r['businesses']))
+        strongest = ranked[-1]
+        weakest = ranked[0]
+
+    return render_template(
+        'zone_comparison.html',
+        zones=rows,
+        strongest=strongest,
+        weakest=weakest,
+        top_commission=max((r['commission'] for r in rows), default=0),
+        from_date=from_date,
+        to_date=to_date,
+        presets=period_presets()
+    )
+
+
+@admin_bp.route('/daily-revenue')
+@login_required
+@role_required('admin')
+def daily_revenue():
+    report_date = date.today()
+    date_input = request.args.get('date', '').strip()
+
+    if date_input:
+        try:
+            report_date = datetime.strptime(date_input, '%Y-%m-%d').date()
+        except ValueError:
+            flash("Please pick a valid date. Showing today instead.", "error")
+
+    rows = []
+
+    try:
+        rows = db.call_tvf('Daily_Revenue_Report', [report_date])
+        rows.sort(key=lambda r: r['gross_sales'] or 0, reverse=True)
+    except Exception as e:
+        print(f"Error loading daily revenue: {e}")
+        flash(
+            "Could not load the revenue report. Please check the database connection.",
+            "error"
+        )
+
+    totals = {
+        'suborders': sum(r['number_of_suborders'] or 0 for r in rows),
+        'gross': sum(r['gross_sales'] or 0 for r in rows),
+        'fees': sum(r['delivery_fees'] or 0 for r in rows),
+        'commission': sum(r['platform_commission'] or 0 for r in rows),
+    }
+
+    return render_template(
+        'daily_revenue.html',
+        rows=rows,
+        totals=totals,
+        report_date=report_date,
+        previous_day=report_date - timedelta(days=1),
+        next_day=report_date + timedelta(days=1),
+        today=date.today()
+    )
+
+
+@admin_bp.route('/riders')
+@login_required
+@role_required('admin')
+def riders():
+    from_date, to_date = read_period()
+    top_riders = []
+    all_riders = []
+
+    try:
+        top_riders = db.call_tvf('TopRiders', [from_date, to_date])
+        top_riders.sort(key=lambda r: r['rider_rank'])
+
+        all_riders = db.query_all("SELECT * FROM dbo.RiderPerformanceSummary")
+        all_riders.sort(key=lambda r: (-(r['completed_deliveries'] or 0), r['rider_name']))
+    except Exception as e:
+        print(f"Error loading riders: {e}")
+        flash(
+            "Could not load rider performance. Please check the database connection.",
+            "error"
+        )
+
+    behind = [
+        r for r in all_riders
+        if not r['completed_deliveries'] or (r['avg_rating'] is not None and r['avg_rating'] < 3)
+    ]
+
+    return render_template(
+        'riders.html',
+        top_riders=top_riders,
+        all_riders=all_riders,
+        behind=behind,
+        from_date=from_date,
+        to_date=to_date,
+        presets=period_presets()
+    )
+
+
+@admin_bp.route('/market')
+@login_required
+@role_required('admin')
+def market():
+    products = []
+    ratings = []
+
+    try:
+        products = db.query_all("SELECT * FROM dbo.TopSellingProducts")
+        products.sort(key=lambda p: (-(p['units_sold'] or 0), p['product_id']))
+
+        ratings = db.query_all("SELECT * FROM dbo.BusinessRatingsSummary")
+    except Exception as e:
+        print(f"Error loading market data: {e}")
+        flash(
+            "Could not load market data. Please check the database connection.",
+            "error"
+        )
+
+    rated = [b for b in ratings if b['ratings_count']]
+    rated.sort(key=lambda b: (-b['avg_rating'], -b['ratings_count']))
+
+    loved = [b for b in rated if b['avg_rating'] >= 4][:5]
+    avoided = [b for b in reversed(rated) if b['avg_rating'] < 3][:5]
+    unrated = [b for b in ratings if not b['ratings_count']]
+
+    return render_template(
+        'market.html',
+        products=products,
+        top_units=max((p['units_sold'] or 0 for p in products), default=0),
+        loved=loved,
+        avoided=avoided,
+        unrated=unrated,
+        rated=rated
+    )
