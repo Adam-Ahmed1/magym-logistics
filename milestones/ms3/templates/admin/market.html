@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_ui.html' import admin_header %}
+
+{% block title %}Market | MAGYM Logistics{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    {{ admin_header('Market', 'What sells most on the platform, and which businesses do customers love or avoid?', 'shopping-bag', 'tone-rose') }}
+
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="section-title">Top selling products</h2>
+        <p class="text-sm text-base-content/60 mt-1">The 10 products with the most units sold on the platform, cancelled parts excluded.</p>
+
+        {% if products %}
+        <ol class="mt-6 space-y-4">
+            {% for p in products %}
+            {% set width = ((p.units_sold | float) * 100 / (top_units | float)) if top_units else 0 %}
+            <li>
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <p class="font-bold flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg grid place-items-center text-xs font-extrabold {{ 'bg-[#FFB703] text-[#0B2545]' if loop.first else 'bg-base-200' }}">{{ loop.index }}</span>
+                        {{ p.product_name }}
+                        <span class="text-sm font-normal text-base-content/55">from {{ p.business_name }}</span>
+                        <span class="chip {{ 'chip-teal' if p.business_type == 'Pharmacy' else 'chip-primary' }}">
+                            {{ icon('pill' if p.business_type == 'Pharmacy' else 'utensils', 'w-3.5 h-3.5') }}{{ p.business_type }}
+                        </span>
+                    </p>
+                    <p class="tabular text-sm">
+                        <span class="font-bold">{{ p.units_sold }} sold</span>
+                        <span class="text-base-content/55">· {{ p.total_revenue | egp }}</span>
+                    </p>
+                </div>
+                <div class="h-3 mt-2 rounded-full bg-base-200" aria-hidden="true">
+                    <div class="h-full rounded-full viz-1 grow-bar w-var" style="--w: {{ '%.1f' | format(width) }}%; --delay: {{ loop.index0 * 70 }}ms"></div>
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <div class="empty">
+            <div class="empty-art">{{ icon('package', 'w-9 h-9', 1.6) }}</div>
+            <p class="font-display text-xl font-bold">Nothing has been sold yet</p>
+            <p class="text-sm text-base-content/55 mt-1">Products will appear here once customers order them.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="panel panel-pad" data-reveal>
+            <h2 class="section-title flex items-center gap-2">{{ icon('heart', 'w-5 h-5 text-success') }} Customers love</h2>
+            <p class="text-sm text-base-content/60 mt-1">The highest rated businesses with an average of 4 stars or more.</p>
+
+            {% if loved %}
+            <ul class="mt-6 space-y-3" data-stagger="60">
+                {% for b in loved %}
+                <li class="flex items-center gap-3 inset-box p-3">
+                    <span class="w-9 h-9 rounded-xl grid place-items-center tone-teal flex-none">{{ icon('store', 'w-4 h-4') }}</span>
+                    <p class="font-bold flex-1 truncate">{{ b.business_name }}</p>
+                    <span class="chip chip-success">{{ icon('star', 'w-3.5 h-3.5') }}{{ '%.2f' | format(b.avg_rating | float) }}</span>
+                    <span class="text-xs text-base-content/55 whitespace-nowrap">{{ b.ratings_count }} rating{{ 's' if b.ratings_count != 1 }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty !py-10">
+                <div class="empty-art">{{ icon('heart', 'w-8 h-8', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">No business has 4 stars yet</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="panel panel-pad" data-reveal>
+            <h2 class="section-title flex items-center gap-2">{{ icon('triangle-alert', 'w-5 h-5 text-error') }} Customers avoid</h2>
+            <p class="text-sm text-base-content/60 mt-1">The lowest rated businesses with an average below 3 stars.</p>
+
+            {% if avoided %}
+            <ul class="mt-6 space-y-3" data-stagger="60">
+                {% for b in avoided %}
+                <li class="flex items-center gap-3 inset-box p-3">
+                    <span class="w-9 h-9 rounded-xl grid place-items-center tone-rose flex-none">{{ icon('store', 'w-4 h-4') }}</span>
+                    <p class="font-bold flex-1 truncate">{{ b.business_name }}</p>
+                    <span class="chip chip-error">{{ icon('star', 'w-3.5 h-3.5') }}{{ '%.2f' | format(b.avg_rating | float) }}</span>
+                    <span class="text-xs text-base-content/55 whitespace-nowrap">{{ b.ratings_count }} rating{{ 's' if b.ratings_count != 1 }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty !py-10">
+                <div class="empty-art">{{ icon('circle-check', 'w-8 h-8', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">No business is rated below 3 stars</p>
+            </div>
+            {% endif %}
+
+            {% if unrated %}
+            <div class="inset-box p-4 mt-6">
+                <p class="text-sm font-bold flex items-center gap-2">{{ icon('info', 'w-4 h-4') }} No ratings yet</p>
+                <div class="flex flex-wrap gap-1.5 mt-2">{% for b in unrated %}<span class="chip">{{ b.business_name }}</span>{% endfor %}</div>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="section-title">All rated businesses</h2>
+        <p class="text-sm text-base-content/60 mt-1">Every business with at least one rating, best first.</p>
+
+        <div class="overflow-x-auto -mx-2 px-2 mt-6">
+            <table class="table-pro">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Business</th>
+                        <th>Average rating</th>
+                        <th>Ratings</th>
+                    </tr>
+                </thead>
+                <tbody data-stagger="40" data-delay="150">
+                    {% for b in rated %}
+                    <tr>
+                        <td><span class="id-pill">#{{ b.business_id }}</span></td>
+                        <td class="font-bold">{{ b.business_name }}</td>
+                        <td class="tabular">
+                            <span class="inline-flex items-center gap-1 {{ 'text-error font-bold' if b.avg_rating < 3 else ('text-success font-bold' if b.avg_rating >= 4) }}">{{ icon('star', 'w-3.5 h-3.5') }}{{ '%.2f' | format(b.avg_rating | float) }}</span>
+                        </td>
+                        <td class="tabular">{{ b.ratings_count }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty">
+                                <div class="empty-art">{{ icon('star', 'w-9 h-9', 1.6) }}</div>
+                                <p class="font-display text-xl font-bold">No ratings yet</p>
+                                <p class="text-sm text-base-content/55 mt-1">Ratings appear after customers leave feedback.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
