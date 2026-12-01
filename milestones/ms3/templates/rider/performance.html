@@ -68,8 +68,8 @@
             {% if total_jobs %}
             <div class="mt-auto pt-4" aria-hidden="true">
                 <div class="flex gap-[2px] h-2.5 grow-bar">
-                    <span class="rounded-l-[4px] {{ 'rounded-r-[4px]' if not cancelled }} viz-2" style="flex: {{ done }} 1 0"></span>
-                    {% if cancelled %}<span class="rounded-r-[4px] bg-base-300" style="flex: {{ cancelled }} 1 0"></span>{% endif %}
+                    <span class="rounded-l-[4px] {{ 'rounded-r-[4px]' if not cancelled }} viz-2 flex-var" style="--flex: {{ done }}"></span>
+                    {% if cancelled %}<span class="rounded-r-[4px] bg-base-300 flex-var" style="--flex: {{ cancelled }}"></span>{% endif %}
                 </div>
             </div>
             {% endif %}
@@ -87,10 +87,10 @@
                 <div class="gauge mt-6">
                     <svg viewBox="0 0 200 118" aria-hidden="true">
                         <path class="g-track" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" />
-                        <path class="g-fill" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" style="stroke-dasharray: {{ '%.1f' | format(speed.mine * 100 / gmax) }} 100" />
+                        <path class="g-fill" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" style="--dash: {{ '%.1f' | format(speed.mine * 100 / gmax) }} 100" />
                         {% for i in range(0, 7) %}<line class="g-tick" x1="100" y1="34" x2="100" y2="40" transform="rotate({{ -90 + i * 30 }} 100 100)" />{% endfor %}
                         {% if speed.zone is not none %}<line class="g-ref" x1="100" y1="6" x2="100" y2="30" transform="rotate({{ '%.1f' | format(-90 + speed.zone * 180 / gmax) }} 100 100)" />{% endif %}
-                        <g class="g-needle" style="transform: rotate({{ '%.1f' | format(-90 + speed.mine * 180 / gmax) }}deg)"><line x1="100" y1="100" x2="100" y2="44" /></g>
+                        <g class="g-needle" style="--angle: {{ '%.1f' | format(-90 + speed.mine * 180 / gmax) }}deg"><line x1="100" y1="100" x2="100" y2="44" /></g>
                         <circle class="g-hub" cx="100" cy="100" r="6" />
                         <text x="20" y="116" text-anchor="middle">0</text>
                         <text x="180" y="116" text-anchor="middle">{{ gmax | int }} min</text>
@@ -134,14 +134,14 @@
                 <div class="mt-8 relative">
                     <div class="cols" role="img" aria-label="Minutes per delivery, shown in the table below">
                         {% if speed.zone is not none %}
-                        <span class="ref" style="bottom: {{ '%.1f' | format(speed.zone * 100 / top) }}%"><span class="ref-label">{{ zone_name }} avg {{ '%.0f' | format(speed.zone) }}</span></span>
+                        <span class="ref" style="--at: {{ '%.1f' | format(speed.zone * 100 / top) }}%"><span class="ref-label">{{ zone_name }} avg {{ '%.0f' | format(speed.zone) }}</span></span>
                         {% endif %}
                         {% set shown_fast = namespace(done=False) %}
                         {% for h in chart %}
                             {% set pct = h.tracking_time * 100 / top %}
                             <div class="col" tabindex="0" style="--h: {{ '%.1f' | format(pct) }}%"
                                  data-tip="#{{ h.order_id }} · {{ h.business_name }}&#10;{{ h.assigned_at | dt('%d %b, %I:%M %p') }} · {{ h.tracking_time }} min">
-                                <span style="height: {{ '%.1f' | format(pct) }}%; transition-delay: {{ loop.index0 * 25 }}ms"></span>
+                                <span style="--delay: {{ loop.index0 * 25 }}ms"></span>
                                 {% if h.tracking_time == fastest and not shown_fast.done %}{% set shown_fast.done = True %}<i class="cap not-italic hidden sm:inline">{{ icon('zap', 'w-3 h-3 inline -mt-0.5') }}{{ h.tracking_time }}</i>{% endif %}
                             </div>
                         {% endfor %}

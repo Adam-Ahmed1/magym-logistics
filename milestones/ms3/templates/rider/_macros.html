@@ -45,7 +45,7 @@
             <path class="road" d="{{ road }}" />
             <path class="lane" d="{{ road }}" />
             {% if picked %}<path class="ahead" d="{{ road }}" />{% endif %}
-            <path id="{{ uid }}" class="done" d="{{ road }}" pathLength="100" style="stroke-dasharray: {{ '50' if picked else '0' }} 100" />
+            <path id="{{ uid }}" class="done" d="{{ road }}" pathLength="100" style="--dash: {{ '50' if picked else '0' }} 100" />
             {% if not picked %}
             <path id="{{ uid }}a" class="ahead" d="M-8 34 C 0 52, 4 68, 14 77" />
             {% endif %}
@@ -87,7 +87,7 @@
             {% if picked and d.expected_delivery_time %}<circle class="val" cx="18" cy="18" r="15.915" style="stroke-dasharray: 0 100" />{% endif %}
         </svg>
         <span class="text-center">
-            <span class="t-main block">{{ d.since_label or '—' }}</span>
+            <span class="t-main block">{{ d.since_short or '—' }}</span>
             <span class="t-sub block">{{ 'on the road' if picked else 'waiting' }}</span>
         </span>
     </div>

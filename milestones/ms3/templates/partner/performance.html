@@ -89,7 +89,7 @@
                             <span class="text-base-content/55">· {{ r.units_sold }} sold · {{ '%.0f' | format(share) }}%</span></p>
                     </div>
                     <div class="h-3 mt-2 rounded-full bg-base-200" aria-hidden="true">
-                        <div class="h-full rounded-[0_4px_4px_0] viz-1 grow-bar" style="width: {{ '%.1f' | format(width) }}%; transition-delay: {{ loop.index0 * 70 }}ms"></div>
+                        <div class="h-full rounded-[0_4px_4px_0] viz-1 grow-bar w-var" style="--w: {{ '%.1f' | format(width) }}%; --delay: {{ loop.index0 * 70 }}ms"></div>
                     </div>
                 </li>
                 {% endfor %}

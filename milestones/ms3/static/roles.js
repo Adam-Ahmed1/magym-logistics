@@ -39,7 +39,10 @@
     function parseLocal(iso) {
         /* "2026-12-01T11:41:00" is the server's local time; read it as local time. */
         var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?/.exec(iso || '');
-        return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) : null;
+        if (!m) return null;
+        var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
+        d.setFullYear(+m[1]);   /* new Date() reads years 0-99 as 1900-1999 */
+        return d;
     }
 
     /* ------------------------------------------------------------------
@@ -100,6 +103,38 @@
     /* ------------------------------------------------------------------
        3. Live delivery timers: minutes since pickup vs the promised time
        ------------------------------------------------------------------ */
+    /* Elapsed time in two forms. A month is a twelfth of a year (30.4 days), so 12 months = 1 year.
+       Short, for the ring:   18:05 · 5h 07 · 3d 4h · 2mo 11d · 4y 2mo
+       Long, for sentences:   45 min · 2 h 15 min · 3 days, 4 h · 2 months, 11 days · 4 years, 2 months
+       The same rules are in _elapsed_short / _elapsed_label in blueprints/rider/routes.py. */
+    var MIN_DAY = 24 * 60, MIN_YEAR = 365 * MIN_DAY, MIN_MONTH = MIN_YEAR / 12;
+    function shortElapsed(secs) {
+        var mins = Math.floor(secs / 60);
+        if (mins < 60) return mins + ':' + pad(secs % 60);
+        if (mins < MIN_DAY) return Math.floor(mins / 60) + 'h ' + pad(mins % 60);
+        if (mins < MIN_MONTH) return Math.floor(mins / MIN_DAY) + 'd ' + Math.floor(mins % MIN_DAY / 60) + 'h';
+        if (mins < MIN_YEAR) return Math.floor(mins / MIN_MONTH) + 'mo ' + Math.floor(mins % MIN_MONTH / MIN_DAY) + 'd';
+        return Math.floor(mins / MIN_YEAR) + 'y ' + Math.floor(mins % MIN_YEAR / MIN_MONTH) + 'mo';
+    }
+    function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+    function longElapsed(mins) {
+        var a, b;
+        if (mins < 60) return mins + ' min';
+        if (mins < MIN_DAY) { b = mins % 60; return Math.floor(mins / 60) + ' h' + (b ? ' ' + b + ' min' : ''); }
+        if (mins < MIN_MONTH) { a = Math.floor(mins / MIN_DAY); b = Math.floor(mins % MIN_DAY / 60); return plural(a, 'day') + (b ? ', ' + b + ' h' : ''); }
+        if (mins < MIN_YEAR) { a = Math.floor(mins / MIN_MONTH); b = Math.floor(mins % MIN_MONTH / MIN_DAY); return plural(a, 'month') + (b ? ', ' + plural(b, 'day') : ''); }
+        a = Math.floor(mins / MIN_YEAR); b = Math.floor(mins % MIN_YEAR / MIN_MONTH);
+        return plural(a, 'year') + (b ? ', ' + plural(b, 'month') : '');
+    }
+    /* Never let the number spill out of the ring: shrink it if it is wider than the inner circle. */
+    function fitInRing(ring, main) {
+        main.style.fontSize = '';
+        var room = ring.clientWidth * 0.68;   /* the inner circle, minus a little breathing room */
+        if (main.offsetWidth > room) {
+            main.style.fontSize = (parseFloat(getComputedStyle(main).fontSize) * room / main.offsetWidth).toFixed(1) + 'px';
+        }
+    }
+
     var timers = $$('[data-timer]');
     function tickTimers() {
         var now = Date.now();
@@ -109,8 +144,13 @@
             var secs = Math.max(0, Math.floor((now - since.getTime()) / 1000));
             var expected = parseFloat(el.getAttribute('data-expected')) || 0;
             var main = $('.t-main', el);
-            var mins = Math.floor(secs / 60);
-            if (main) main.textContent = mins >= 60 ? Math.floor(mins / 60) + 'h ' + pad(mins % 60) : mins + ':' + pad(secs % 60);
+            if (main) {
+                var text = shortElapsed(secs);
+                /* Digits are all the same width, so only re-fit when the shape changes (5:09 -> 1h 00). */
+                var shape = text.replace(/\d/g, '0');
+                main.textContent = text;
+                if (main.__shape !== shape) { main.__shape = shape; fitInRing(el, main); }
+            }
             var val = $('.val', el);
             if (val && expected) {
                 var pct = Math.min(100, (secs / 60) / expected * 100);
@@ -121,8 +161,8 @@
             var note = el.getAttribute('data-note-target') && $(el.getAttribute('data-note-target'));
             if (note && expected) {
                 var left = Math.round(expected - secs / 60);
-                note.textContent = left > 0 ? left + ' min left of the ' + expected + ' min the business promised'
-                                            : Math.abs(left) + ' min past the ' + expected + ' min the business promised';
+                note.textContent = left > 0 ? longElapsed(left) + ' left of the ' + expected + ' min the business promised'
+                                            : longElapsed(Math.abs(left)) + ' past the ' + expected + ' min the business promised';
             }
         });
     }

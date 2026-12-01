@@ -64,7 +64,9 @@ def _active_deliveries():
         d['picked_up_at'] = part.get('picked_up_at')
         d['delivery_fee'] = part.get('delivery_fee')
         d['expected_delivery_time'] = part.get('expected_delivery_time')
-        d['since_label'] = _elapsed_label(_minutes_since(d['picked_up_at'] or d['assigned_at']))
+        elapsed = _minutes_since(d['picked_up_at'] or d['assigned_at'])
+        d['since_label'] = _elapsed_label(elapsed)
+        d['since_short'] = _elapsed_short(elapsed)
     # What to do next: picked-up orders first (a customer is waiting), then the oldest assignment.
     deliveries.sort(key=lambda d: (d['status'] != 'Picked Up', d['assigned_at']))
     return deliveries
@@ -76,17 +78,49 @@ def _minutes_since(moment):
     return max(0, int((datetime.now() - moment).total_seconds() // 60))
 
 
+# A month is a twelfth of a year (30.4 days), so 12 months always make exactly 1 year.
+# static/roles.js (shortElapsed / longElapsed) follows the same rules for the live timer.
+_DAY = 24 * 60
+_YEAR = 365 * _DAY
+_MONTH = _YEAR / 12
+
+
+def _plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
 def _elapsed_label(minutes):
-    """45 -> '45 min', 135 -> '2 h 15 min', 3000 -> '2 days'."""
+    """45 -> '45 min', 135 -> '2 h 15 min', 3000 -> '2 days, 2 h', 103613 -> '2 months, 11 days'."""
     if minutes is None:
         return None
     if minutes < 60:
         return f"{minutes} min"
-    if minutes < 24 * 60:
+    if minutes < _DAY:
         h, m = divmod(minutes, 60)
         return f"{h} h {m} min" if m else f"{h} h"
-    days = minutes // (24 * 60)
-    return f"{days} day{'s' if days != 1 else ''}"
+    if minutes < _MONTH:
+        d, h = minutes // _DAY, minutes % _DAY // 60
+        return _plural(d, 'day') + (f", {h} h" if h else "")
+    if minutes < _YEAR:
+        mo, d = int(minutes // _MONTH), int(minutes % _MONTH // _DAY)
+        return _plural(mo, 'month') + (f", {_plural(d, 'day')}" if d else "")
+    y, mo = minutes // _YEAR, int(minutes % _YEAR // _MONTH)
+    return _plural(y, 'year') + (f", {_plural(mo, 'month')}" if mo else "")
+
+
+def _elapsed_short(minutes):
+    """The compact form that fits in the timer ring: '18:00', '5h 07', '3d 4h', '2mo 11d', '4y 2mo'."""
+    if minutes is None:
+        return None
+    if minutes < 60:
+        return f"{minutes}:00"
+    if minutes < _DAY:
+        return f"{minutes // 60}h {minutes % 60:02d}"
+    if minutes < _MONTH:
+        return f"{minutes // _DAY}d {minutes % _DAY // 60}h"
+    if minutes < _YEAR:
+        return f"{int(minutes // _MONTH)}mo {int(minutes % _MONTH // _DAY)}d"
+    return f"{minutes // _YEAR}y {int(minutes % _YEAR // _MONTH)}mo"
 
 
 def _my_active_delivery(delivery_id):
