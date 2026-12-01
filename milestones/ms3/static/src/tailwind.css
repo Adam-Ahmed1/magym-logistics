@@ -1,0 +1,4 @@
+/* Source for static/build/tailwind.css (npm run build:css). Tailwind's reset and utilities. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

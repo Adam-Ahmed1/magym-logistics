@@ -23,12 +23,13 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS + DaisyUI via CDN (no build step) -->
-    <link href="https://cdn.jsdelivr.net/npm/daisyui@4/dist/full.min.css" rel="stylesheet" />
+    <!-- Styles, in this order: DaisyUI components, our own styles (which restyle some
+         components), then Tailwind utilities last so they win. The two build/ files are
+         generated with `npm run build:css` (see the README). -->
+    <link href="{{ url_for('static', filename='build/daisy.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet" />
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="{{ url_for('static', filename='tw-config.js') }}"></script>
     {% block head %}{% endblock %}
+    <link href="{{ url_for('static', filename='build/tailwind.css') }}" rel="stylesheet" />
 </head>
 <body class="app-body font-sans text-base-content {% block body_class %}{% endblock %}">
     <div class="map-paper" aria-hidden="true"></div>

@@ -1,0 +1,12 @@
+{
+  "name": "magym-logistics-ui",
+  "private": true,
+  "description": "Builds the site's CSS (Tailwind utilities + DaisyUI components) into static/build/. See the README.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.daisy.config.js -i static/src/daisy.css -o static/build/daisy.css --minify && tailwindcss -c tailwind.config.js -i static/src/tailwind.css -o static/build/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "daisyui": "4.12.24",
+    "tailwindcss": "3.4.17"
+  }
+}

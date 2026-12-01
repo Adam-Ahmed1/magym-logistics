@@ -1,0 +1,4 @@
+/* Source for static/build/daisy.css (npm run build:css). DaisyUI components and its colour utilities. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

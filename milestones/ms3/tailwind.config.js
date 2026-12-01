@@ -1,9 +1,12 @@
-/* Tailwind (CDN build) settings for MAGYM Logistics.
-   Loaded right after cdn.tailwindcss.com so utility classes such as
-   bg-primary/10, text-base-content/60 and font-display work with the
-   DaisyUI theme colours defined in style.css. */
-window.tailwind = window.tailwind || {};
-tailwind.config = {
+/* Tailwind utilities for MAGYM Logistics -> static/build/tailwind.css
+   (these settings used to live in static/tw-config.js for the CDN build).
+   The utilities use the DaisyUI theme colours defined in static/style.css,
+   e.g. bg-primary/10 or text-base-content/60.
+   Rebuild after adding classes: npm run build:css (see the README). */
+module.exports = {
+    // Every file that can contain a class name. A class that only appears
+    // somewhere else (or is glued together from pieces) will not be built.
+    content: ['./templates/**/*.html', './static/*.js', './*.py', './blueprints/**/*.py'],
     theme: {
         extend: {
             fontFamily: {
@@ -33,4 +36,5 @@ tailwind.config = {
             },
         },
     },
+    plugins: [],
 };

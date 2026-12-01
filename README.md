@@ -32,3 +32,17 @@ The model brings together four user rolesâ€”Admin, Partner, Rider, and Customerâ
 ### Open the editable diagram
 
 Download the `.drawio` file and open it in [diagrams.net](https://app.diagrams.net/)
+
+## Milestone 3 UI: rebuilding the CSS
+
+The site's Tailwind and DaisyUI styles are built ahead of time into `milestones/ms3/static/build/` (`daisy.css` and `tailwind.css`). These files are committed, so running the app needs no Node.js.
+
+If you add or change a Tailwind or DaisyUI class in a template or in `static/*.js`, rebuild before you commit, or the new class will have no style:
+
+```
+cd milestones/ms3
+npm install          # first time only
+npm run build:css
+```
+
+Commit the updated files in `static/build/` along with your change. Write class names in full (`btn-success`, not `'btn-' + tone`), because the build only finds classes it can read in the files. Settings are in `tailwind.config.js` (utilities, fonts, colours) and `tailwind.daisy.config.js` (components). Our own styles stay in `static/style.css` and `static/roles.css`, which need no build.
