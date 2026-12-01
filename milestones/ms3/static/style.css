@@ -137,6 +137,10 @@ html[data-theme="magym-night"] .brand-mark .stop { fill: #0A1626; }
 .theme-toggle .sun, .theme-toggle .moon { transition: transform .45s cubic-bezier(.2,.8,.2,1.2), opacity .3s; }
 html[data-theme="magym"] .theme-toggle .sun { transform: rotate(-90deg) scale(.4); opacity: 0; position: absolute; }
 html[data-theme="magym-night"] .theme-toggle .moon { transform: rotate(90deg) scale(.4); opacity: 0; position: absolute; }
+/* While the theme swaps, colours change in one step (app.js adds this class for two frames).
+   The sun/moon icon keeps its spin. */
+html.theme-instant *, html.theme-instant *::before, html.theme-instant *::after { transition: none !important; }
+html.theme-instant .theme-toggle .sun, html.theme-instant .theme-toggle .moon { transition: transform .45s cubic-bezier(.2,.8,.2,1.2), opacity .3s !important; }
 
 /* ---------- Route loader (top bar with a scooter on it) ----------------- */
 .route-loader { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .25s; }
@@ -145,6 +149,8 @@ html[data-theme="magym-night"] .theme-toggle .moon { transform: rotate(90deg) sc
 .route-loader.is-active .fill { width: 82%; }
 .route-loader.is-done .fill { width: 100%; transition-duration: .25s; }
 .route-loader .rider { position: absolute; right: -14px; top: -11px; width: 24px; height: 24px; color: oklch(var(--p)); filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); animation: bob .5s ease-in-out infinite alternate; }
+/* The bar is invisible between page loads, so it does not need to keep animating. */
+.route-loader:not(.is-active) .fill, .route-loader:not(.is-active) .rider { animation-play-state: paused; }
 
 /* ---------- Surfaces ---------------------------------------------------- */
 .panel {
@@ -481,7 +487,13 @@ html[data-theme="magym-night"] .map-card { background: #11243B; color: #E4ECF7; 
 
 /* ---------- Footer ------------------------------------------------------ */
 .site-footer { margin-top: auto; border-top: 1px solid oklch(var(--b3)); background: oklch(var(--b1) / .6); }
-.footer-road { height: 4px; background: repeating-linear-gradient(90deg, oklch(var(--p) / .7) 0 18px, transparent 18px 30px); background-size: 60px 4px; animation: dash-slide 2.4s linear infinite; opacity: .7; }
+/* The dashes slide with transform (handled by the graphics card, no repaint) and move by one
+   full 60px pattern per loop, so the loop is seamless. Same speed as before (about 13px/s). */
+.footer-road { position: relative; height: 4px; overflow: hidden; opacity: .7; }
+.footer-road::before { content: ""; position: absolute; top: 0; bottom: 0; left: -60px; right: 0;
+    background: repeating-linear-gradient(90deg, oklch(var(--p) / .7) 0 18px, transparent 18px 30px); background-size: 60px 4px;
+    animation: road-roll 4.5s linear infinite; will-change: transform; }
+@keyframes road-roll { to { transform: translateX(60px); } }
 
 /* ---------- Reveal system ---------------------------------------------- */
 .js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(18px); }
@@ -502,6 +514,9 @@ html[data-theme="magym-night"] .map-card { background: #11243B; color: #E4ECF7; 
 ::view-transition-old(root) { animation: vt-out .28s cubic-bezier(.4,0,1,1) both; }
 ::view-transition-new(root) { animation: vt-in .45s cubic-bezier(0,0,.2,1) both; }
 ::view-transition-old(topbar), ::view-transition-new(topbar), ::view-transition-old(subnav), ::view-transition-new(subnav) { animation: none; mix-blend-mode: normal; }
+/* Theme switch: the top bar and tab bar join the page snapshot, so the circle uncovers them
+   too (with their blur) instead of them swapping on their own. Page navigation keeps their names. */
+html.theme-switching .topbar, html.theme-switching .subnav-wrap { view-transition-name: none; }
 html.theme-switching::view-transition-old(root) { animation: none; z-index: 1; }
 html.theme-switching::view-transition-new(root) { animation: theme-reveal .7s cubic-bezier(.6,0,.2,1) both; z-index: 2; }
 

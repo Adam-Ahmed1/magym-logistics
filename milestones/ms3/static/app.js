@@ -33,15 +33,24 @@
             el.textContent = name === 'magym-night' ? 'Switch to day mode' : 'Switch to night mode';
         });
     }
+    /* Swap the colours in one step: without this, every element with a colour
+       transition fades on its own, at its own speed, inside the reveal. */
+    function applyThemeInstantly(name) {
+        root.classList.add('theme-instant');
+        applyTheme(name);
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () { root.classList.remove('theme-instant'); });
+        });
+    }
     $$('[data-theme-toggle]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var next = root.getAttribute('data-theme') === 'magym-night' ? 'magym' : 'magym-night';
-            if (!doc.startViewTransition || reduceMotion) { applyTheme(next); return; }
+            if (!doc.startViewTransition || reduceMotion) { applyThemeInstantly(next); return; }
             var r = btn.getBoundingClientRect();
             root.style.setProperty('--tx', (r.left + r.width / 2) + 'px');
             root.style.setProperty('--ty', (r.top + r.height / 2) + 'px');
             root.classList.add('theme-switching');
-            var t = doc.startViewTransition(function () { applyTheme(next); });
+            var t = doc.startViewTransition(function () { applyThemeInstantly(next); });
             t.finished.then(function () { root.classList.remove('theme-switching'); });
         });
     });
@@ -134,33 +143,47 @@
        4. Cursor spotlight, 3D tilt and magnetic buttons
        ------------------------------------------------------------------ */
     if (finePointer && !reduceMotion) {
-        doc.addEventListener('pointermove', function (e) {
+        /* A mouse can send several pointermove events per frame. Handle only the
+           latest one, once per frame, so each frame restyles the element once. */
+        function perFrame(fn) {
+            var id = 0, last = null;
+            function run(e) {
+                last = e;
+                if (!id) id = requestAnimationFrame(function () { id = 0; fn(last); });
+            }
+            run.cancel = function () { if (id) { cancelAnimationFrame(id); id = 0; } };
+            return run;
+        }
+
+        doc.addEventListener('pointermove', perFrame(function (e) {
             var t = e.target.closest && e.target.closest('.tile, .portal, [data-spot]');
             if (!t) return;
             var r = t.getBoundingClientRect();
             t.style.setProperty('--mx', (e.clientX - r.left) + 'px');
             t.style.setProperty('--my', (e.clientY - r.top) + 'px');
-        }, { passive: true });
+        }), { passive: true });
 
         $$('[data-tilt]').forEach(function (el) {
             var max = parseFloat(el.getAttribute('data-tilt')) || 6;
-            el.addEventListener('pointermove', function (e) {
+            var move = perFrame(function (e) {
                 var r = el.getBoundingClientRect();
                 var x = (e.clientX - r.left) / r.width - 0.5;
                 var y = (e.clientY - r.top) / r.height - 0.5;
                 el.style.transform = 'perspective(900px) rotateX(' + (-y * max) + 'deg) rotateY(' + (x * max) + 'deg) translateZ(0)';
             });
-            el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+            el.addEventListener('pointermove', move, { passive: true });
+            el.addEventListener('pointerleave', function () { move.cancel(); el.style.transform = ''; });
         });
 
         $$('[data-magnetic]').forEach(function (el) {
-            el.addEventListener('pointermove', function (e) {
+            var move = perFrame(function (e) {
                 var r = el.getBoundingClientRect();
                 var x = e.clientX - r.left - r.width / 2;
                 var y = e.clientY - r.top - r.height / 2;
                 el.style.transform = 'translate(' + x * 0.18 + 'px,' + y * 0.28 + 'px)';
             });
-            el.addEventListener('pointerleave', function () { el.style.transform = ''; });
+            el.addEventListener('pointermove', move, { passive: true });
+            el.addEventListener('pointerleave', function () { move.cancel(); el.style.transform = ''; });
         });
     }
 
