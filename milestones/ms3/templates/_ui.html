@@ -23,3 +23,26 @@
 {% set parts = (name or '?').split() %}
 <span class="w-8 h-8 rounded-full grid place-items-center text-[.7rem] font-extrabold bg-base-200 border border-base-300 flex-none">{{ parts[0][:1] | upper }}{{ parts[-1][:1] | upper if parts | length > 1 }}</span>
 {%- endmacro %}
+
+{% macro period_picker(endpoint, from_date, to_date, presets) -%}
+<section class="panel panel-pad" data-reveal>
+    <form method="get" action="{{ url_for(endpoint) }}" class="flex flex-col lg:flex-row lg:items-end gap-4">
+        <label>
+            <span class="field-label">From</span>
+            <input type="date" name="from" value="{{ from_date.isoformat() }}" required class="input input-bordered h-12">
+        </label>
+        <label>
+            <span class="field-label">To</span>
+            <input type="date" name="to" value="{{ to_date.isoformat() }}" required class="input input-bordered h-12">
+        </label>
+        <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} Show</button>
+        <div class="flex flex-wrap gap-2 lg:ml-auto">
+            {% for label, f, t in presets %}
+                {% set on = f == from_date and t == to_date %}
+                <a href="{{ url_for(endpoint, **{'from': f.isoformat(), 'to': t.isoformat()}) }}"
+                   class="chip {{ 'chip-primary' if on else 'hover:border-primary' }}" {% if on %}aria-current="true"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </div>
+    </form>
+</section>
+{%- endmacro %}
