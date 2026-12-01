@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% from '_ui.html' import admin_header, period_picker, initials_dot %}
+
+{% block title %}Riders | MAGYM Logistics{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    {{ admin_header('Riders', 'Who are the best riders of a period, and who is falling behind?', 'bike', 'tone-violet') }}
+
+    {{ period_picker('admin.riders', from_date, to_date, presets) }}
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="panel panel-pad" data-reveal>
+            <h2 class="section-title">Top riders</h2>
+            <p class="text-sm text-base-content/60 mt-1">Most completed deliveries from {{ from_date.strftime('%d %b %Y') }} to {{ to_date.strftime('%d %b %Y') }}.</p>
+
+            {% if top_riders %}
+            <ol class="mt-6 space-y-3" data-stagger="60">
+                {% for r in top_riders %}
+                <li class="flex items-center gap-3 inset-box p-3">
+                    <span class="w-8 h-8 rounded-xl grid place-items-center text-sm font-extrabold flex-none {{ 'bg-[#FFB703] text-[#0B2545]' if r.rider_rank == 1 else 'bg-base-100 border border-base-300' }}">{{ r.rider_rank }}</span>
+                    {{ initials_dot(r.rider_name) }}
+                    <p class="font-bold flex-1 truncate">{{ r.rider_name }}</p>
+                    <span class="chip chip-success">{{ r.completed_delivery_count }} deliver{{ 'ies' if r.completed_delivery_count != 1 else 'y' }}</span>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="empty !py-10">
+                <div class="empty-art">{{ icon('bike', 'w-8 h-8', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">No deliveries in this period</p>
+                <p class="text-sm text-base-content/55 mt-1">Pick a longer period.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="panel panel-pad" data-reveal>
+            <h2 class="section-title">Falling behind</h2>
+            <p class="text-sm text-base-content/60 mt-1">Riders with no completed delivery yet, or an average rating below 3 stars.</p>
+
+            {% if behind %}
+            <ul class="mt-6 space-y-3" data-stagger="60">
+                {% for r in behind %}
+                <li class="flex items-center gap-3 inset-box p-3">
+                    {{ initials_dot(r.rider_name) }}
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold truncate">{{ r.rider_name }}</p>
+                        <p class="text-xs text-base-content/55">{{ r.zone_name }}</p>
+                    </div>
+                    {% if not r.completed_deliveries %}
+                        <span class="chip chip-warning">No deliveries yet</span>
+                    {% else %}
+                        <span class="chip chip-error">{{ icon('star', 'w-3.5 h-3.5') }}{{ '%.2f' | format(r.avg_rating | float) }}</span>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty !py-10">
+                <div class="empty-art">{{ icon('circle-check', 'w-8 h-8', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">Nobody is falling behind</p>
+                <p class="text-sm text-base-content/55 mt-1">Every rider has deliveries and a rating of 3 or more.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="panel panel-pad" data-reveal>
+        <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-6">
+            <div>
+                <h2 class="section-title flex items-center gap-3">All riders <span class="chip font-extrabold"><span data-count>{{ all_riders|length }}</span></span></h2>
+                <p class="text-sm text-base-content/60 mt-1">Completed deliveries and average rating over all time.</p>
+            </div>
+            {% if all_riders %}
+            <label class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/45 pointer-events-none">{{ icon('search', 'w-4 h-4') }}</span>
+                <input type="search" class="input input-bordered input-sm h-10 pl-9 w-full sm:w-56 rounded-xl" placeholder="Filter by name or zone" data-filter-input="#rider-rows" aria-label="Filter riders">
+            </label>
+            {% endif %}
+        </div>
+
+        <div class="overflow-x-auto -mx-2 px-2">
+            <table class="table-pro">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Rider</th>
+                        <th>Zone</th>
+                        <th>Completed deliveries</th>
+                        <th>Average rating</th>
+                    </tr>
+                </thead>
+                <tbody id="rider-rows" data-stagger="40" data-delay="150">
+                    {% for r in all_riders %}
+                    <tr>
+                        <td><span class="id-pill">#{{ r.rider_id }}</span></td>
+                        <td class="whitespace-nowrap"><span class="inline-flex items-center gap-2 font-bold">{{ initials_dot(r.rider_name) }}{{ r.rider_name }}</span></td>
+                        <td><span class="inline-flex items-center gap-1.5 text-sm">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ r.zone_name }}</span></td>
+                        <td class="tabular">{{ r.completed_deliveries }}</td>
+                        <td class="tabular">
+                            {% if r.avg_rating is not none %}
+                                <span class="inline-flex items-center gap-1 {{ 'text-error font-bold' if r.avg_rating < 3 }}">{{ icon('star', 'w-3.5 h-3.5') }}{{ '%.2f' | format(r.avg_rating | float) }}</span>
+                            {% else %}
+                                <span class="text-base-content/45">Not rated</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty">
+                                <div class="empty-art">{{ icon('users', 'w-9 h-9', 1.6) }}</div>
+                                <p class="font-display text-xl font-bold">No riders yet</p>
+                                <p class="text-sm text-base-content/55 mt-1">Registered riders will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="hidden text-center text-sm text-base-content/55 py-8" data-filter-empty="#rider-rows">No rider matches this filter.</p>
+        </div>
+    </section>
+</div>
+{% endblock %}
