@@ -1,0 +1,102 @@
+{# Reusable pieces for the rider pages. #}
+{% from '_icons.html' import icon %}
+
+{# Availability switch that calls Set_Rider_Availability. #}
+{% macro availability_switch(profile, dark=False) -%}
+    {% set on = profile and profile.is_available %}
+    <form method="post" action="{{ url_for('rider.set_availability') }}" class="flex flex-wrap items-center gap-4">
+        <input type="hidden" name="is_available" value="{{ '0' if on else '1' }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <div class="flex items-center gap-3">
+            <span class="relative flex w-3.5 h-3.5">
+                {% if on %}<span class="absolute inline-flex h-full w-full rounded-full bg-success opacity-60 animate-ping"></span>{% endif %}
+                <span class="relative inline-flex rounded-full w-3.5 h-3.5 {{ 'bg-success' if on else 'bg-base-content/30' }}"></span>
+            </span>
+            <span>
+                <span class="font-display text-lg font-bold block leading-tight">{{ 'You are available' if on else 'You are unavailable' }}</span>
+                <span class="text-sm {{ 'muted' if dark else 'text-base-content/60' }}">{{ 'New deliveries in ' ~ profile.zone_name ~ ' can come to you.' if on else 'You keep current deliveries but get no new ones.' }}</span>
+            </span>
+        </div>
+        <button type="submit" class="btn {{ 'btn-ghost border border-current' if on else 'btn-success' }} sm:ml-auto">
+            {{ icon('radar', 'w-4 h-4') }} {{ 'Go unavailable' if on else 'Go available' }}
+        </button>
+    </form>
+{%- endmacro %}
+
+{# Delivery journey: Assigned -> Picked up -> Delivered, for one active delivery. #}
+{% macro delivery_journey(d) -%}
+    {% set picked = d.status == 'Picked Up' %}
+    <div class="journey journey-3" style="--progress: {{ '75' if picked else '0' }}%">
+        <div class="journey-track" aria-hidden="true">
+            <div class="journey-fill"></div>
+            {% if picked %}<div class="journey-rider">{{ icon('bike', 'w-4 h-4', 2.4) }}</div>{% endif %}
+        </div>
+        <ol class="journey-steps">
+            <li class="jstep done">
+                <span class="jnode">{{ icon('check', 'w-4 h-4', 2.4) }}</span>
+                <span class="jlabel">Assigned to you<span class="jtime">{{ d.assigned_at | dt('%I:%M %p') }}</span></span>
+            </li>
+            <li class="jstep {{ 'done' if picked else 'current' }}" {% if not picked %}aria-current="step"{% endif %}>
+                <span class="jnode">{{ icon('check' if picked else 'store', 'w-4 h-4', 2.4) }}</span>
+                <span class="jlabel">Picked up{% if d.picked_up_at %}<span class="jtime">{{ d.picked_up_at | dt('%I:%M %p') }}</span>{% endif %}</span>
+            </li>
+            <li class="jstep {{ 'current' if picked }}" {% if picked %}aria-current="step"{% endif %}>
+                <span class="jnode">{{ icon('house', 'w-4 h-4', 2.4) }}</span>
+                <span class="jlabel">Delivered</span>
+            </li>
+        </ol>
+    </div>
+{%- endmacro %}
+
+{# Card for one active delivery with its next action (Mark_Picked_Up / Mark_Delivered). #}
+{% macro delivery_card(d, compact=False) -%}
+    {% set picked = d.status == 'Picked Up' %}
+    <article class="panel overflow-hidden {{ '!border-primary/60' if picked }}">
+        <header class="px-6 pt-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="min-w-0">
+                <p class="text-xs font-bold uppercase tracking-wider {{ 'text-primary-content' if picked else 'text-base-content/55' }}">
+                    {{ 'Next: deliver to the customer' if picked else 'Next: pick up from the business' }}
+                </p>
+                <h3 class="font-display text-xl font-extrabold tracking-tight mt-1">Order #{{ d.order_id }} · {{ d.business_name }}</h3>
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    <span class="chip {{ 'chip-warning' if picked else 'chip-info' }}"><span class="dot dot-live"></span>{{ 'On the way' if picked else 'Waiting for pickup' }}</span>
+                    {% if d.since_label %}
+                        <span class="chip">{{ icon('clock', 'w-3.5 h-3.5') }}{{ d.since_label }} {{ 'since pickup' if picked else 'since assigned' }}</span>
+                    {% endif %}
+                    {% if d.delivery_fee is not none %}<span class="chip">{{ icon('banknote', 'w-3.5 h-3.5') }}Delivery fee {{ d.delivery_fee | egp }}</span>{% endif %}
+                </div>
+            </div>
+        </header>
+
+        <div class="px-6 py-5 space-y-5">
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="inset-box p-4 {{ 'ring-2 ring-primary/40' if not picked }}">
+                    <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('store', 'w-3.5 h-3.5') }} Pick up from</dt>
+                    <dd class="font-bold mt-1">{{ d.business_name }}</dd>
+                </div>
+                <div class="inset-box p-4 {{ 'ring-2 ring-primary/40' if picked }}">
+                    <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('map-pin', 'w-3.5 h-3.5') }} Deliver to</dt>
+                    <dd class="font-bold mt-1">{{ d.customer_name }}</dd>
+                    <dd class="text-sm text-base-content/70">{{ d.address_description }}, {{ d.zone_name }}</dd>
+                </div>
+            </dl>
+            {% if not compact %}{{ delivery_journey(d) }}{% endif %}
+        </div>
+
+        <footer class="px-6 py-4 border-t border-base-300 bg-base-200/40 flex flex-wrap items-center justify-end gap-3">
+            {% if picked %}
+                <form method="post" action="{{ url_for('rider.mark_delivered', delivery_id=d.delivery_id) }}"
+                      data-confirm="Order #{{ d.order_id }} from {{ d.business_name }} will be marked as delivered to {{ d.customer_name }}. This cannot be undone."
+                      data-confirm-title="Delivered to {{ d.customer_name }}?" data-confirm-ok="Yes, it's delivered" data-confirm-tone="success">
+                    <button type="submit" class="btn btn-primary">{{ icon('house', 'w-4 h-4') }} Mark as delivered</button>
+                </form>
+            {% else %}
+                <form method="post" action="{{ url_for('rider.mark_picked_up', delivery_id=d.delivery_id) }}"
+                      data-confirm="You confirm you collected order #{{ d.order_id }} from {{ d.business_name }}. The customer can no longer cancel it after this."
+                      data-confirm-title="Picked up from {{ d.business_name }}?" data-confirm-ok="Yes, picked up" data-confirm-tone="success">
+                    <button type="submit" class="btn btn-primary">{{ icon('shopping-bag', 'w-4 h-4') }} Mark as picked up</button>
+                </form>
+            {% endif %}
+        </footer>
+    </article>
+{%- endmacro %}

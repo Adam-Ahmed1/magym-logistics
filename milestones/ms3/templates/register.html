@@ -70,9 +70,9 @@
                         <span class="w-7 h-7 rounded-lg grid place-items-center tone-violet">{{ icon('bike', 'w-4 h-4') }}</span> Your ride
                     </legend>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3" data-stagger="50" data-delay="260">
-                        {{ field('vehicle_type', 'Vehicle type, e.g. Motorcycle', required=True) }}
-                        {{ field('plate_no', 'Plate number', required=True) }}
-                        {{ field('license_no', 'License number', required=True) }}
+                        {{ field('vehicle_type', 'Vehicle type, e.g. Motorcycle', required=True, extra='maxlength="30"') }}
+                        {{ field('plate_no', 'Plate number', required=True, extra='maxlength="15"') }}
+                        {{ field('license_no', 'License number', required=True, extra='maxlength="20"') }}
                         <div class="float-field is-static">
                             <select id="f-zone" name="zone_id" class="select select-bordered" required>
                                 <option value="" disabled selected>Pick a zone</option>

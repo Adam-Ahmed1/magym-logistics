@@ -6,6 +6,7 @@ from flask import render_template, session, redirect, url_for, flash, request
 from . import admin_bp
 from auth import login_required, role_required
 import db
+import error_codes
 
 
 # --------------------------------------------------
@@ -16,6 +17,19 @@ def is_super_admin():
     return session.get('admin_role') == 'Super Admin'
 
 
+def flash_result(result, success_message, messages=None):
+    """Flash the outcome of a Milestone 2 procedure from its return code.
+
+    `messages` maps the codes this procedure can return to a message that names
+    the problem and says how to fix it (Table 3.1). Codes it does not list fall
+    back to the general messages in error_codes.py.
+    """
+    if result == 0:
+        flash(success_message, "success")
+    else:
+        flash(error_codes.get_message(result, messages), "error")
+
+
 # --------------------------------------------------
 # ADMIN HOME
 # --------------------------------------------------
@@ -24,7 +38,7 @@ def is_super_admin():
 @login_required
 @role_required('admin')
 def home():
-    return render_template('home.html')
+    return render_template('admin/home.html')
 
 
 # --------------------------------------------------
@@ -66,13 +80,11 @@ def approve_business(business_id):
             [business_id, admin_id]
         )
 
-        if result == 0:
-            flash("Business approved successfully!", "success")
-        else:
-            flash(
-                "Could not approve this business. Check its status and your permissions.",
-                "error"
-            )
+        flash_result(result, "Business approved. It is now Active and visible to customers.", {
+            -1: "This business no longer exists. Refresh the list and try again.",
+            -3: "This business is outside your zone. Only its Zone Admin or a Super Admin can approve it.",
+            -4: "This business is no longer Pending, so it cannot be approved. Refresh the list to see its current status.",
+        })
 
     except Exception as e:
         print(f"Error approving business: {e}")
@@ -93,13 +105,11 @@ def reject_business(business_id):
             [business_id, admin_id]
         )
 
-        if result == 0:
-            flash("Business rejected successfully!", "success")
-        else:
-            flash(
-                "Could not reject this business. Check its status and your permissions.",
-                "error"
-            )
+        flash_result(result, "Business rejected. The partner can register it again with corrected details.", {
+            -1: "This business no longer exists. Refresh the list and try again.",
+            -3: "This business is outside your zone. Only its Zone Admin or a Super Admin can reject it.",
+            -4: "This business is no longer Pending, so it cannot be rejected. Refresh the list to see its current status.",
+        })
 
     except Exception as e:
         print(f"Error rejecting business: {e}")
@@ -165,13 +175,11 @@ def suspend_business(business_id):
             [business_id, admin_id, reason]
         )
 
-        if result == 0:
-            flash("Business suspended successfully.", "success")
-        else:
-            flash(
-                "Could not suspend this business. Check its status and permissions.",
-                "error"
-            )
+        flash_result(result, "Business suspended. Its products were hidden and its open orders were cancelled and refunded.", {
+            -1: "Enter a reason for the suspension, then try again.",
+            -3: "This business is outside your zone, so you cannot suspend it.",
+            -4: "Only an Active business can be suspended. Refresh the list to see its current status.",
+        })
 
     except Exception as e:
         print(f"Error suspending business: {e}")
@@ -201,13 +209,11 @@ def reinstate_business(business_id):
             [business_id, super_admin_id]
         )
 
-        if result == 0:
-            flash("Business reinstated successfully.", "success")
-        else:
-            flash(
-                "Could not reinstate this business. Check its status and permissions.",
-                "error"
-            )
+        flash_result(result, "Business reinstated. It is Active again; the partner must re-enable its products.", {
+            -1: "This business no longer exists. Refresh the list and try again.",
+            -3: "Only a Super Admin can reinstate a business.",
+            -4: "Only a Suspended business can be reinstated. Refresh the list to see its current status.",
+        })
 
     except Exception as e:
         print(f"Error reinstating business: {e}")
@@ -343,14 +349,12 @@ def create_admin():
             ]
         )
 
-        if result == 0:
-            flash("New admin created successfully!", "success")
-        elif result == -2:
-            flash("This username or email is already registered.", "error")
-        elif result == -3:
-            flash("You are not authorized to create administrators.", "error")
-        else:
-            flash("Could not create admin. Please check the entered information.", "error")
+        flash_result(result, f"Admin {username} was created as a {role}.", {
+            -1: "Some details are invalid. Fill in first name, last name, username, password and email, "
+                "use an 11-digit phone and a past birth date, and pick a zone only for a Zone Admin.",
+            -2: "This username or email is already registered. Choose another one.",
+            -3: "Only a Super Admin can create administrators.",
+        })
 
     except ValueError:
         flash("Please enter a valid date of birth or zone.", "error")
@@ -390,15 +394,10 @@ def assign_admin_zone():
             ]
         )
 
-        if result == 0:
-            flash("Zone Admin's assigned zone updated successfully!", "success")
-        elif result == -3:
-            flash("You are not authorized to assign administrator zones.", "error")
-        else:
-            flash(
-                "Could not assign this zone. Check the selected administrator and zone.",
-                "error"
-            )
+        flash_result(result, "The Zone Admin was moved to the selected zone.", {
+            -1: "Pick a Zone Admin and an existing zone. Super Admins cannot be assigned to a zone.",
+            -3: "Only a Super Admin can assign Zone Admins to zones.",
+        })
 
     except ValueError:
         flash("Please select a valid administrator and zone.", "error")
@@ -515,17 +514,12 @@ def issue_voucher():
             ]
         )
 
-        if result == 0:
-            flash("Voucher issued successfully!", "success")
-        elif result == -2:
-            flash("This promo code already exists. Please choose another.", "error")
-        elif result == -3:
-            flash(
-                "The selected customer is invalid, blacklisted, or your admin account is invalid.",
-                "error"
-            )
-        else:
-            flash("Could not issue voucher. Please check the entered information.", "error")
+        flash_result(result, f"The voucher {promo_code} was issued.", {
+            -1: "Some voucher details are invalid. Pick a customer, enter an amount above 0 "
+                "(1 to 100 for a percentage) and an expiry date of today or later.",
+            -2: "This promo code already exists. Choose another code.",
+            -3: "This customer is blacklisted, so they cannot receive vouchers. Lift the blacklist first.",
+        })
 
     except (ValueError, InvalidOperation):
         flash("Please enter valid customer, amount and expiry date values.", "error")
@@ -690,17 +684,11 @@ def blacklist_customer():
             ]
         )
 
-        if result == 0:
-            flash("Customer blacklisted successfully.", "success")
-        elif result == -3:
-            flash(
-                "You are not authorized to blacklist this customer, or the customer does not exist.",
-                "error"
-            )
-        elif result == -4:
-            flash("This customer is already blacklisted.", "error")
-        else:
-            flash("Could not blacklist this customer. Please check the entered information.", "error")
+        flash_result(result, "Customer blacklisted. Their open orders were cancelled and their unused vouchers removed.", {
+            -1: "Pick an existing customer and enter a reason, then try again.",
+            -3: "This customer has no address in your zone, so only a Super Admin can blacklist them.",
+            -4: "This customer is already blacklisted.",
+        })
 
     except ValueError:
         flash("Please select a valid customer.", "error")
@@ -732,17 +720,10 @@ def lift_customer_blacklist(customer_id):
             ]
         )
 
-        if result == 0:
-            flash("Customer blacklist lifted successfully. Account restored.", "success")
-        elif result == -4:
-            flash("This customer is not currently blacklisted.", "error")
-        elif result == -3:
-            flash(
-                "Only the admin who originally blacklisted this customer can lift the blacklist.",
-                "error"
-            )
-        else:
-            flash("Could not lift this customer's blacklist.", "error")
+        flash_result(result, "Blacklist lifted. The customer's account is Active again.", {
+            -3: "Only the admin who blacklisted this customer can lift it. Ask that admin to do it.",
+            -4: "This customer is not blacklisted any more. Refresh the list.",
+        })
 
     except Exception as e:
         print(f"Error lifting customer blacklist: {e}")

@@ -1,18 +1,8 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{#
-   Note: the partner and rider blueprints call render_template('home.html').
-   Flask finds this file first (the admin blueprint is registered before them),
-   so partners and riders get their own dashboard here, based on the session role.
-#}
-{% block title %}{% if session.get('role') == 'partner' %}Partner Home{% elif session.get('role') == 'rider' %}Rider Home{% else %}Admin Dashboard{% endif %} | MAGYM Logistics{% endblock %}
+{% block title %}Admin Dashboard | MAGYM Logistics{% endblock %}
 
 {% block content %}
-{% if session.get('role') == 'partner' %}
-    {% include 'partner/_dashboard.html' %}
-{% elif session.get('role') == 'rider' %}
-    {% include 'rider/_dashboard.html' %}
-{% else %}
 
 <div class="space-y-10">
 
@@ -97,6 +87,4 @@
         </div>
     </section>
 </div>
-
-{% endif %}
 {% endblock %}

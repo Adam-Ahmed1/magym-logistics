@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% import 'partner/_macros.html' as pm %}
+{% import 'customer/_macros.html' as cm with context %}
+{% from '_icons.html' import icon %}
+{% block title %}My performance | MAGYM Logistics{% endblock %}
+
+{% block content %}
+{% include 'rider/_nav.html' %}
+
+<div class="space-y-10">
+    <div data-reveal>
+        <h1 class="page-title">My performance</h1>
+        <p class="lede mt-2">How much you earned in a period, how fast you are, and how customers rate you.</p>
+    </div>
+
+    <!-- Period picker -->
+    <section class="panel panel-pad" data-reveal>
+        <form method="get" class="flex flex-col lg:flex-row lg:items-end gap-4">
+            <label>
+                <span class="field-label">From</span>
+                <input type="date" name="from" value="{{ from_date.isoformat() }}" required class="input input-bordered h-12">
+            </label>
+            <label>
+                <span class="field-label">To</span>
+                <input type="date" name="to" value="{{ to_date.isoformat() }}" required class="input input-bordered h-12">
+            </label>
+            <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} Show</button>
+            <div class="flex flex-wrap gap-2 lg:ml-auto">
+                {% for label, f, t in presets %}
+                    {% set on = f == from_date and t == to_date %}
+                    <a href="{{ url_for('rider.performance', **{'from': f.isoformat(), 'to': t.isoformat()}) }}"
+                       class="chip {{ 'chip-primary' if on else 'hover:border-primary' }}" {% if on %}aria-current="true"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </div>
+        </form>
+    </section>
+
+    <!-- 3.4.g: My_Earnings -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4" data-stagger="70">
+        <div class="wallet-panel p-6 md:col-span-1">
+            <p class="text-sm font-bold flex items-center gap-1.5">{{ icon('wallet', 'w-4 h-4') }} You earned</p>
+            <p class="font-display text-4xl font-extrabold tabular mt-2">{{ (earnings.total_earnings if earnings else 0) | egp }}</p>
+            <p class="text-sm font-semibold mt-2 opacity-80">80% of {{ (earnings.total_delivery_fees if earnings else 0) | egp }} in delivery fees</p>
+        </div>
+        <div class="panel p-6">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('circle-check', 'w-3.5 h-3.5') }} Deliveries completed</p>
+            <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ earnings.completed_deliveries if earnings else 0 }}</p>
+            <p class="text-xs text-base-content/55 mt-1">delivered {{ from_date.strftime('%d %b') }} to {{ to_date.strftime('%d %b %Y') }}{% if cancelled %} · {{ cancelled }} cancelled{% endif %}</p>
+        </div>
+        <!-- How fast am I -->
+        <div class="panel p-6">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('timer', 'w-3.5 h-3.5') }} Average pickup to door</p>
+            {% if speed.mine is not none %}
+                <p class="font-display text-3xl font-extrabold tabular mt-1">{{ '%.0f' | format(speed.mine) }} <span class="text-base font-semibold text-base-content/55">min</span></p>
+                <p class="text-xs mt-1">
+                    {% if speed.zone is not none %}
+                        {% set diff = speed.mine - speed.zone %}
+                        {% if diff <= -1 %}<span class="text-success font-bold">{{ '%.0f' | format(-diff) }} min faster</span> than the {{ profile.zone_name }} average ({{ '%.0f' | format(speed.zone) }} min)
+                        {% elif diff >= 1 %}<span class="text-error font-bold">{{ '%.0f' | format(diff) }} min slower</span> than the {{ profile.zone_name }} average ({{ '%.0f' | format(speed.zone) }} min)
+                        {% else %}About the same as the {{ profile.zone_name }} average ({{ '%.0f' | format(speed.zone) }} min){% endif %}
+                    {% endif %}
+                    {% if speed.fastest is not none %}<span class="block text-base-content/55">Fastest: {{ speed.fastest }} min, over {{ speed.count }} deliver{{ 'ies' if speed.count != 1 else 'y' }}</span>{% endif %}
+                </p>
+            {% else %}
+                <p class="font-display text-xl font-bold mt-2 text-base-content/50">No deliveries in this period</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 3.4.g: My_Rating_Summary -->
+        <section class="panel panel-pad" data-reveal>
+            <h2 class="section-title">How customers rate you</h2>
+            <p class="text-base-content/60 text-sm mt-1">All your ratings, by star.</p>
+            {% if rating and rating.ratings_count %}
+                <p class="font-display text-4xl font-extrabold tabular mt-5 flex items-center gap-2">{{ '%.2f' | format(rating.avg_rating | float) }}<span class="text-warning">{{ icon('star', 'w-7 h-7') }}</span></p>
+                <p class="text-sm text-base-content/55">from {{ rating.ratings_count }} rating{{ 's' if rating.ratings_count != 1 }}</p>
+                <div class="mt-5">{{ pm.star_bars(rating, 'ratings_count') }}</div>
+            {% else %}
+                <div class="empty !py-10">
+                    <div class="empty-art">{{ icon('star', 'w-8 h-8', 1.6) }}</div>
+                    <p class="font-display text-xl font-bold">No ratings yet.</p>
+                    <p class="text-base-content/60 mt-1">Customers can rate you after a delivery.</p>
+                </div>
+            {% endif %}
+        </section>
+
+        <!-- 3.4.g: My_Delivery_History -->
+        <section class="panel panel-pad lg:col-span-2" data-reveal>
+            <h2 class="section-title">Delivery history</h2>
+            <p class="text-base-content/60 text-sm mt-1">Delivered and cancelled deliveries assigned to you in the period.</p>
+            {% if history %}
+            <div class="overflow-x-auto mt-5">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Business</th>
+                            <th>Status</th>
+                            <th>Assigned</th>
+                            <th>Picked up</th>
+                            <th>Delivered</th>
+                            <th class="text-right">Minutes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history %}
+                        <tr>
+                            <td class="font-bold tabular">#{{ h.order_id }}</td>
+                            <td>{{ h.business_name }}</td>
+                            <td>{{ cm.status_badge(h.status) }}</td>
+                            <td class="whitespace-nowrap text-sm">{{ h.assigned_at | dt('%d %b, %I:%M %p') }}</td>
+                            <td class="whitespace-nowrap text-sm">{{ h.picked_up_at | dt('%I:%M %p') }}</td>
+                            <td class="whitespace-nowrap text-sm">{{ h.delivered_at | dt('%I:%M %p') }}</td>
+                            <td class="text-right tabular font-bold">{{ h.tracking_time if h.tracking_time is not none else '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <div class="empty !py-10">
+                    <div class="empty-art">{{ icon('route', 'w-8 h-8', 1.6) }}</div>
+                    <p class="font-display text-xl font-bold">No finished deliveries in this period.</p>
+                    <p class="text-base-content/60 mt-1">Pick a longer period above.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

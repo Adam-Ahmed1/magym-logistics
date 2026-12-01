@@ -1,0 +1,18 @@
+{# Rider sub-navigation, shared by the Section 3.4 rider pages. #}
+{% from '_icons.html' import icon %}
+{% set nav_links = [
+    ('rider.home', 'Home', 'house'),
+    ('rider.deliveries', 'Active deliveries', 'navigation'),
+    ('rider.performance', 'Performance', 'gauge'),
+] %}
+<div class="subnav-wrap">
+    <nav class="subnav" aria-label="Rider">
+        <span class="pill" aria-hidden="true"></span>
+        {% for endpoint, label, ic in nav_links %}
+            {% set is_active = request.endpoint == endpoint %}
+            <a href="{{ url_for(endpoint) }}" class="{{ 'active' if is_active }}" {% if is_active %}aria-current="page"{% endif %}>
+                {{ icon(ic, 'w-[1.05rem] h-[1.05rem]') }} {{ label }}
+            </a>
+        {% endfor %}
+    </nav>
+</div>

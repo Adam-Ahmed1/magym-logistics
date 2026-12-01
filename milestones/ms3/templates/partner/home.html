@@ -1,7 +1,97 @@
 {% extends "base.html" %}
+{% import 'partner/_macros.html' as pm %}
+{% from '_icons.html' import icon %}
 {% block title %}Partner Home | MAGYM Logistics{% endblock %}
 
 {% block content %}
-{% include 'partner/_dashboard.html' %}
-<!-- TODO: Section 3.4 (a–d) routes -->
+{% include 'partner/_nav.html' %}
+
+<div class="space-y-10">
+    <section class="ink-panel p-7 sm:p-10" style="background: linear-gradient(140deg, #053B37, #0A5C55 60%, #0F7D73);" data-reveal>
+        <svg class="route-deco" viewBox="0 0 400 160" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+            <path class="road" d="M0 140 C 90 140, 110 60, 200 70 S 300 20, 400 30" />
+            <path class="trail" d="M0 140 C 90 140, 110 60, 200 70 S 300 20, 400 30" />
+        </svg>
+        <div class="flex items-center gap-4">
+            <span class="w-14 h-14 rounded-2xl grid place-items-center bg-[#5EEAD4] text-[#053B37]">{{ icon('store', 'w-7 h-7') }}</span>
+            <span class="chip !bg-white/10 !border-white/20 !text-white">Partner</span>
+            {% if business %}{{ pm.business_status(business.status) }}{% endif %}
+        </div>
+        <p class="muted font-semibold mt-6"><span data-greeting>Welcome</span>,</p>
+        <h1 class="font-display font-extrabold tracking-tight leading-[1.02] text-4xl sm:text-5xl mt-1">{{ session.get('first_name', 'Partner') }}</h1>
+        <p class="muted mt-3 max-w-lg">
+            {% if business %}You run <strong class="text-white">{{ business.business_name }}</strong>, a {{ business.business_type | lower }} in {{ business.zone_name }}.
+            {% else %}You have not registered a business yet. Start there, then add your products.{% endif %}
+        </p>
+    </section>
+
+    {% if business %}
+        {{ pm.status_banner(business) }}
+
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" data-stagger="70">
+            <div class="panel p-5">
+                <p class="text-xs font-semibold text-base-content/55">Products</p>
+                <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ stats.products }}</p>
+            </div>
+            <div class="panel p-5">
+                <p class="text-xs font-semibold text-base-content/55">Available to customers</p>
+                <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ stats.available }}</p>
+            </div>
+            <div class="panel p-5">
+                <p class="text-xs font-semibold text-base-content/55">On discount</p>
+                <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ stats.on_offer }}</p>
+            </div>
+            <div class="panel p-5">
+                <p class="text-xs font-semibold text-base-content/55">Customer rating</p>
+                {% if feedback and feedback.number_of_feedbacks %}
+                    <p class="font-display text-3xl font-extrabold tabular mt-1 flex items-center gap-2">{{ '%.1f' | format(feedback.avg_rating | float) }}<span class="text-warning">{{ icon('star', 'w-6 h-6') }}</span></p>
+                    <p class="text-xs text-base-content/55">{{ feedback.number_of_feedbacks }} review{{ 's' if feedback.number_of_feedbacks != 1 }}</p>
+                {% else %}
+                    <p class="font-display text-xl font-bold mt-2 text-base-content/50">No reviews yet</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    <section>
+        <h2 class="section-title mb-4" data-reveal>Your partner tools</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5" data-stagger="90">
+            <a href="{{ url_for('partner.business') }}" class="tile">
+                <span class="tile-icon tone-teal">{{ icon('building-2', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">My business</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">
+                    {% if not business %}Register your restaurant or pharmacy. It goes live after an admin approves it.
+                    {% elif business.status == 'Rejected' %}Your business was rejected. Correct the details and register it again.
+                    {% else %}See where your business stands, and update its hours, website and phone numbers.{% endif %}
+                </p>
+                <span class="tile-go">{{ 'Register my business' if not business or business.status == 'Rejected' else 'Open my business' }} {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+            {% if business %}
+            <a href="{{ url_for('partner.products') }}" class="tile">
+                <span class="tile-icon tone-saffron">{{ icon('layers', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">My products</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Add or edit products, deactivate or reactivate them, and set or remove a discount.</p>
+                <span class="tile-go">Manage products {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+            <a href="{{ url_for('partner.performance') }}" class="tile">
+                <span class="tile-icon tone-violet">{{ icon('gauge', 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">Performance</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">Which products bring your revenue in a period, and what customers think of you.</p>
+                <span class="tile-go">See performance {{ icon('arrow-right', 'w-4 h-4') }}</span>
+            </a>
+            {% else %}
+            {% for ic, tone, title, text in [
+                ('layers', 'tone-saffron', 'My products', 'Opens once your business is registered.'),
+                ('gauge', 'tone-violet', 'Performance', 'Opens once your business is registered.'),
+            ] %}
+            <div class="tile !border-dashed hover:!transform-none opacity-70">
+                <span class="tile-icon {{ tone }}">{{ icon(ic, 'w-6 h-6') }}</span>
+                <h3 class="font-display text-xl font-bold tracking-tight">{{ title }}</h3>
+                <p class="text-base-content/60 text-sm leading-relaxed">{{ text }}</p>
+            </div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+</div>
 {% endblock %}

@@ -293,6 +293,9 @@ html[data-theme="magym-night"] .journey-rider { background: #FFC233; color: #0A1
 .journey.is-in .journey-rider { left: var(--progress, 0%); }
 .journey-rider .icon { animation: bob .45s ease-in-out infinite alternate; }
 .journey-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* Three-step journey (rider deliveries: assigned, picked up, delivered). */
+.journey-3 .journey-track { left: 16.667%; right: 16.667%; }
+.journey-3 .journey-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .jstep { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .45rem; font-size: .78rem; padding: 0 .15rem; }
 .jnode { width: 2.3rem; height: 2.3rem; border-radius: 999px; display: grid; place-items: center; background: oklch(var(--b1)); border: 2px solid oklch(var(--b3)); color: oklch(var(--bc) / .4); position: relative; z-index: 1; transition: background-color .4s, border-color .4s, color .4s, transform .4s cubic-bezier(.2,.8,.2,1.5); }
 .jstep.done .jnode { background: oklch(var(--p)); border-color: oklch(var(--p)); color: oklch(var(--pc)); }

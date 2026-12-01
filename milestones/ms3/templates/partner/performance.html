@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% import 'partner/_macros.html' as pm %}
+{% from '_icons.html' import icon %}
+{% block title %}Performance | MAGYM Logistics{% endblock %}
+
+{% block content %}
+{% include 'partner/_nav.html' %}
+
+<div class="space-y-10">
+    <div data-reveal>
+        <h1 class="page-title">How {{ business.business_name }} is doing</h1>
+        <p class="lede mt-2">Which products bring your revenue in a period, and what customers think of you.</p>
+    </div>
+
+    <!-- Period picker -->
+    <section class="panel panel-pad" data-reveal>
+        <form method="get" class="flex flex-col lg:flex-row lg:items-end gap-4">
+            <label>
+                <span class="field-label">From</span>
+                <input type="date" name="from" value="{{ from_date.isoformat() }}" required class="input input-bordered h-12">
+            </label>
+            <label>
+                <span class="field-label">To</span>
+                <input type="date" name="to" value="{{ to_date.isoformat() }}" required class="input input-bordered h-12">
+            </label>
+            <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} Show</button>
+            <div class="flex flex-wrap gap-2 lg:ml-auto">
+                {% for label, f, t in presets %}
+                    {% set on = f == from_date and t == to_date %}
+                    <a href="{{ url_for('partner.performance', **{'from': f.isoformat(), 'to': t.isoformat()}) }}"
+                       class="chip {{ 'chip-primary' if on else 'hover:border-primary' }}" {% if on %}aria-current="true"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </div>
+        </form>
+    </section>
+
+    <!-- Headline numbers -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-stagger="70">
+        <div class="panel p-6">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('banknote', 'w-3.5 h-3.5') }} Revenue</p>
+            <p class="font-display text-3xl font-extrabold tabular mt-1">{{ total_revenue | egp }}</p>
+            <p class="text-xs text-base-content/55 mt-1">{{ from_date.strftime('%d %b %Y') }} to {{ to_date.strftime('%d %b %Y') }}, cancelled parts excluded</p>
+        </div>
+        <div class="panel p-6">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('package', 'w-3.5 h-3.5') }} Units sold</p>
+            <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ total_units }}</p>
+            <p class="text-xs text-base-content/55 mt-1">across {{ sales | length }} product{{ 's' if sales | length != 1 }}</p>
+        </div>
+        <div class="panel p-6">
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('star', 'w-3.5 h-3.5') }} Customer rating (all time)</p>
+            {% if feedback and feedback.number_of_feedbacks %}
+                <p class="font-display text-3xl font-extrabold tabular mt-1">{{ '%.2f' | format(feedback.avg_rating | float) }} <span class="text-base font-semibold text-base-content/55">/ 5</span></p>
+                <p class="text-xs text-base-content/55 mt-1">from {{ feedback.number_of_feedbacks }} review{{ 's' if feedback.number_of_feedbacks != 1 }}</p>
+            {% else %}
+                <p class="font-display text-xl font-bold mt-2 text-base-content/50">No reviews yet</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- 3.4.d: BusinessSalesReport -->
+        <section class="panel panel-pad lg:col-span-3" data-reveal>
+            <h2 class="section-title">What brings your revenue</h2>
+            <p class="text-base-content/60 text-sm mt-1">Products ranked by revenue in the period.</p>
+            {% if sales %}
+            <ol class="mt-6 space-y-4">
+                {% for r in sales %}
+                {% set share = ((r.revenue_per_product | float) * 100 / (total_revenue | float)) if total_revenue else 0 %}
+                {% set width = ((r.revenue_per_product | float) * 100 / (top_revenue | float)) if top_revenue else 0 %}
+                <li>
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <p class="font-bold flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg grid place-items-center text-xs font-extrabold {{ 'bg-primary text-primary-content' if loop.first else 'bg-base-200' }}">{{ loop.index }}</span>
+                            {{ r.product_name }}
+                        </p>
+                        <p class="tabular text-sm"><span class="font-bold">{{ r.revenue_per_product | egp }}</span>
+                            <span class="text-base-content/55">· {{ r.units_sold }} sold · {{ '%.0f' | format(share) }}%</span></p>
+                    </div>
+                    <div class="h-2.5 mt-2 rounded-full bg-base-200 overflow-hidden" aria-hidden="true">
+                        <div class="h-full rounded-full bg-primary" style="width: {{ '%.1f' | format(width) }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ol>
+            {% else %}
+            <div class="empty !py-10">
+                <div class="empty-art">{{ icon('receipt', 'w-8 h-8', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">No sales in this period.</p>
+                <p class="text-base-content/60 mt-1">Pick a longer period, or check that your products are available.</p>
+            </div>
+            {% endif %}
+
+            {% if unsold and sales %}
+            <div class="inset-box p-4 mt-6">
+                <p class="text-sm font-bold flex items-center gap-2">{{ icon('info', 'w-4 h-4') }} Available but not sold in this period</p>
+                <div class="flex flex-wrap gap-1.5 mt-2">{% for p in unsold %}<span class="chip">{{ p.product_name }}</span>{% endfor %}</div>
+                <p class="text-xs text-base-content/55 mt-2">A discount from <a href="{{ url_for('partner.products') }}" class="underline">My products</a> may help these sell.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- 3.4.d: BusinessFeedbackOverview -->
+        <section class="panel panel-pad lg:col-span-2" data-reveal>
+            <h2 class="section-title">What customers think</h2>
+            <p class="text-base-content/60 text-sm mt-1">All reviews of your business, by star.</p>
+            {% if feedback and feedback.number_of_feedbacks %}
+                {% set happy = (feedback.five_star or 0) + (feedback.four_star or 0) %}
+                {% set unhappy = (feedback.two_star or 0) + (feedback.one_star or 0) %}
+                <div class="mt-6">{{ pm.star_bars(feedback, 'number_of_feedbacks') }}</div>
+                <p class="text-sm mt-6 inset-box p-4">
+                    {% if unhappy > happy %}
+                        {{ icon('triangle-alert', 'w-4 h-4 text-error') }} More customers are unhappy than happy. Look at product quality and your delivery time.
+                    {% elif happy * 100 / feedback.number_of_feedbacks >= 70 %}
+                        {{ icon('sparkles', 'w-4 h-4 text-success') }} {{ '%.0f' | format(happy * 100 / feedback.number_of_feedbacks) }}% of reviews give you 4 or 5 stars. Customers love you.
+                    {% else %}
+                        {{ icon('info', 'w-4 h-4') }} {{ '%.0f' | format(happy * 100 / feedback.number_of_feedbacks) }}% of reviews give you 4 or 5 stars.
+                    {% endif %}
+                </p>
+            {% else %}
+            <div class="empty !py-10">
+                <div class="empty-art">{{ icon('star', 'w-8 h-8', 1.6) }}</div>
+                <p class="font-display text-xl font-bold">No reviews yet.</p>
+                <p class="text-base-content/60 mt-1">Customers can review you after a delivery.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

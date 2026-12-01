@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% import 'partner/_macros.html' as pm %}
+{% from '_icons.html' import icon %}
+{% block title %}My business | MAGYM Logistics{% endblock %}
+
+{% block content %}
+{% include 'partner/_nav.html' %}
+{% set b = business %}
+
+<div class="space-y-10">
+    <div data-reveal>
+        <h1 class="page-title">My business</h1>
+        <p class="lede mt-2">
+            {% if not b %}Register your restaurant or pharmacy. It stays hidden from customers until an admin approves it.
+            {% else %}Where {{ b.business_name }} stands, and the details customers see.{% endif %}
+        </p>
+    </div>
+
+    {% if b %}
+        {{ pm.status_banner(b) }}
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+            <!-- 3.4.b: h_MyBusiness + h_BusinessPhones -->
+            <section class="panel panel-pad lg:col-span-3" data-reveal>
+                <div class="flex items-start gap-4">
+                    <span class="w-14 h-14 rounded-[1.1rem] grid place-items-center flex-none tone-teal">{{ icon('utensils' if b.business_type == 'Restaurant' else 'pill', 'w-7 h-7') }}</span>
+                    <div class="min-w-0">
+                        <h2 class="font-display text-2xl font-extrabold tracking-tight">{{ b.business_name }}</h2>
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <span class="chip">{{ b.business_type }}</span>
+                            {% if b.business_type == 'Restaurant' %}
+                                <span class="chip">{{ b.cuisine_type }}</span>
+                                <span class="chip">{{ b.food_category }}</span>
+                            {% else %}
+                                <span class="chip">{{ b.pharmacy_type }}</span>
+                            {% endif %}
+                            <span class="chip">{{ icon('map', 'w-3.5 h-3.5') }}{{ b.zone_name }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% if b.description %}<p class="text-base-content/70 mt-5">{{ b.description }}</p>{% endif %}
+
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+                    <div class="inset-box p-4">
+                        <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('clock', 'w-3.5 h-3.5') }} Opening hours</dt>
+                        <dd class="font-bold mt-1">
+                            {% if b.opening_hour == b.closing_hour %}Open 24 hours
+                            {% else %}{{ b.opening_hour | hm }} to {{ b.closing_hour | hm }}{% if b.opening_hour > b.closing_hour %} <span class="font-medium text-base-content/55">(past midnight)</span>{% endif %}{% endif %}
+                        </dd>
+                    </div>
+                    <div class="inset-box p-4">
+                        <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('timer', 'w-3.5 h-3.5') }} Expected delivery time</dt>
+                        <dd class="font-bold mt-1">{{ b.expected_delivery_time }} min</dd>
+                    </div>
+                    <div class="inset-box p-4">
+                        <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('external-link', 'w-3.5 h-3.5') }} Website</dt>
+                        <dd class="font-bold mt-1 truncate">
+                            {% if b.link_website %}<a href="{{ b.link_website if '://' in b.link_website else 'https://' ~ b.link_website }}" target="_blank" rel="noopener" class="underline decoration-primary decoration-2 underline-offset-4">{{ b.link_website }}</a>
+                            {% else %}<span class="text-base-content/50 font-medium">None yet</span>{% endif %}
+                        </dd>
+                    </div>
+                    <div class="inset-box p-4">
+                        <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('phone', 'w-3.5 h-3.5') }} Phone numbers</dt>
+                        <dd class="mt-1 flex flex-wrap gap-1.5">
+                            {% for ph in phones %}<span class="chip font-bold tabular">{{ ph }}</span>
+                            {% else %}<span class="text-base-content/50 font-medium">None yet</span>{% endfor %}
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <!-- 3.4.b: Update_Business_Info -->
+            {% if b.status != 'Rejected' %}
+            <section class="panel panel-pad lg:col-span-2" data-reveal>
+                <h2 class="section-title flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('pencil', 'w-5 h-5') }}</span> Update details
+                </h2>
+                <p class="text-base-content/60 text-sm mt-2">Change your hours or website, or add another phone number. Leave a field as it is to keep it.</p>
+                <form method="post" action="{{ url_for('partner.update_business') }}" class="space-y-4 mt-6">
+                    <div class="grid grid-cols-2 gap-3">
+                        <label>
+                            <span class="field-label">Opens at</span>
+                            <input type="time" name="opening_hour" value="{{ b.opening_hour.strftime('%H:%M') if b.opening_hour }}" required class="input input-bordered w-full h-12">
+                        </label>
+                        <label>
+                            <span class="field-label">Closes at</span>
+                            <input type="time" name="closing_hour" value="{{ b.closing_hour.strftime('%H:%M') if b.closing_hour }}" required class="input input-bordered w-full h-12">
+                        </label>
+                    </div>
+                    <p class="field-hint -mt-2">A closing time earlier than the opening time means you work past midnight. Equal times mean open 24 hours.</p>
+                    <label class="block">
+                        <span class="field-label">Website or social page</span>
+                        <input type="text" name="link_website" maxlength="255" value="{{ b.link_website or '' }}" placeholder="e.g. instagram.com/yourplace" class="input input-bordered w-full h-12">
+                    </label>
+                    <label class="block">
+                        <span class="field-label">Add a phone number <span class="font-medium opacity-70">(optional)</span></span>
+                        <input type="text" name="phone" maxlength="11" pattern="\d{11}" inputmode="numeric" title="Exactly 11 digits" placeholder="11 digits, e.g. 01012345678" class="input input-bordered w-full h-12">
+                    </label>
+                    <button type="submit" class="btn btn-primary">{{ icon('check', 'w-4 h-4') }} Save changes</button>
+                </form>
+            </section>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <!-- 3.4.b: Register_Business (first time, or again after a rejection) -->
+    {% if can_register %}
+    {% set btype = b.business_type if b else 'Restaurant' %}
+    <section class="panel panel-pad" data-reveal id="register">
+        <h2 class="section-title flex items-center gap-3">
+            <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('store', 'w-5 h-5') }}</span>
+            {{ 'Register your business again' if b else 'Register your business' }}
+        </h2>
+        <p class="text-base-content/60 text-sm mt-2">
+            {% if b %}We filled in your previous details. Correct what the admin objected to; your old phone numbers are replaced by the one you enter here.
+            {% else %}A partner owns one business. It starts as Pending until an admin approves it.{% endif %}
+        </p>
+
+        <form method="post" action="{{ url_for('partner.register_business') }}" class="mt-6 space-y-6" data-business-form>
+            <fieldset>
+                <legend class="field-label">What kind of business is it?</legend>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {% for t in business_types %}
+                    <label class="choice">
+                        <input type="radio" name="business_type" value="{{ t }}" {{ 'checked' if t == btype }} required>
+                        <span class="choice-icon">{{ icon('utensils' if t == 'Restaurant' else 'pill', 'w-5 h-5') }}</span>
+                        <span>
+                            <span class="font-bold block">{{ t }}</span>
+                            <span class="text-sm text-base-content/60">{{ 'Prepares and sells food.' if t == 'Restaurant' else 'Sells medical and healthcare items.' }}</span>
+                        </span>
+                        <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label class="md:col-span-2">
+                    <span class="field-label">Business name</span>
+                    <input type="text" name="name" maxlength="100" required value="{{ b.business_name if b else '' }}" class="input input-bordered w-full h-12">
+                </label>
+                <label class="md:col-span-2">
+                    <span class="field-label">Description <span class="font-medium opacity-70">(optional)</span></span>
+                    <input type="text" name="description" maxlength="255" value="{{ b.description or '' if b else '' }}" placeholder="What customers should know about you" class="input input-bordered w-full h-12">
+                </label>
+
+                <label data-type-field="Restaurant">
+                    <span class="field-label">Cuisine type</span>
+                    <input type="text" name="cuisine_type" maxlength="50" value="{{ b.cuisine_type or '' if b else '' }}" placeholder="e.g. Egyptian, Italian, Lebanese" class="input input-bordered w-full h-12">
+                </label>
+                <label data-type-field="Restaurant">
+                    <span class="field-label">Food category</span>
+                    <input type="text" name="food_category" maxlength="50" value="{{ b.food_category or '' if b else '' }}" placeholder="e.g. Grills, Pizza, Desserts" class="input input-bordered w-full h-12">
+                </label>
+                <label data-type-field="Pharmacy" class="md:col-span-2">
+                    <span class="field-label">Pharmacy type</span>
+                    <input type="text" name="pharmacy_type" maxlength="50" value="{{ b.pharmacy_type or '' if b else '' }}" placeholder="e.g. Retail, Hospital, Online" class="input input-bordered w-full h-12">
+                </label>
+
+                <label>
+                    <span class="field-label">Zone</span>
+                    <select name="zone_id" required class="select select-bordered w-full h-12">
+                        <option value="" disabled {{ 'selected' if not b }}>Pick the zone you operate in</option>
+                        {% for z in zones %}
+                            <option value="{{ z.zone_id }}" {{ 'selected' if b and b.zone_id == z.zone_id }}>{{ z.zone_name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <label>
+                    <span class="field-label">Expected delivery time (minutes)</span>
+                    <input type="number" name="expected_delivery_time" min="1" step="1" required value="{{ b.expected_delivery_time if b else '' }}" placeholder="e.g. 35" class="input input-bordered w-full h-12">
+                </label>
+                <label>
+                    <span class="field-label">Opens at</span>
+                    <input type="time" name="opening_hour" required value="{{ b.opening_hour.strftime('%H:%M') if b and b.opening_hour else '09:00' }}" class="input input-bordered w-full h-12">
+                </label>
+                <label>
+                    <span class="field-label">Closes at</span>
+                    <input type="time" name="closing_hour" required value="{{ b.closing_hour.strftime('%H:%M') if b and b.closing_hour else '23:00' }}" class="input input-bordered w-full h-12">
+                </label>
+                <label>
+                    <span class="field-label">Phone number <span class="font-medium opacity-70">(optional)</span></span>
+                    <input type="text" name="phone" maxlength="11" pattern="\d{11}" inputmode="numeric" title="Exactly 11 digits" value="{{ phones[0] if phones else '' }}" placeholder="11 digits" class="input input-bordered w-full h-12">
+                </label>
+                <label>
+                    <span class="field-label">Website or social page <span class="font-medium opacity-70">(optional)</span></span>
+                    <input type="text" name="link_website" maxlength="255" value="{{ b.link_website or '' if b else '' }}" class="input input-bordered w-full h-12">
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg">{{ icon('store', 'w-5 h-5') }} {{ 'Register again' if b else 'Register my business' }}</button>
+        </form>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    /* Show only the fields of the chosen business type, and require them. */
+    (function () {
+        var form = document.querySelector('[data-business-form]');
+        if (!form) return;
+        function sync() {
+            var picked = form.querySelector('input[name="business_type"]:checked');
+            var type = picked ? picked.value : '';
+            form.querySelectorAll('[data-type-field]').forEach(function (el) {
+                var on = el.getAttribute('data-type-field') === type;
+                el.hidden = !on;
+                el.querySelectorAll('input').forEach(function (i) { i.required = on; i.disabled = !on; });
+            });
+        }
+        form.addEventListener('change', sync);
+        sync();
+    })();
+</script>
+{% endblock %}

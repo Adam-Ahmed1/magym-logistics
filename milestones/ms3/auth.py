@@ -225,26 +225,45 @@ def register(role):
             ])
 
         elif role == 'rider':
-            vehicle_type = request.form.get(
-                'vehicle_type', 'Motorcycle'
-            ).strip()
-
-            plate_no = (
-                request.form.get('plate_no', '').strip()
-                or request.form.get('plate_number', '').strip()
-            )
-
-            license_no = (
-                request.form.get('license_no', '').strip()
-                or f"LIC-{username}"
-            )
-
+            vehicle_type = request.form.get('vehicle_type', '').strip()
+            plate_no = request.form.get('plate_no', '').strip()
+            license_no = request.form.get('license_no', '').strip()
             zone_id = request.form.get('zone_id')
 
             try:
                 zone_id = int(zone_id) if zone_id else None
             except ValueError:
                 zone_id = None
+
+            # The rider's own vehicle details are required (MS1 3.1); never invent them.
+            missing = [label for label, value in (
+                ('vehicle type', vehicle_type),
+                ('plate number', plate_no),
+                ('license number', license_no),
+                ('zone', zone_id),
+            ) if not value]
+            if missing:
+                flash("Please fill in your " + ", ".join(missing) + ".", "error")
+                return render_template(
+                    'register.html',
+                    role=role,
+                    role_label=role_label,
+                    zones=zones
+                )
+
+            too_long = [label for label, value, size in (
+                ('Vehicle type', vehicle_type, 30),
+                ('Plate number', plate_no, 15),
+                ('License number', license_no, 20),
+            ) if len(value) > size]
+            if too_long:
+                flash(f"{too_long[0]} is too long. Shorten it and try again.", "error")
+                return render_template(
+                    'register.html',
+                    role=role,
+                    role_label=role_label,
+                    zones=zones
+                )
 
             rc = db.call_proc("Rider_Register", [
                 first_name,

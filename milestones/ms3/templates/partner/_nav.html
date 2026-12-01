@@ -1,0 +1,19 @@
+{# Partner sub-navigation and small shared pieces for the Section 3.4 partner pages. #}
+{% from '_icons.html' import icon %}
+{% set nav_links = [
+    ('partner.home', 'Home', 'house'),
+    ('partner.business', 'My business', 'building-2'),
+    ('partner.products', 'My products', 'layers'),
+    ('partner.performance', 'Performance', 'gauge'),
+] %}
+<div class="subnav-wrap">
+    <nav class="subnav" aria-label="Partner">
+        <span class="pill" aria-hidden="true"></span>
+        {% for endpoint, label, ic in nav_links %}
+            {% set is_active = request.endpoint == endpoint %}
+            <a href="{{ url_for(endpoint) }}" class="{{ 'active' if is_active }}" {% if is_active %}aria-current="page"{% endif %}>
+                {{ icon(ic, 'w-[1.05rem] h-[1.05rem]') }} {{ label }}
+            </a>
+        {% endfor %}
+    </nav>
+</div>

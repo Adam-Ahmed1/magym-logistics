@@ -1,0 +1,56 @@
+{# Reusable pieces for the partner pages. #}
+{% from '_icons.html' import icon %}
+
+{# Business status chip: Pending, Active, Suspended or Rejected. #}
+{% macro business_status(status) -%}
+    {% set cls = {
+        'Pending': 'chip-info',
+        'Active': 'chip-success',
+        'Suspended': 'chip-error',
+        'Rejected': 'chip-warning',
+    }.get(status, '') %}
+    <span class="chip {{ cls }}"><span class="dot {{ 'dot-live' if status in ['Pending', 'Active'] }}"></span>{{ status }}</span>
+{%- endmacro %}
+
+{# A banner that says where the business stands and what the partner can do next. #}
+{% macro status_banner(b) -%}
+    {% set s = b.status %}
+    {% set conf = {
+        'Pending': ('hourglass', 'tone-blue', 'Waiting for approval',
+                    'An admin is reviewing ' ~ b.business_name ~ '. Customers will see it once it is approved. You can already add products.'),
+        'Active': ('circle-check', 'tone-teal', 'Live on MAGYM',
+                   b.business_name ~ ' is visible to customers in ' ~ b.zone_name ~ ' and can take orders.'),
+        'Suspended': ('ban', 'tone-rose', 'Suspended',
+                      'Customers cannot see or order from ' ~ b.business_name ~ '. Only a Super Admin can reinstate it. Your products stay unavailable until you re-enable them after that.'),
+        'Rejected': ('circle-x', 'tone-saffron', 'Not approved',
+                     'An admin rejected ' ~ b.business_name ~ '. Correct its details and register it again below; it will go back to Pending.'),
+    }[s] %}
+    <div class="panel p-5 sm:p-6 flex items-start gap-4" role="status">
+        <span class="w-12 h-12 rounded-2xl grid place-items-center flex-none {{ conf[1] }}">{{ icon(conf[0], 'w-6 h-6') }}</span>
+        <div class="min-w-0">
+            <p class="font-display text-xl font-bold tracking-tight flex flex-wrap items-center gap-2">{{ conf[2] }} {{ business_status(s) }}</p>
+            <p class="text-base-content/70 mt-1">{{ conf[3] }}</p>
+            {% if s == 'Suspended' and b.suspension_reason %}
+                <p class="mt-3 inset-box px-4 py-3 text-sm"><span class="font-bold">Reason given by the admin:</span> {{ b.suspension_reason }}</p>
+            {% endif %}
+        </div>
+    </div>
+{%- endmacro %}
+
+{# Star distribution for BusinessFeedbackOverview / My_Rating_Summary rows. #}
+{% macro star_bars(row, count_key) -%}
+    {% set total = row[count_key] or 0 %}
+    <div class="space-y-2">
+        {% for n, key in [(5, 'five_star'), (4, 'four_star'), (3, 'three_star'), (2, 'two_star'), (1, 'one_star')] %}
+            {% set c = row[key] or 0 %}
+            {% set pct = (c * 100 / total) if total else 0 %}
+            <div class="flex items-center gap-3 text-sm">
+                <span class="w-8 font-bold tabular flex items-center gap-1">{{ n }}<span class="text-warning">{{ icon('star', 'w-3.5 h-3.5') }}</span></span>
+                <div class="flex-1 h-2.5 rounded-full bg-base-200 overflow-hidden" role="img" aria-label="{{ c }} ratings of {{ n }} stars">
+                    <div class="h-full rounded-full {{ 'bg-success' if n >= 4 else ('bg-warning' if n == 3 else 'bg-error') }}" style="width: {{ '%.1f' | format(pct) }}%"></div>
+                </div>
+                <span class="w-10 text-right tabular text-base-content/60">{{ c }}</span>
+            </div>
+        {% endfor %}
+    </div>
+{%- endmacro %}
