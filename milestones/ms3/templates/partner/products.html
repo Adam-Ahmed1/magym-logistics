@@ -2,28 +2,31 @@
 {% import 'partner/_macros.html' as pm %}
 {% from '_icons.html' import icon %}
 {% block title %}My products | MAGYM Logistics{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
+
+{% set cat_hues = [24, 200, 265, 340, 160, 45, 120, 300] %}
 
 {% macro product_fields(p=None) -%}
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <label>
         <span class="field-label">Product name</span>
-        <input type="text" name="name" maxlength="100" required value="{{ p.product_name if p else '' }}" class="input input-bordered w-full h-12">
+        <input type="text" name="name" maxlength="100" required value="{{ p.product_name if p else '' }}" class="input input-bordered w-full h-12" data-bind="name">
     </label>
     <label>
         <span class="field-label">Category</span>
-        <input type="text" name="category" maxlength="50" required list="category-list" value="{{ p.category if p else '' }}" placeholder="e.g. Grills, Painkillers" class="input input-bordered w-full h-12">
+        <input type="text" name="category" maxlength="50" required list="category-list" value="{{ p.category if p else '' }}" placeholder="e.g. Grills, Painkillers" class="input input-bordered w-full h-12" data-bind="category">
     </label>
     <label class="md:col-span-2">
         <span class="field-label">Description <span class="font-medium opacity-70">(optional)</span></span>
-        <input type="text" name="description" maxlength="255" value="{{ p.description or '' if p else '' }}" class="input input-bordered w-full h-12">
+        <input type="text" name="description" maxlength="255" value="{{ p.description or '' if p else '' }}" class="input input-bordered w-full h-12" data-bind="description">
     </label>
     <label>
         <span class="field-label">Price (EGP)</span>
-        <input type="number" name="price" min="0.01" step="0.01" required value="{{ '%.2f' | format(p.price | float) if p else '' }}" placeholder="e.g. 120.00" class="input input-bordered w-full h-12">
+        <input type="number" name="price" min="{{ '%.2f' | format((p.discount_amount * 2) | float) if p and p.discount_amount > 0 else '0.01' }}" step="0.01" required value="{{ '%.2f' | format(p.price | float) if p else '' }}" placeholder="e.g. 120.00" class="input input-bordered w-full h-12" data-bind="price">
         {% if p and p.discount_amount > 0 %}<span class="field-hint block">It has an EGP {{ '%.2f' | format(p.discount_amount | float) }} discount, so the price must stay at least EGP {{ '%.2f' | format((p.discount_amount * 2) | float) }}.</span>{% endif %}
     </label>
     <label class="flex items-center gap-3 md:pt-7">
-        <input type="checkbox" name="is_available" value="1" class="toggle toggle-success" {{ 'checked' if not p or p.is_available }}>
+        <input type="checkbox" name="is_available" value="1" class="toggle toggle-success" {{ 'checked' if not p or p.is_available }} data-bind="available">
         <span class="font-semibold">Available to customers</span>
     </label>
 </div>
@@ -32,12 +35,14 @@
 {% block content %}
 {% include 'partner/_nav.html' %}
 {% set suspended = business.status == 'Suspended' %}
+{% set visible = products | selectattr('is_available') | list %}
+{% set discounted = products | selectattr('discount_amount', 'gt', 0) | list %}
 
-<div class="space-y-10">
+<div class="space-y-8">
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4" data-reveal>
         <div>
             <h1 class="page-title">My products</h1>
-            <p class="lede mt-2">The catalog of {{ business.business_name }}. Deactivated products are hidden from customers but stay in your sales history.</p>
+            <p class="lede mt-2">The catalog of {{ business.business_name }}. Hidden products stay in your sales history; customers just can't order them.</p>
         </div>
         {% if not suspended %}
         <a href="#add-product" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Add a product</a>
@@ -48,75 +53,120 @@
 
     <datalist id="category-list">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
 
-    <!-- 3.4.c: h_MyProducts with edit / deactivate / reactivate / discount -->
     {% if products %}
-    <div class="grid grid-cols-1 xl:grid-cols-2 gap-5" data-stagger="60">
+    <!-- Find a product -->
+    <section class="panel p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4" data-reveal>
+        <dl class="flex gap-6 text-sm">
+            <div><dt class="text-xs text-base-content/55">Products</dt><dd class="font-display text-2xl font-extrabold tabular leading-tight" data-count>{{ products | length }}</dd></div>
+            <div><dt class="text-xs text-base-content/55">Visible</dt><dd class="font-display text-2xl font-extrabold tabular leading-tight" data-count>{{ visible | length }}</dd></div>
+            <div><dt class="text-xs text-base-content/55">On discount</dt><dd class="font-display text-2xl font-extrabold tabular leading-tight" data-count>{{ discounted | length }}</dd></div>
+        </dl>
+        <div class="flex flex-col sm:flex-row gap-2 lg:ml-auto">
+            <label class="relative">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-base-content/45 pointer-events-none">{{ icon('search', 'w-4 h-4') }}</span>
+                <input type="search" class="input input-bordered input-sm h-10 pl-9 w-full sm:w-56 rounded-xl" placeholder="Find a product" data-filter-input="#product-grid" aria-label="Find a product">
+            </label>
+            {% if categories | length > 1 %}
+            <div class="flex gap-1 p-1 rounded-xl bg-base-200 overflow-x-auto" role="group" aria-label="Filter by category">
+                {% for c in [''] + categories %}
+                    <button type="button" class="px-3 h-8 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ 'bg-base-100 shadow-sm' if loop.first else 'text-base-content/60 hover:text-base-content' }}"
+                            data-filter-chip="#product-grid" data-value="{{ c }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ c or 'All' }}</button>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- 3.4.c: h_MyProducts, with Toggle_Product_Status, Set_Product_Promotion and Upsert_Product -->
+    <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" data-stagger="60">
         {% for p in products %}
         {% set editing = edit_id == p.product_id %}
-        <article class="panel !rounded-[1.5rem] p-5 flex flex-col gap-4 {{ 'opacity-75' if not p.is_available }}" id="product-{{ p.product_id }}">
-            <div class="flex items-start gap-4">
-                <span class="w-12 h-12 rounded-2xl grid place-items-center flex-none {{ 'tone-saffron' if p.is_available else 'tone-ink' }}">{{ icon('package', 'w-6 h-6') }}</span>
-                <div class="min-w-0 flex-1">
-                    <div class="flex flex-wrap items-start justify-between gap-2">
-                        <h2 class="font-display text-lg font-bold tracking-tight leading-snug">{{ p.product_name }}</h2>
-                        <div class="text-right">
-                            <p class="font-display text-lg font-extrabold tabular">{{ p.final_price | egp }}</p>
-                            {% if p.discount_amount > 0 %}<p class="text-xs text-base-content/50 line-through tabular">{{ p.price | egp }}</p>{% endif %}
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap gap-1.5 mt-2">
-                        <span class="chip">{{ icon('tag', 'w-3.5 h-3.5') }}{{ p.category }}</span>
-                        {% if p.is_available %}<span class="chip chip-success"><span class="dot"></span>Available</span>
-                        {% else %}<span class="chip chip-error"><span class="dot"></span>Deactivated</span>{% endif %}
-                        {% if p.discount_amount > 0 %}<span class="chip chip-primary">{{ icon('badge-percent', 'w-3.5 h-3.5') }}{{ p.discount_amount | egp }} off</span>{% endif %}
-                    </div>
-                    {% if p.description %}<p class="text-sm text-base-content/65 mt-2">{{ p.description }}</p>{% endif %}
+        {% set off_pct = ((p.discount_amount | float) * 100 / (p.price | float)) if p.price else 0 %}
+        {% set max_off = '%.2f' | format((p.price | float) * 0.5) %}
+        <div data-status="{{ p.category }}">
+        <article class="tag-card h-full {{ 'is-off' if not p.is_available }}" id="product-{{ p.product_id }}">
+            <div class="tag-top">
+                <div class="tag-art cover" style="--hue: {{ cat_hues[categories.index(p.category) % cat_hues | length] if p.category in categories else 30 }}">
+                    {% if p.discount_amount > 0 %}<span class="off-ribbon">−{{ '%.0f' | format(off_pct) }}%</span>{% endif %}
+                    <span class="tag-mono" aria-hidden="true">{{ p.product_name[:1] | upper }}</span>
+                </div>
+                <div class="price-tag" aria-label="Price">
+                    <span class="now">{{ p.final_price | egp }}</span>
+                    {% if p.discount_amount > 0 %}<span class="was">{{ p.price | egp }}</span>{% endif %}
                 </div>
             </div>
 
-            <details class="inset-box px-4 py-3 group" {{ 'open' if editing }}>
-                <summary class="cursor-pointer font-semibold text-sm flex items-center gap-2 list-none">
-                    {{ icon('pencil', 'w-4 h-4') }} Edit details
-                    <span class="ml-auto transition-transform group-open:rotate-90">{{ icon('chevron-right', 'w-4 h-4') }}</span>
-                </summary>
-                <form method="post" action="{{ url_for('partner.save_product') }}" class="mt-4 space-y-4">
-                    <input type="hidden" name="product_id" value="{{ p.product_id }}">
-                    {{ product_fields(p) }}
-                    <button type="submit" class="btn btn-sm btn-primary" {{ 'disabled' if suspended }}>{{ icon('check', 'w-4 h-4') }} Save {{ p.product_name }}</button>
-                </form>
-            </details>
-
-            <div class="flex flex-wrap items-end gap-3 pt-3 border-t border-dashed border-base-300">
-                <!-- Set_Product_Promotion -->
-                {% set max_off = (p.price | float) * 0.5 %}
-                <form method="post" action="{{ url_for('partner.set_promotion', product_id=p.product_id) }}" class="flex items-end gap-2">
-                    <label>
-                        <span class="field-label !text-xs">Discount (EGP, up to {{ '%.2f' | format(max_off | float) }})</span>
-                        <input type="number" name="discount_amount" min="0" max="{{ '%.2f' | format(max_off | float) }}" step="0.01" required
-                               value="{{ '%.2f' | format(p.discount_amount | float) }}" class="input input-bordered input-sm h-9 w-32 rounded-[.8rem]"
-                               aria-label="Discount on {{ p.product_name }}">
-                    </label>
-                    <button type="submit" class="btn btn-sm btn-ghost border border-base-300">{{ icon('badge-percent', 'w-4 h-4') }} Set</button>
-                </form>
-                {% if p.discount_amount > 0 %}
-                <form method="post" action="{{ url_for('partner.set_promotion', product_id=p.product_id) }}">
-                    <input type="hidden" name="remove" value="1">
-                    <button type="submit" class="btn btn-sm btn-ghost">{{ icon('x', 'w-4 h-4') }} Remove discount</button>
-                </form>
-                {% endif %}
+            <div class="p-5 pt-7 flex flex-col gap-3 flex-1">
+                <div>
+                    <h2 class="font-display text-lg font-bold tracking-tight leading-snug">{{ p.product_name }}</h2>
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                        <span class="chip">{{ icon('tag', 'w-3.5 h-3.5') }}{{ p.category }}</span>
+                        {% if p.discount_amount > 0 %}<span class="chip chip-error">{{ icon('badge-percent', 'w-3.5 h-3.5') }}{{ p.discount_amount | egp }} off</span>{% endif %}
+                    </div>
+                    {% if p.description %}<p class="text-sm text-base-content/65 mt-2">{{ p.description }}</p>{% endif %}
+                </div>
 
                 <!-- Toggle_Product_Status -->
-                <form method="post" action="{{ url_for('partner.toggle_product', product_id=p.product_id) }}" class="ml-auto">
-                    {% if p.is_available %}
-                        <button type="submit" class="btn btn-sm btn-ghost text-error hover:bg-error/10">{{ icon('eye-off', 'w-4 h-4') }} Deactivate</button>
-                    {% else %}
-                        <button type="submit" class="btn btn-sm btn-ghost border border-success/50 text-success hover:bg-success/10" {{ 'disabled title="Your business is suspended"' | safe if suspended }}>{{ icon('eye', 'w-4 h-4') }} Reactivate</button>
-                    {% endif %}
+                <form method="post" action="{{ url_for('partner.toggle_product', product_id=p.product_id) }}" class="inset-box px-3.5 py-2.5 flex items-center justify-between gap-3" data-switch-scope>
+                    <span class="text-sm font-semibold flex items-center gap-2">
+                        {{ icon('eye' if p.is_available else 'eye-off', 'w-4 h-4 opacity-60') }}
+                        <span data-switch-label data-on="Customers can order it" data-off="Hidden from customers">{{ 'Customers can order it' if p.is_available else 'Hidden from customers' }}</span>
+                    </span>
+                    <button type="submit" role="switch" aria-checked="{{ 'true' if p.is_available else 'false' }}" class="mini-switch"
+                            aria-label="{{ 'Hide ' ~ p.product_name ~ ' from customers' if p.is_available else 'Show ' ~ p.product_name ~ ' to customers again' }}"
+                            {% if suspended and not p.is_available %}disabled title="Your business is suspended"{% endif %}>
+                        <span class="ms-track"></span>
+                    </button>
                 </form>
+
+                <!-- Set_Product_Promotion -->
+                <details class="inset-box px-4 py-3 group/disc">
+                    <summary class="cursor-pointer font-semibold text-sm flex items-center gap-2 list-none">
+                        {{ icon('badge-percent', 'w-4 h-4') }} Discount
+                        <span class="ml-auto text-xs font-bold {{ 'text-error' if p.discount_amount > 0 else 'text-base-content/50' }}">{{ (p.discount_amount | egp) ~ ' off' if p.discount_amount > 0 else 'None' }}</span>
+                        <span class="transition-transform group-open/disc:rotate-90">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                    </summary>
+                    <form method="post" action="{{ url_for('partner.set_promotion', product_id=p.product_id) }}" class="mt-4 space-y-3"
+                          data-disc data-price="{{ '%.2f' | format(p.price | float) }}" data-max="{{ max_off }}">
+                        <input type="range" class="disc-range" min="0" max="{{ max_off }}" step="0.5" value="{{ '%.2f' | format(p.discount_amount | float) }}"
+                               data-disc-range aria-label="Discount on {{ p.product_name }}, slide to choose">
+                        <div class="flex items-end gap-2">
+                            <label class="flex-1">
+                                <span class="field-label !text-xs">Amount off (EGP, up to {{ max_off }})</span>
+                                <input type="number" name="discount_amount" min="0" max="{{ max_off }}" step="0.01" required
+                                       value="{{ '%.2f' | format(p.discount_amount | float) }}" class="input input-bordered input-sm h-9 w-full rounded-[.8rem] tabular"
+                                       aria-label="Discount on {{ p.product_name }} in EGP" data-disc-number>
+                            </label>
+                            <button type="submit" class="btn btn-sm btn-primary h-9">{{ icon('check', 'w-4 h-4') }} Set</button>
+                        </div>
+                        <p class="text-xs font-semibold text-base-content/70" data-disc-preview aria-live="polite"></p>
+                    </form>
+                    {% if p.discount_amount > 0 %}
+                    <form method="post" action="{{ url_for('partner.set_promotion', product_id=p.product_id) }}" class="mt-2">
+                        <input type="hidden" name="remove" value="1">
+                        <button type="submit" class="btn btn-xs btn-ghost text-error">{{ icon('x', 'w-3.5 h-3.5') }} Remove the discount</button>
+                    </form>
+                    {% endif %}
+                </details>
+
+                <!-- Upsert_Product (edit) -->
+                <details class="inset-box px-4 py-3 group/edit" {{ 'open' if editing }}>
+                    <summary class="cursor-pointer font-semibold text-sm flex items-center gap-2 list-none">
+                        {{ icon('pencil', 'w-4 h-4') }} Edit details
+                        <span class="ml-auto transition-transform group-open/edit:rotate-90">{{ icon('chevron-right', 'w-4 h-4') }}</span>
+                    </summary>
+                    <form method="post" action="{{ url_for('partner.save_product') }}" class="mt-4 space-y-4">
+                        <input type="hidden" name="product_id" value="{{ p.product_id }}">
+                        {{ product_fields(p) }}
+                        <button type="submit" class="btn btn-sm btn-primary" {{ 'disabled' if suspended }}>{{ icon('check', 'w-4 h-4') }} Save {{ p.product_name }}</button>
+                    </form>
+                </details>
             </div>
         </article>
+        </div>
         {% endfor %}
     </div>
+    <p class="hidden text-center text-sm text-base-content/55 py-8" data-filter-empty="#product-grid">No product matches this search.</p>
     {% else %}
     <div class="panel empty" data-reveal>
         <div class="empty-art">{{ icon('layers', 'w-9 h-9', 1.6) }}</div>
@@ -131,12 +181,35 @@
         <h2 class="section-title flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('plus', 'w-5 h-5') }}</span> Add a product
         </h2>
-        <p class="text-base-content/60 text-sm mt-2">You can give it a discount after you add it.</p>
-        <form method="post" action="{{ url_for('partner.save_product') }}" class="mt-6 space-y-4">
-            {{ product_fields() }}
-            <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Add product</button>
-        </form>
+        <p class="text-base-content/60 text-sm mt-2">You can give it a discount after you add it. The tag on the right updates as you type.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_18rem] gap-8 mt-6 items-start">
+            <form method="post" action="{{ url_for('partner.save_product') }}" class="space-y-4" data-live-form="#product-preview">
+                {{ product_fields() }}
+                <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Add product</button>
+            </form>
+
+            <div id="product-preview" class="preview-frame" aria-hidden="true">
+                <span class="pf-label">Preview</span>
+                <article class="tag-card" data-pop>
+                    <div class="tag-top">
+                        <div class="tag-art cover" style="--hue: 24">
+                            <span class="tag-mono" data-show="name" data-format="initial" data-empty="?"></span>
+                        </div>
+                        <div class="price-tag"><span class="now" data-show="price" data-format="egp" data-empty="EGP 0.00"></span></div>
+                    </div>
+                    <div class="p-5 pt-7 space-y-2">
+                        <p class="font-display text-lg font-bold tracking-tight leading-snug" data-show="name" data-empty="Product name"></p>
+                        <span class="chip">{{ icon('tag', 'w-3.5 h-3.5') }}<span data-show="category" data-empty="Category"></span></span>
+                        <p class="text-sm text-base-content/65" data-show="description" data-empty="A short description"></p>
+                        <p class="text-xs font-semibold flex items-center gap-1.5 text-success" data-if="available=yes">{{ icon('eye', 'w-3.5 h-3.5') }} Customers can order it</p>
+                        <p class="text-xs font-semibold flex items-center gap-1.5 text-base-content/55" data-if="available=no">{{ icon('eye-off', 'w-3.5 h-3.5') }} Hidden from customers</p>
+                    </div>
+                </article>
+            </div>
+        </div>
     </section>
     {% endif %}
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='roles.js') }}"></script>{% endblock %}
