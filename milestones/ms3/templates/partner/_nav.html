@@ -1,13 +1,13 @@
 {# Partner sub-navigation and small shared pieces for the Section 3.4 partner pages. #}
 {% from '_icons.html' import icon %}
 {% set nav_links = [
-    ('partner.home', 'Home', 'house'),
-    ('partner.business', 'My business', 'building-2'),
-    ('partner.products', 'My products', 'layers'),
-    ('partner.performance', 'Performance', 'gauge'),
+    ('partner.home', _('Home'), 'house'),
+    ('partner.business', _('My business'), 'building-2'),
+    ('partner.products', _('My products'), 'layers'),
+    ('partner.performance', _('Performance'), 'gauge'),
 ] %}
 <div class="subnav-wrap">
-    <nav class="subnav" aria-label="Partner">
+    <nav class="subnav" aria-label="{{ _('Partner') }}">
         <span class="pill" aria-hidden="true"></span>
         {% for endpoint, label, ic in nav_links %}
             {% set is_active = request.endpoint == endpoint %}

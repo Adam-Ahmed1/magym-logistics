@@ -1,14 +1,15 @@
-{# Left-hand illustration panel shared by login.html and register.html. Needs `role`. #}
+{# Illustration panel shared by login.html and register.html (on the left in English,
+   on the right in Arabic). Needs `role`. #}
 {% from '_icons.html' import icon %}
 {% set art = {
-    'customer': {'icon': 'shopping-bag', 'sats': ['utensils', 'pill', 'package'], 'head': 'Hungry, or out of something?', 'text': 'Order from the restaurants and pharmacies that deliver to your address, and follow each rider to your door.'},
-    'partner':  {'icon': 'store', 'sats': ['receipt', 'tag', 'layers'], 'head': 'Your counter, online.', 'text': 'Run your restaurant or pharmacy profile, keep your menu fresh and see every order that comes in.'},
-    'rider':    {'icon': 'bike', 'sats': ['navigation', 'map-pin', 'timer'], 'head': 'Ready for the next run?', 'text': 'Go available in your zone, pick up from the counter and hand it over at the door.'},
-    'admin':    {'icon': 'shield-check', 'sats': ['clipboard-check', 'ticket', 'users'], 'head': 'Keep the platform running.', 'text': 'Approve businesses, look after zones and customers, and issue vouchers.'},
-}.get(role, {'icon': 'user', 'sats': ['package', 'map-pin', 'timer'], 'head': 'Welcome to MAGYM.', 'text': ''}) %}
+    'customer': {'icon': 'shopping-bag', 'sats': ['utensils', 'pill', 'package'], 'head': _('Hungry, or out of something?'), 'text': _('Order from the restaurants and pharmacies that deliver to your address, and follow each rider to your door.')},
+    'partner':  {'icon': 'store', 'sats': ['receipt', 'tag', 'layers'], 'head': _('Your counter, online.'), 'text': _('Run your restaurant or pharmacy profile, keep your menu fresh and see every order that comes in.')},
+    'rider':    {'icon': 'bike', 'sats': ['navigation', 'map-pin', 'timer'], 'head': _('Ready for the next run?'), 'text': _('Go available in your zone, pick up from the counter and hand it over at the door.')},
+    'admin':    {'icon': 'shield-check', 'sats': ['clipboard-check', 'ticket', 'users'], 'head': _('Keep the platform running.'), 'text': _('Approve businesses, look after zones and customers, and issue vouchers.')},
+}.get(role, {'icon': 'user', 'sats': ['package', 'map-pin', 'timer'], 'head': _('Welcome to MAGYM.'), 'text': ''}) %}
 <aside class="auth-art" data-role="{{ role }}">
     <a href="{{ url_for('landing') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-white/75 hover:text-white w-fit">
-        {{ icon('arrow-left', 'w-4 h-4') }} Back to start
+        {{ icon('arrow-left', 'w-4 h-4 rtl:-scale-x-100') }} {{ _('Back to start') }}
     </a>
 
     <div class="hidden lg:grid place-items-center my-10 relative" aria-hidden="true">

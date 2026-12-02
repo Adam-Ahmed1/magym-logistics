@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}My cards | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('My cards | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -8,8 +8,8 @@
 <div class="space-y-10">
 
     <div data-reveal>
-        <h1 class="page-title">My cards</h1>
-        <p class="lede mt-2">Cards you can pay with at checkout. For your safety we only ever show the last 4 digits.</p>
+        <h1 class="page-title">{{ _('My cards') }}</h1>
+        <p class="lede mt-2">{{ _('Cards you can pay with at checkout. For your safety we only ever show the last 4 digits.') }}</p>
     </div>
 
     <!-- 3.5.c: h_MyCards (last 4 digits only) -->
@@ -23,8 +23,8 @@
             </div>
             <p class="ccard-number relative z-[2]">•••• •••• •••• {{ c.last_four_digits }}</p>
             <div class="ccard-meta relative z-[2]">
-                <span><small>Card holder</small><strong>{{ c.card_holder_name }}</strong></span>
-                <span class="text-right"><small>Expires</small><strong class="tabular">{{ c.expiration_date.strftime('%m/%Y') }}</strong></span>
+                <span><small>{{ _('Card holder') }}</small><strong>{{ c.card_holder_name }}</strong></span>
+                <span class="text-right"><small>{{ _('Expires') }}</small><strong class="tabular">{{ (c.expiration_date | dt('%m/%Y')) }}</strong></span>
             </div>
         </div>
         {% endfor %}
@@ -32,8 +32,8 @@
     {% else %}
     <div class="panel empty" data-reveal>
         <div class="empty-art">{{ icon('credit-card', 'w-9 h-9', 1.6) }}</div>
-        <p class="font-display text-2xl font-bold">You have no saved cards.</p>
-        <p class="text-base-content/60 mt-1">Save one below to pay by card at checkout. You can also pay with cash or your wallet.</p>
+        <p class="font-display text-2xl font-bold">{{ _('You have no saved cards.') }}</p>
+        <p class="text-base-content/60 mt-1">{{ _('Save one below to pay by card at checkout. You can also pay with cash or your wallet.') }}</p>
     </div>
     {% endif %}
 
@@ -48,35 +48,35 @@
                     </div>
                     <p class="ccard-number relative z-[2]" data-preview-number>•••• •••• •••• ••••</p>
                     <div class="ccard-meta relative z-[2]">
-                        <span class="min-w-0"><small>Card holder</small><strong class="block truncate" data-preview-name>YOUR NAME</strong></span>
-                        <span class="text-right"><small>Expires</small><strong class="tabular" data-preview-exp>MM/YY</strong></span>
+                        <span class="min-w-0"><small>{{ _('Card holder') }}</small><strong class="block truncate" data-preview-name>{{ _('YOUR NAME') }}</strong></span>
+                        <span class="text-right"><small>{{ _('Expires') }}</small><strong class="tabular" data-preview-exp>{{ _('MM/YY') }}</strong></span>
                     </div>
                 </div>
-                <p class="text-xs text-center text-base-content/50 mt-4 flex items-center justify-center gap-1.5">{{ icon('lock', 'w-3.5 h-3.5') }} Only the last 4 digits are ever shown again.</p>
+                <p class="text-xs text-center text-base-content/50 mt-4 flex items-center justify-center gap-1.5">{{ icon('lock', 'w-3.5 h-3.5') }} {{ _('Only the last 4 digits are ever shown again.') }}</p>
             </div>
 
             <div>
-                <h2 class="section-title">Save a card</h2>
-                <p class="text-sm text-base-content/60 mt-1">The preview updates as you type.</p>
+                <h2 class="section-title">{{ _('Save a card') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('The preview updates as you type.') }}</p>
                 <form method="post" action="{{ url_for('customer.add_card') }}" autocomplete="off" data-card-form
                       class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
                     <label class="md:col-span-2">
-                        <span class="field-label">Card number</span>
+                        <span class="field-label">{{ _('Card number') }}</span>
                         <input type="text" name="card_no" inputmode="numeric" required
-                               pattern="[0-9 ]{16,19}" maxlength="19" title="16 digits"
+                               pattern="[0-9 ]{16,19}" maxlength="19" title="{{ _('16 digits') }}"
                                placeholder="1234 5678 9012 3456" class="input input-bordered w-full h-12 text-lg tracking-[.12em] tabular font-semibold">
                     </label>
                     <label>
-                        <span class="field-label">Name on card</span>
+                        <span class="field-label">{{ _('Name on card') }}</span>
                         <input type="text" name="card_holder_name" maxlength="100" required
-                               placeholder="As printed on the card" class="input input-bordered w-full h-12">
+                               placeholder="{{ _('As printed on the card') }}" class="input input-bordered w-full h-12">
                     </label>
                     <label>
-                        <span class="field-label">Expiry date</span>
+                        <span class="field-label">{{ _('Expiry date') }}</span>
                         <input type="date" name="expiration_date" min="{{ today }}" required class="input input-bordered w-full h-12">
                     </label>
                     <div class="md:col-span-2 pt-1">
-                        <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Save card</button>
+                        <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} {{ _('Save card') }}</button>
                     </div>
                 </form>
             </div>

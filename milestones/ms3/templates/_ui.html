@@ -5,8 +5,8 @@
 <header class="space-y-4" data-reveal>
     {% if back %}
     <a href="{{ url_for('admin.home') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-base-content/60 hover:text-base-content group">
-        <span class="w-8 h-8 rounded-xl grid place-items-center border border-base-300 bg-base-100 transition-transform group-hover:-translate-x-1">{{ icon('arrow-left', 'w-4 h-4') }}</span>
-        Back to dashboard
+        <span class="w-8 h-8 rounded-xl grid place-items-center border border-base-300 bg-base-100 transition-transform group-hover:-translate-x-1 rtl:group-hover:translate-x-1">{{ icon('arrow-left', 'w-4 h-4 rtl:-scale-x-100') }}</span>
+        {{ _('Back to dashboard') }}
     </a>
     {% endif %}
     <div class="flex items-center gap-4">
@@ -28,15 +28,15 @@
 <section class="panel panel-pad" data-reveal>
     <form method="get" action="{{ url_for(endpoint) }}" class="flex flex-col lg:flex-row lg:items-end gap-4">
         <label>
-            <span class="field-label">From</span>
+            <span class="field-label">{{ _('From') }}</span>
             <input type="date" name="from" value="{{ from_date.isoformat() }}" required class="input input-bordered h-12">
         </label>
         <label>
-            <span class="field-label">To</span>
+            <span class="field-label">{{ _('To') }}</span>
             <input type="date" name="to" value="{{ to_date.isoformat() }}" required class="input input-bordered h-12">
         </label>
-        <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} Show</button>
-        <div class="flex flex-wrap gap-2 lg:ml-auto">
+        <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} {{ _('Show') }}</button>
+        <div class="flex flex-wrap gap-2 lg:ms-auto">
             {% for label, f, t in presets %}
                 {% set on = f == from_date and t == to_date %}
                 <a href="{{ url_for(endpoint, **{'from': f.isoformat(), 'to': t.isoformat()}) }}"

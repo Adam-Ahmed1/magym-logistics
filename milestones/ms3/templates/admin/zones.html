@@ -2,28 +2,28 @@
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import admin_header %}
 
-{% block title %}Zones | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Zones | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
 
-    {{ admin_header('Zones', 'All delivery zones and the fee customers pay for delivery in each one.', 'map', 'tone-teal') }}
+    {{ admin_header(_('Zones'), _('All delivery zones and the fee customers pay for delivery in each one.'), 'map', 'tone-teal') }}
 
     {% if session.get('admin_role') == 'Super Admin' %}
     <section class="panel panel-pad" data-reveal>
-        <h2 class="section-title">Create a zone</h2>
-        <p class="text-sm text-base-content/60 mt-1">The new zone can be chosen right away by riders, businesses and customer addresses.</p>
+        <h2 class="section-title">{{ _('Create a zone') }}</h2>
+        <p class="text-sm text-base-content/60 mt-1">{{ _('The new zone can be chosen right away by riders, businesses and customer addresses.') }}</p>
 
         <form method="POST" action="{{ url_for('admin.create_zone') }}" class="mt-6 flex flex-col md:flex-row md:items-end gap-4">
             <label class="flex-1">
-                <span class="field-label">Zone name *</span>
-                <input type="text" name="zone_name" maxlength="50" required class="input input-bordered w-full" placeholder="e.g. New Cairo">
+                <span class="field-label">{{ _('Zone name *') }}</span>
+                <input type="text" name="zone_name" maxlength="50" required class="input input-bordered w-full" placeholder="{{ _('e.g. New Cairo') }}">
             </label>
             <label>
-                <span class="field-label">Delivery fee (EGP) *</span>
+                <span class="field-label">{{ _('Delivery fee (EGP) *') }}</span>
                 <input type="number" name="delivery_fee" min="0" step="0.01" required class="input input-bordered w-full" placeholder="e.g. 25">
             </label>
-            <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Create zone</button>
+            <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} {{ _('Create zone') }}</button>
         </form>
     </section>
     {% endif %}
@@ -31,9 +31,9 @@
     <section class="panel panel-pad" data-reveal>
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
             <div>
-                <h2 class="section-title flex items-center gap-3">All zones <span class="chip font-extrabold"><span data-count>{{ zones|length }}</span></span></h2>
+                <h2 class="section-title flex items-center gap-3">{{ _('All zones') }} <span class="chip font-extrabold"><span data-count>{{ zones|length }}</span></span></h2>
                 <p class="text-sm text-base-content/60 mt-1">
-                    {% if session.get('admin_role') == 'Super Admin' %}Change a fee and press Save. It applies to new orders only.{% else %}Only a Super Admin can create zones or change their fees.{% endif %}
+                    {% if session.get('admin_role') == 'Super Admin' %}{{ _('Change a fee and press Save. It applies to new orders only.') }}{% else %}{{ _('Only a Super Admin can create zones or change their fees.') }}{% endif %}
                 </p>
             </div>
         </div>
@@ -42,24 +42,24 @@
             <table class="table-pro">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Zone</th>
-                        <th>Delivery fee</th>
-                        {% if session.get('admin_role') == 'Super Admin' %}<th>Change fee</th>{% endif %}
+                        <th>{{ _('ID') }}</th>
+                        <th>{{ _('Zone') }}</th>
+                        <th>{{ _('Delivery fee') }}</th>
+                        {% if session.get('admin_role') == 'Super Admin' %}<th>{{ _('Change fee') }}</th>{% endif %}
                     </tr>
                 </thead>
                 <tbody data-stagger="50" data-delay="150">
                     {% for zone in zones %}
                     <tr>
                         <td><span class="id-pill">#{{ zone.zone_id }}</span></td>
-                        <td class="font-bold"><span class="inline-flex items-center gap-1.5">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ zone.zone_name }}</span></td>
+                        <td class="font-bold"><span class="inline-flex items-center gap-1.5">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ zone.zone_name | label }}</span></td>
                         <td class="tabular font-semibold">{{ zone.delivery_fee | egp }}</td>
                         {% if session.get('admin_role') == 'Super Admin' %}
                         <td>
                             <form method="POST" action="{{ url_for('admin.update_zone_fee', zone_id=zone.zone_id) }}" class="flex gap-2 min-w-[17rem]">
                                 <input type="number" name="new_fee" min="0" step="0.01" required value="{{ '%.2f' | format(zone.delivery_fee | float) }}"
-                                       class="input input-bordered input-sm h-9 flex-1 rounded-[.8rem]" aria-label="New delivery fee for {{ zone.zone_name }}">
-                                <button type="submit" class="btn btn-primary btn-sm h-9">{{ icon('check', 'w-4 h-4') }} Save</button>
+                                       class="input input-bordered input-sm h-9 flex-1 rounded-[.8rem]" aria-label="{{ _('New delivery fee for %(zone_name)s', zone_name=zone.zone_name | label) }}">
+                                <button type="submit" class="btn btn-primary btn-sm h-9">{{ icon('check', 'w-4 h-4') }} {{ _('Save') }}</button>
                             </form>
                         </td>
                         {% endif %}
@@ -69,8 +69,8 @@
                         <td colspan="4">
                             <div class="empty">
                                 <div class="empty-art">{{ icon('map', 'w-9 h-9', 1.6) }}</div>
-                                <p class="font-display text-xl font-bold">No zones yet</p>
-                                <p class="text-sm text-base-content/55 mt-1">Zones you create will appear here.</p>
+                                <p class="font-display text-xl font-bold">{{ _('No zones yet') }}</p>
+                                <p class="text-sm text-base-content/55 mt-1">{{ _('Zones you create will appear here.') }}</p>
                             </div>
                         </td>
                     </tr>

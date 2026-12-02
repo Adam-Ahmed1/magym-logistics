@@ -2,85 +2,84 @@
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import admin_header %}
 
-{% block title %}Voucher Management | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Voucher Management | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
 
-    {{ admin_header('Voucher management', 'Issue customer vouchers and view currently active vouchers.', 'ticket', 'tone-blue') }}
+    {{ admin_header(_('Voucher management'), _('Issue customer vouchers and view currently active vouchers.'), 'ticket', 'tone-blue') }}
 
     <!-- Issue Voucher Section -->
     <section class="panel panel-pad" data-reveal>
         <div class="grid grid-cols-1 xl:grid-cols-[1.4fr_1fr] gap-10 items-center">
             <div>
-                <h2 class="section-title">Issue new voucher</h2>
-                <p class="text-sm text-base-content/60 mt-1">Create a discount voucher and assign it to a customer.</p>
+                <h2 class="section-title">{{ _('Issue new voucher') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Create a discount voucher and assign it to a customer.') }}</p>
 
                 <form method="POST" action="{{ url_for('admin.issue_voucher') }}" class="mt-6" data-voucher-form>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <label class="md:col-span-2">
-                            <span class="field-label">Customer *</span>
+                            <span class="field-label">{{ _('Customer *') }}</span>
                             <select name="customer_id" required class="select select-bordered w-full">
-                                <option value="">Select a customer</option>
+                                <option value="">{{ _('Select a customer') }}</option>
                                 {% for customer in customers %}
                                     <option value="{{ customer.customer_id }}">
-                                        {{ customer.first_name }} {{ customer.last_name }}
-                                        (ID: {{ customer.customer_id }})
+                                        {{ _('%(first_name)s %(last_name)s (ID: %(customer_id)s)', first_name=customer.first_name, last_name=customer.last_name, customer_id=customer.customer_id) }}
                                     </option>
                                 {% endfor %}
                             </select>
                         </label>
 
                         <label>
-                            <span class="field-label">Promo code *</span>
+                            <span class="field-label">{{ _('Promo code *') }}</span>
                             <input type="text" name="promo_code" maxlength="30" required
-                                   class="input input-bordered w-full uppercase font-bold tracking-wider placeholder:normal-case placeholder:font-normal placeholder:tracking-normal" placeholder="e.g. SUMMER20">
+                                   class="input input-bordered w-full uppercase font-bold tracking-wider placeholder:normal-case placeholder:font-normal placeholder:tracking-normal" placeholder="{{ _('e.g. SUMMER20') }}">
                         </label>
 
                         <label>
-                            <span class="field-label">Discount type *</span>
+                            <span class="field-label">{{ _('Discount type *') }}</span>
                             <select name="is_percentage" id="discountType" required class="select select-bordered w-full">
-                                <option value="">Select discount type</option>
-                                <option value="1">Percentage (%)</option>
-                                <option value="0">Fixed Amount</option>
+                                <option value="">{{ _('Select discount type') }}</option>
+                                <option value="1">{{ _('Percentage (%%)') }}</option>
+                                <option value="0">{{ _('Fixed Amount') }}</option>
                             </select>
                         </label>
 
                         <label>
-                            <span class="field-label">Discount amount *</span>
+                            <span class="field-label">{{ _('Discount amount *') }}</span>
                             <input type="number" name="amount" id="discountAmount" min="0.01" step="0.01" required
-                                   class="input input-bordered w-full" placeholder="Enter discount amount">
-                            <span id="amountHint" class="field-hint block">Select a discount type first.</span>
+                                   class="input input-bordered w-full" placeholder="{{ _('Enter discount amount') }}">
+                            <span id="amountHint" class="field-hint block">{{ _('Select a discount type first.') }}</span>
                         </label>
 
                         <label>
-                            <span class="field-label">Expiry date *</span>
+                            <span class="field-label">{{ _('Expiry date *') }}</span>
                             <input type="date" name="expiry_date" id="expiryDate" required class="input input-bordered w-full">
                         </label>
                     </div>
 
                     <div class="mt-7">
-                        <button type="submit" class="btn btn-primary">{{ icon('ticket', 'w-4 h-4') }} Issue voucher</button>
+                        <button type="submit" class="btn btn-primary">{{ icon('ticket', 'w-4 h-4') }} {{ _('Issue voucher') }}</button>
                     </div>
                 </form>
             </div>
 
             <!-- Live preview -->
             <div class="space-y-3" aria-live="polite">
-                <p class="text-xs font-semibold text-base-content/55 text-center">Preview</p>
+                <p class="text-xs font-semibold text-base-content/55 text-center">{{ _('Preview') }}</p>
                 <div class="ticket ticket-hero min-h-[11rem] shadow-xl" style="--cut: 36%">
                     <div class="ticket-stub items-center text-center gap-1">
                         <span class="font-display text-4xl font-extrabold leading-none tracking-tight tabular" data-v-amount>—</span>
-                        <span class="text-xs font-bold opacity-75" data-v-unit>off</span>
+                        <span class="text-xs font-bold opacity-75" data-v-unit>{{ _('off') }}</span>
                     </div>
                     <div class="ticket-body flex flex-col justify-between gap-3">
                         <div>
-                            <p class="text-[.7rem] font-bold opacity-60">MAGYM voucher</p>
-                            <p class="font-display text-2xl font-extrabold tracking-wide break-all" data-v-code>PROMO</p>
+                            <p class="text-[.7rem] font-bold opacity-60">{{ _('MAGYM voucher') }}</p>
+                            <p class="font-display text-2xl font-extrabold tracking-wide break-all" data-v-code>{{ _('PROMO') }}</p>
                         </div>
                         <div class="text-xs space-y-1">
-                            <p class="flex items-center gap-1.5 font-semibold">{{ icon('user', 'w-3.5 h-3.5') }}<span class="truncate" data-v-who>Choose a customer</span></p>
-                            <p class="flex items-center gap-1.5 font-semibold">{{ icon('calendar', 'w-3.5 h-3.5') }}Valid until <span data-v-exp>Pick a date</span></p>
+                            <p class="flex items-center gap-1.5 font-semibold">{{ icon('user', 'w-3.5 h-3.5') }}<span class="truncate" data-v-who>{{ _('Choose a customer') }}</span></p>
+                            <p class="flex items-center gap-1.5 font-semibold">{{ icon('calendar', 'w-3.5 h-3.5') }}{{ _('Valid until') }} <span data-v-exp>{{ _('Pick a date') }}</span></p>
                         </div>
                     </div>
                 </div>
@@ -92,10 +91,10 @@
     <section class="panel panel-pad" data-reveal>
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
             <div>
-                <h2 class="section-title">Active vouchers</h2>
-                <p class="text-sm text-base-content/60 mt-1">Unused vouchers that have not expired.</p>
+                <h2 class="section-title">{{ _('Active vouchers') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Unused vouchers that have not expired.') }}</p>
             </div>
-            <span class="chip chip-success !text-sm !py-1.5 !px-3"><span data-count>{{ vouchers|length }}</span> active voucher{{ 's' if vouchers|length != 1 }}</span>
+            <span class="chip chip-success !text-sm !py-1.5 !px-3"><span data-count>{{ vouchers|length }}</span> {{ ngettext('active voucher', 'active vouchers', vouchers|length) }}</span>
         </div>
 
         {% if vouchers %}
@@ -106,7 +105,7 @@
                     <span class="font-display text-3xl font-extrabold leading-none tracking-tight tabular">
                         {% if voucher.is_percentage %}{{ '%g' | format(voucher.amount | float) }}<span class="text-lg">%</span>{% else %}{{ '%g' | format(voucher.amount | float) }}{% endif %}
                     </span>
-                    <span class="text-[.7rem] font-bold text-base-content/60 mt-1">{{ 'Percentage' if voucher.is_percentage else 'Fixed amount' }}</span>
+                    <span class="text-[.7rem] font-bold text-base-content/60 mt-1">{{ _('Percentage') if voucher.is_percentage else _('Fixed amount') }}</span>
                 </div>
                 <div class="ticket-body flex flex-col justify-between gap-2">
                     <div class="flex items-start justify-between gap-2">
@@ -114,8 +113,8 @@
                         <span class="id-pill">#{{ voucher.voucher_id }}</span>
                     </div>
                     <div class="text-xs text-base-content/65 space-y-1">
-                        <p class="flex items-center gap-1.5">{{ icon('user', 'w-3.5 h-3.5') }}Customer ID {{ voucher.customer_id }}</p>
-                        <p class="flex items-center gap-1.5">{{ icon('calendar', 'w-3.5 h-3.5') }}Expires {{ voucher.expiry_date }}</p>
+                        <p class="flex items-center gap-1.5">{{ icon('user', 'w-3.5 h-3.5') }}{{ _('Customer ID %(customer_id)s', customer_id=voucher.customer_id) }}</p>
+                        <p class="flex items-center gap-1.5">{{ icon('calendar', 'w-3.5 h-3.5') }}{{ _('Expires %(expiry_date)s', expiry_date=voucher.expiry_date) }}</p>
                     </div>
                 </div>
             </article>
@@ -124,8 +123,8 @@
         {% else %}
         <div class="empty">
             <div class="empty-art">{{ icon('ticket', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-xl font-bold">No active vouchers</p>
-            <p class="text-sm text-base-content/55 mt-1">Newly issued vouchers will appear here.</p>
+            <p class="font-display text-xl font-bold">{{ _('No active vouchers') }}</p>
+            <p class="text-sm text-base-content/55 mt-1">{{ _('Newly issued vouchers will appear here.') }}</p>
         </div>
         {% endif %}
     </section>
@@ -142,19 +141,19 @@
         if (this.value === '1') {
             discountAmount.min = '1';
             discountAmount.max = '100';
-            amountHint.textContent = 'Enter a percentage between 1 and 100.';
+            amountHint.textContent = {{ _('Enter a percentage between 1 and 100.') | tojson }};
         }
 
         else if (this.value === '0') {
             discountAmount.min = '0.01';
             discountAmount.removeAttribute('max');
-            amountHint.textContent = 'Enter a fixed discount amount greater than zero.';
+            amountHint.textContent = {{ _('Enter a fixed discount amount greater than zero.') | tojson }};
         }
 
         else {
             discountAmount.min = '0.01';
             discountAmount.removeAttribute('max');
-            amountHint.textContent = 'Select a discount type first.';
+            amountHint.textContent = {{ _('Select a discount type first.') | tojson }};
         }
     });
 

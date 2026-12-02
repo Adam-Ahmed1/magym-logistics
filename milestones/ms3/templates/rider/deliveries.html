@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'rider/_macros.html' as rm %}
 {% from '_icons.html' import icon %}
-{% block title %}Active deliveries | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Active deliveries | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
@@ -12,26 +12,26 @@
 <div class="space-y-10">
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-5" data-reveal>
         <div>
-            <h1 class="page-title">My active deliveries</h1>
+            <h1 class="page-title">{{ _('My active deliveries') }}</h1>
             <p class="lede mt-2">
-                {% if deliveries %}What to do next, in order. Orders you already picked up come first because a customer is waiting.
-                {% else %}Nothing to deliver right now.{% endif %}
+                {% if deliveries %}{{ _('What to do next, in order. Orders you already picked up come first because a customer is waiting.') }}
+                {% else %}{{ _('Nothing to deliver right now.') }}{% endif %}
             </p>
         </div>
         <div class="flex items-center gap-3">
             {% if deliveries %}
-            <div class="flex gap-2" aria-label="Summary">
+            <div class="flex gap-2" aria-label="{{ _('Summary') }}">
                 <span class="panel !rounded-2xl px-4 py-2.5 text-center min-w-[6.5rem]">
                     <span class="block font-display text-2xl font-extrabold tabular leading-none" data-count>{{ on_the_way | length }}</span>
-                    <span class="text-[.7rem] font-semibold text-base-content/55">on the way</span>
+                    <span class="text-[.7rem] font-semibold text-base-content/55">{{ _('on the way') }}</span>
                 </span>
                 <span class="panel !rounded-2xl px-4 py-2.5 text-center min-w-[6.5rem]">
                     <span class="block font-display text-2xl font-extrabold tabular leading-none" data-count>{{ to_pick | length }}</span>
-                    <span class="text-[.7rem] font-semibold text-base-content/55">to pick up</span>
+                    <span class="text-[.7rem] font-semibold text-base-content/55">{{ _('to pick up') }}</span>
                 </span>
             </div>
             {% endif %}
-            <a href="{{ url_for('rider.deliveries') }}" class="btn btn-ghost border border-base-300 h-[3.6rem]" aria-label="Refresh the list">{{ icon('refresh-cw', 'w-4 h-4') }}<span class="hidden sm:inline">Refresh</span></a>
+            <a href="{{ url_for('rider.deliveries') }}" class="btn btn-ghost border border-base-300 h-[3.6rem]" aria-label="{{ _('Refresh the list') }}">{{ icon('refresh-cw', 'w-4 h-4') }}<span class="hidden sm:inline">{{ _('Refresh') }}</span></a>
         </div>
     </div>
 
@@ -41,8 +41,8 @@
 
     {% if deliveries %}
         {% for title, hint, group in [
-            ('On the way to the customer', "Slide when the order is in the customer's hands.", on_the_way),
-            ('Waiting for pickup', 'Go to the business, collect the order, then slide.', to_pick)] if group %}
+            (_('On the way to the customer'), _("Slide when the order is in the customer's hands."), on_the_way),
+            (_('Waiting for pickup'), _('Go to the business, collect the order, then slide.'), to_pick)] if group %}
         <section class="space-y-4" aria-label="{{ title }}">
             <div data-reveal>
                 <h2 class="section-title flex items-center gap-3">{{ title }} <span class="chip">{{ group | length }}</span></h2>
@@ -56,12 +56,12 @@
     {% else %}
         <div class="panel empty" data-reveal>
             <div class="empty-art">{{ icon('navigation', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-2xl font-bold">No active deliveries.</p>
+            <p class="font-display text-2xl font-bold">{{ _('No active deliveries.') }}</p>
             <p class="text-base-content/60 mt-1">
-                {% if profile and profile.is_available %}New orders in {{ profile.zone_name }} are assigned to the least busy rider on shift. They will show up here.
-                {% else %}Switch on your shift to start getting deliveries.{% endif %}
+                {% if profile and profile.is_available %}{{ _('New orders in %(zone_name)s are assigned to the least busy rider on shift. They will show up here.', zone_name=profile.zone_name | label) }}
+                {% else %}{{ _('Switch on your shift to start getting deliveries.') }}{% endif %}
             </p>
-            <a href="{{ url_for('rider.performance') }}" class="btn btn-ghost border border-base-300 mt-5">{{ icon('gauge', 'w-4 h-4') }} See your past deliveries</a>
+            <a href="{{ url_for('rider.performance') }}" class="btn btn-ghost border border-base-300 mt-5">{{ icon('gauge', 'w-4 h-4') }} {{ _('See your past deliveries') }}</a>
         </div>
     {% endif %}
 </div>

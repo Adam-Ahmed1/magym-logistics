@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 {% from '_icons.html' import icon %}
 {% set me_role = session.get('role', '') %}
-<html lang="en" data-theme="magym">
+<html lang="{{ lang.tag }}" dir="{{ lang.dir }}" data-theme="magym">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +22,9 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B2545'/%3E%3Cpath d='M8 23V10l8 8 8-8v13' fill='none' stroke='%23FFB703' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+    <!-- Latin fonts, then the Arabic ones (Alexandria for headings, Cairo for text).
+         Each font downloads only the letters a page uses, so English pages skip most of the Arabic. -->
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400..800&family=Alexandria:wght@400..800&family=Cairo:wght@400..800&display=swap" rel="stylesheet">
     <!-- Styles, in this order: DaisyUI components, our own styles (which restyle some
          components), then Tailwind utilities last so they win. The two build/ files are
          generated with `npm run build:css` (see the README). -->
@@ -36,18 +38,18 @@
 
     <!-- Loading bar: a scooter rides it while the next page loads -->
     <div class="route-loader" aria-hidden="true">
-        <div class="fill"><span class="rider">{{ icon('bike', 'w-6 h-6', 2.2) }}</span></div>
+        <div class="fill"><span class="rider">{{ icon('bike', 'w-6 h-6 rtl:-scale-x-100', 2.2) }}</span></div>
     </div>
 
     <!-- Top bar -->
     <header class="topbar">
-        <nav class="mx-auto max-w-7xl px-4 sm:px-6 h-[4.4rem] flex items-center gap-3" aria-label="Main">
+        <nav class="mx-auto max-w-7xl px-4 sm:px-6 h-[4.4rem] flex items-center gap-3" aria-label="{{ _('Main') }}">
             {% if session.get('user_id') and me_role in ['admin', 'customer', 'partner', 'rider'] %}
                 {% set home_url = url_for(me_role ~ '.home') %}
             {% else %}
                 {% set home_url = url_for('landing') %}
             {% endif %}
-            <a href="{{ home_url }}" class="brand mr-auto" aria-label="MAGYM Logistics home">
+            <a href="{{ home_url }}" class="brand me-auto" aria-label="{{ _('MAGYM Logistics home') }}">
                 <span class="brand-mark">
                     <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path class="route" d="M5 19V6l7 7 7-7v13" />
@@ -56,55 +58,66 @@
                 </span>
                 <span class="hidden sm:block">
                     <span class="brand-word">MAGYM</span>
-                    <span class="brand-sub">Logistics, Cairo</span>
+                    <span class="brand-sub">{{ _('Logistics, Cairo') }}</span>
                 </span>
             </a>
 
             {% if session.get('user_id') %}
                 {% set first = session.get('first_name', 'User') or 'User' %}
                 {% set last = session.get('last_name', '') or '' %}
-                <div class="user-chip" title="Signed in as {{ session.get('username', first) }}">
+                {% set role_names = {'customer': _('Customer'), 'partner': _('Partner'), 'rider': _('Rider')} %}
+                <div class="user-chip" title="{{ _('Signed in as %(name)s', name=session.get('username', first)) }}">
                     <span class="avatar-dot" data-role="{{ me_role }}">{{ first[:1] | upper }}{{ last[:1] | upper }}</span>
                     <span class="hidden md:flex flex-col leading-tight">
                         <span class="text-sm font-bold">{{ first }}</span>
                         <span class="text-[.7rem] font-semibold text-base-content/55">
-                            {% if me_role == 'admin' %}{{ session.get('admin_role', 'Admin') }}{% else %}{{ me_role | capitalize }}{% endif %}
+                            {% if me_role == 'admin' %}{{ session.get('admin_role') | label if session.get('admin_role') else _('Admin') }}{% else %}{{ role_names.get(me_role, me_role | capitalize) }}{% endif %}
                         </span>
                     </span>
                 </div>
             {% endif %}
 
-            <button type="button" class="icon-btn theme-toggle relative" data-theme-toggle aria-label="Switch between day and night mode">
-                <span class="sr-only" data-theme-label>Switch to night mode</span>
+            {# Language switch: shows the other language's name, in that language.
+               /lang saves the choice in a cookie and comes back to this page (i18n.py). #}
+            <a href="{{ url_for('lang.set_language', code=other_lang.code, next=request.full_path.rstrip('?')) }}"
+               class="icon-btn lang-toggle" hreflang="{{ other_lang.tag }}"
+               title="{{ _('Switch to English') if other_lang.code == 'en' else _('Switch to Egyptian Arabic') }}">
+                {{ icon('languages', 'w-4 h-4 opacity-70 hidden sm:block') }}
+                <span lang="{{ other_lang.tag }}">{{ other_lang.name }}</span>
+            </a>
+
+            <button type="button" class="icon-btn theme-toggle relative" data-theme-toggle aria-label="{{ _('Switch between day and night mode') }}">
+                {# app.js swaps this label when the theme changes, using data-day / data-night #}
+                <span class="sr-only" data-theme-label data-day="{{ _('Switch to day mode') }}" data-night="{{ _('Switch to night mode') }}">{{ _('Switch to night mode') }}</span>
                 {{ icon('moon', 'moon w-[1.15rem] h-[1.15rem]') }}
                 {{ icon('sun', 'sun w-[1.15rem] h-[1.15rem]') }}
             </button>
 
             {% if session.get('user_id') %}
                 <a href="{{ url_for('auth.logout') }}" class="btn btn-sm h-10 min-h-10 px-3 sm:px-4 btn-ghost border border-base-300 hover:border-error hover:text-error">
-                    {{ icon('log-out', 'w-4 h-4') }}<span class="hidden sm:inline">Log out</span>
+                    {{ icon('log-out', 'w-4 h-4 rtl:-scale-x-100') }}<span class="hidden sm:inline">{{ _('Log out') }}</span>
                 </a>
             {% else %}
                 {# Sign in: every role, with the one used last on this browser first
                    (auth.login sets the magym_last_role cookie after a successful sign-in). #}
                 {% set roles = {
-                    'customer': ('Customer', 'Order from shops in your zone', 'shopping-bag', 'tone-saffron'),
-                    'partner': ('Shop partner', 'Manage your business', 'store', 'tone-teal'),
-                    'rider': ('Rider', 'Deliver and earn', 'bike', 'tone-violet'),
+                    'customer': (_('Customer'), _('Order from shops in your zone'), 'shopping-bag', 'tone-saffron'),
+                    'partner': (_('Shop partner'), _('Manage your business'), 'store', 'tone-teal'),
+                    'rider': (_('Rider'), _('Deliver and earn'), 'bike', 'tone-violet'),
                 } %}
                 {% set last_role = request.cookies.get('magym_last_role') %}
                 {% set last_role = last_role if last_role in ['customer', 'partner', 'rider', 'admin'] else none %}
                 {% set order = ([last_role] if last_role in roles else []) + (['customer', 'partner', 'rider'] | reject('equalto', last_role) | list) %}
                 <details class="relative" data-menu>
                     <summary class="btn btn-sm h-10 min-h-10 px-3 sm:px-4 btn-ghost border border-base-300 list-none [&::-webkit-details-marker]:hidden" aria-haspopup="true">
-                        {{ icon('log-in', 'w-4 h-4') }}<span>Sign in</span>{{ icon('chevron-right', 'w-3.5 h-3.5 rotate-90 opacity-60 hidden sm:block') }}
+                        {{ icon('log-in', 'w-4 h-4 rtl:-scale-x-100') }}<span>{{ _('Sign in') }}</span>{{ icon('chevron-right', 'w-3.5 h-3.5 rotate-90 opacity-60 hidden sm:block rtl:-scale-x-100') }}
                     </summary>
-                    <div class="absolute right-0 mt-2 w-[17.5rem] max-w-[calc(100vw-2rem)] panel !rounded-2xl p-2 shadow-xl z-50" role="menu" aria-label="Sign in as">
+                    <div class="absolute end-0 mt-2 w-[17.5rem] max-w-[calc(100vw-2rem)] panel !rounded-2xl p-2 shadow-xl z-50" role="menu" aria-label="{{ _('Sign in as') }}">
                         {% if last_role == 'admin' %}
                         <a href="{{ url_for('auth.login', role='admin') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 bg-primary/10 hover:bg-primary/15">
                             <span class="w-9 h-9 rounded-xl grid place-items-center flex-none tone-ink">{{ icon('shield-check', 'w-[1.1rem] h-[1.1rem]') }}</span>
-                            <span class="min-w-0 flex-1"><span class="block text-sm font-bold">Staff (admin)</span><span class="block text-xs text-base-content/55">Run the platform</span></span>
-                            <span class="chip chip-primary !text-[.65rem]">Last used</span>
+                            <span class="min-w-0 flex-1"><span class="block text-sm font-bold">{{ _('Staff (admin)') }}</span><span class="block text-xs text-base-content/55">{{ _('Run the platform') }}</span></span>
+                            <span class="chip chip-primary !text-[.65rem]">{{ _('Last used') }}</span>
                         </a>
                         {% endif %}
                         {% for r in order %}
@@ -112,16 +125,16 @@
                         <a href="{{ url_for('auth.login', role=r) }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 {{ 'bg-primary/10 hover:bg-primary/15' if r == last_role else 'hover:bg-base-200' }}">
                             <span class="w-9 h-9 rounded-xl grid place-items-center flex-none {{ tone }}">{{ icon(ic, 'w-[1.1rem] h-[1.1rem]') }}</span>
                             <span class="min-w-0 flex-1"><span class="block text-sm font-bold">{{ label }}</span><span class="block text-xs text-base-content/55">{{ sub }}</span></span>
-                            {% if r == last_role %}<span class="chip chip-primary !text-[.65rem]">Last used</span>{% endif %}
+                            {% if r == last_role %}<span class="chip chip-primary !text-[.65rem]">{{ _('Last used') }}</span>{% endif %}
                         </a>
                         {% endfor %}
                         {% if last_role != 'admin' %}
                         <div class="border-t border-base-300 my-1.5 mx-2"></div>
                         <a href="{{ url_for('auth.login', role='admin') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-base-content/65 hover:bg-base-200 hover:text-base-content">
-                            {{ icon('shield-check', 'w-4 h-4 opacity-70') }} Staff (admin)
+                            {{ icon('shield-check', 'w-4 h-4 opacity-70') }} {{ _('Staff (admin)') }}
                         </a>
                         {% endif %}
-                        <p class="px-3 pt-1.5 pb-1 text-xs text-base-content/55">New here? <a href="{{ url_for('landing') }}#get-started" class="font-semibold text-base-content underline decoration-primary decoration-2 underline-offset-4">Create an account</a></p>
+                        <p class="px-3 pt-1.5 pb-1 text-xs text-base-content/55">{{ _('New here?') }} <a href="{{ url_for('landing') }}#get-started" class="font-semibold text-base-content underline decoration-primary decoration-2 underline-offset-4">{{ _('Create an account') }}</a></p>
                     </div>
                 </details>
             {% endif %}
@@ -133,21 +146,23 @@
         {% if messages %}
         <div class="toast-stack" aria-live="polite">
             {% for category, message in messages %}
-                {% set kind = category if category in ['success', 'error'] else 'info' %}
+                {# 'order-placed' is a success with confetti (customer checkout flashes it),
+                   so the confetti doesn't depend on the message's wording or language. #}
+                {% set kind = 'success' if category == 'order-placed' else (category if category in ['success', 'error'] else 'info') %}
                 <div class="toast-card toast-{{ kind }}"
                      role="{{ 'alert' if kind == 'error' else 'status' }}"
                      data-life="{{ 11000 if kind == 'error' else 6500 }}"
-                     {% if kind == 'success' and message.startswith('Order placed') %}data-confetti{% endif %}>
+                     {% if category == 'order-placed' %}data-confetti{% endif %}>
                     <span class="toast-icon">
                         {% if kind == 'success' %}{{ icon('circle-check', 'w-5 h-5') }}
                         {% elif kind == 'error' %}{{ icon('circle-alert', 'w-5 h-5') }}
                         {% else %}{{ icon('info', 'w-5 h-5') }}{% endif %}
                     </span>
                     <div class="min-w-0">
-                        <p class="toast-title">{{ 'Done' if kind == 'success' else ('That didn’t go through' if kind == 'error' else 'Good to know') }}</p>
+                        <p class="toast-title">{{ _('Done') if kind == 'success' else (_('That didn’t go through') if kind == 'error' else _('Good to know')) }}</p>
                         <p class="toast-msg">{{ message }}</p>
                     </div>
-                    <button type="button" class="toast-close" aria-label="Dismiss message">{{ icon('x', 'w-4 h-4') }}</button>
+                    <button type="button" class="toast-close" aria-label="{{ _('Dismiss message') }}">{{ icon('x', 'w-4 h-4') }}</button>
                     <span class="toast-timer"></span>
                 </div>
             {% endfor %}
@@ -166,26 +181,32 @@
         <div class="mx-auto max-w-7xl px-4 sm:px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-base-content/60">
             <p class="flex items-center gap-2">
                 <span class="font-display font-extrabold text-base-content tracking-tight">MAGYM</span>
-                Local delivery management system.
+                {{ _('Local delivery management system.') }}
             </p>
-            <p>&copy; 2026 MAGYM Logistics.</p>
+            {# The brand name and year stay as they are in both languages #}
+            <p dir="ltr">&copy; 2026 MAGYM Logistics.</p>
         </div>
     </footer>
 
-    <!-- Shared confirmation dialog for actions that can't be undone -->
+    <!-- Shared confirmation dialog for actions that can't be undone. The title and the
+         OK button's text here are the defaults app.js uses when a form doesn't set its own. -->
     <dialog id="confirm-dialog" class="modal modal-bottom sm:modal-middle" aria-labelledby="confirm-title">
         <div class="modal-box p-7">
             <div class="confirm-icon mb-4">{{ icon('triangle-alert', 'w-6 h-6') }}</div>
-            <h3 id="confirm-title" class="font-display text-2xl font-bold tracking-tight" data-confirm-title>Are you sure?</h3>
+            <h3 id="confirm-title" class="font-display text-2xl font-bold tracking-tight" data-confirm-title>{{ _('Are you sure?') }}</h3>
             <p class="py-3 text-base-content/75 leading-relaxed" data-confirm-message></p>
             <div class="modal-action">
-                <form method="dialog"><button class="btn btn-ghost" data-confirm-cancel>Go back</button></form>
-                <button type="button" class="btn btn-error" data-confirm-ok>Yes, continue</button>
+                <form method="dialog"><button class="btn btn-ghost" data-confirm-cancel>{{ _('Go back') }}</button></form>
+                <button type="button" class="btn btn-error" data-confirm-ok>{{ _('Yes, continue') }}</button>
             </div>
         </div>
-        <form method="dialog" class="modal-backdrop"><button>close</button></form>
+        <form method="dialog" class="modal-backdrop"><button>{{ _('Close') }}</button></form>
     </dialog>
 
+    {# Translations for the text app.js and roles.js write into the page (JS_TEXT in i18n.py).
+       A JSON data block, not code, so editors don't check the {{ }} inside it as JavaScript. #}
+    {% set js_strings = js_text() %}
+    {% if js_strings %}<script type="application/json" id="magym-text">{{ js_strings | tojson }}</script>{% endif %}
     <script src="{{ url_for('static', filename='app.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>

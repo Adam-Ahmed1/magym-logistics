@@ -9,9 +9,11 @@ module.exports = {
     content: ['./templates/**/*.html', './static/*.js', './*.py', './blueprints/**/*.py'],
     theme: {
         extend: {
+            // The font lists live in static/style.css (--font-sans, --font-display),
+            // which adds the Arabic fonts after the Latin ones.
             fontFamily: {
-                sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                display: ['"Bricolage Grotesque"', '"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-sans)'],
+                display: ['var(--font-display)'],
             },
             colors: {
                 primary: 'oklch(var(--p) / <alpha-value>)',

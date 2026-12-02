@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}Edit address | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Edit address | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
 
 <div class="max-w-xl mx-auto space-y-6">
 
-    <nav class="text-sm breadcrumbs py-0 text-base-content/60" aria-label="Breadcrumb">
+    <nav class="text-sm breadcrumbs py-0 text-base-content/60" aria-label="{{ _('Breadcrumb') }}">
         <ul>
-            <li><a href="{{ url_for('customer.addresses') }}">My addresses</a></li>
-            <li class="font-semibold text-base-content">Edit</li>
+            <li><a href="{{ url_for('customer.addresses') }}">{{ _('My addresses') }}</a></li>
+            <li class="font-semibold text-base-content">{{ _('Edit') }}</li>
         </ul>
     </nav>
 
@@ -19,29 +19,29 @@
         <div class="flex items-center gap-4">
             <span class="w-14 h-14 rounded-2xl grid place-items-center {{ 'bg-primary text-primary-content' if address.is_active else 'tone-ink' }}">{{ icon('map-pin', 'w-7 h-7') }}</span>
             <div>
-                <h1 class="font-display text-3xl font-extrabold tracking-tight">Edit address</h1>
-                {% if address.is_active %}<span class="chip chip-primary mt-1"><span class="dot dot-live"></span>Active address</span>{% endif %}
+                <h1 class="font-display text-3xl font-extrabold tracking-tight">{{ _('Edit address') }}</h1>
+                {% if address.is_active %}<span class="chip chip-primary mt-1"><span class="dot dot-live"></span>{{ _('Active address') }}</span>{% endif %}
             </div>
         </div>
 
         <form method="post" class="space-y-5 mt-7">
             <label class="block">
-                <span class="field-label">Description</span>
+                <span class="field-label">{{ _('Description') }}</span>
                 <input type="text" name="description" maxlength="150" required
                        value="{{ address.description }}" class="input input-bordered w-full h-12">
             </label>
             <label class="block">
-                <span class="field-label">Zone</span>
+                <span class="field-label">{{ _('Zone') }}</span>
                 <select name="zone_id" required class="select select-bordered w-full h-12">
                     {% for z in zones %}
-                        <option value="{{ z.zone_id }}" {{ 'selected' if z.zone_id == address.zone_id }}>{{ z.zone_name }}, delivery {{ z.delivery_fee | egp }}</option>
+                        <option value="{{ z.zone_id }}" {{ 'selected' if z.zone_id == address.zone_id }}>{{ _('%(zone_name)s, delivery %(delivery_fee)s', zone_name=z.zone_name | label, delivery_fee=z.delivery_fee | egp) }}</option>
                     {% endfor %}
                 </select>
-                <span class="field-hint block">Changing the zone changes which businesses can deliver to this address.</span>
+                <span class="field-hint block">{{ _('Changing the zone changes which businesses can deliver to this address.') }}</span>
             </label>
             <div class="flex gap-2 pt-1">
-                <button type="submit" class="btn btn-primary">{{ icon('check', 'w-4 h-4') }} Save changes</button>
-                <a href="{{ url_for('customer.addresses') }}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">{{ icon('check', 'w-4 h-4') }} {{ _('Save changes') }}</button>
+                <a href="{{ url_for('customer.addresses') }}" class="btn btn-ghost">{{ _('Cancel') }}</a>
             </div>
         </form>
     </section>

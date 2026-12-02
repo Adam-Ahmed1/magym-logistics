@@ -21,6 +21,8 @@ import error_codes
 from auth import login_required, role_required
 
 from . import rider_bp
+from flask_babel import gettext as _
+from i18n import current_lang, duration
 
 
 # ==================================================
@@ -93,6 +95,8 @@ def _elapsed_label(minutes):
     """45 -> '45 min', 135 -> '2 h 15 min', 3000 -> '2 days, 2 h', 103613 -> '2 months, 11 days'."""
     if minutes is None:
         return None
+    if current_lang() != 'en':
+        return _elapsed_local(minutes, 'long')
     if minutes < 60:
         return f"{minutes} min"
     if minutes < _DAY:
@@ -114,6 +118,8 @@ def _elapsed_short(minutes):
         return None
     if minutes < 60:
         return f"{minutes}:00"
+    if current_lang() != 'en':
+        return _elapsed_local(minutes, 'narrow')
     if minutes < _DAY:
         return f"{minutes // 60}h {minutes % 60:02d}"
     if minutes < _MONTH:
@@ -121,6 +127,26 @@ def _elapsed_short(minutes):
     if minutes < _YEAR:
         return f"{int(minutes // _MONTH)}mo {int(minutes % _MONTH // _DAY)}d"
     return f"{minutes // _YEAR}y {int(minutes % _YEAR // _MONTH)}mo"
+
+
+def _elapsed_local(minutes, length):
+    """The same steps as above in the visitor's language, with CLDR's units and plurals
+    (Arabic: يوم، يومين، 3 أيام). length 'long' for labels, 'narrow' for the ring."""
+    def two(a, unit_a, b, unit_b):
+        first = duration(a, unit_a, length)
+        if not b:
+            return first
+        second = duration(b, unit_b, length)
+        return _('%(a)s, %(b)s', a=first, b=second) if length == 'long' else f"{first} {second}"
+    if minutes < 60:
+        return duration(minutes, 'minute', length)
+    if minutes < _DAY:
+        return two(int(minutes // 60), 'hour', int(minutes % 60), 'minute')
+    if minutes < _MONTH:
+        return two(int(minutes // _DAY), 'day', int(minutes % _DAY // 60), 'hour')
+    if minutes < _YEAR:
+        return two(int(minutes // _MONTH), 'month', int(minutes % _MONTH // _DAY), 'day')
+    return two(int(minutes // _YEAR), 'year', int(minutes % _YEAR // _MONTH), 'month')
 
 
 def _my_active_delivery(delivery_id):
@@ -158,18 +184,18 @@ def home():
 def set_availability():
     wanted = request.form.get('is_available')
     if wanted not in ('0', '1'):
-        flash("Choose whether you are available or not.", 'error')
+        flash(_("Choose whether you are available or not."), 'error')
         return redirect(url_for('rider.home'))
 
     rc = db.call_proc('Set_Rider_Availability', [rid(), int(wanted)])
     _flash_result(
         rc,
-        ("You are available. New deliveries in your zone can be assigned to you."
+        (_("You are available. New deliveries in your zone can be assigned to you.")
          if wanted == '1' else
-         "You are now unavailable. You keep your current deliveries but get no new ones."),
+         _("You are now unavailable. You keep your current deliveries but get no new ones.")),
         {
-            -1: "Choose whether you are available or not, then try again.",
-            -3: "Only a rider account can change rider availability.",
+            -1: _("Choose whether you are available or not, then try again."),
+            -3: _("Only a rider account can change rider availability."),
         },
     )
     # Go back to the page the switch was on, but only inside this site.
@@ -196,17 +222,16 @@ def deliveries():
 def mark_picked_up(delivery_id):
     d = _my_active_delivery(delivery_id)
     if not d:
-        flash("This delivery is not one of your active deliveries. Refresh the list.", 'error')
+        flash(_("This delivery is not one of your active deliveries. Refresh the list."), 'error')
         return redirect(url_for('rider.deliveries'))
 
     rc = db.call_proc('Mark_Picked_Up', [delivery_id])
     _flash_result(
         rc,
-        f"Picked up from {d['business_name']}. Head to {d['customer_name']} at {d['address_description']}.",
+        _("Picked up from %(business_name)s. Head to %(customer_name)s at %(address_description)s.", business_name=d['business_name'], customer_name=d['customer_name'], address_description=d['address_description']),
         {
-            -1: "This delivery could not be found. Refresh the list.",
-            -4: "This delivery is not waiting for pickup any more. It may already be picked up or "
-                "was cancelled. Refresh the list.",
+            -1: _("This delivery could not be found. Refresh the list."),
+            -4: _("This delivery is not waiting for pickup any more. It may already be picked up or was cancelled. Refresh the list."),
         },
     )
     return redirect(url_for('rider.deliveries'))
@@ -218,16 +243,16 @@ def mark_picked_up(delivery_id):
 def mark_delivered(delivery_id):
     d = _my_active_delivery(delivery_id)
     if not d:
-        flash("This delivery is not one of your active deliveries. Refresh the list.", 'error')
+        flash(_("This delivery is not one of your active deliveries. Refresh the list."), 'error')
         return redirect(url_for('rider.deliveries'))
 
     rc = db.call_proc('Mark_Delivered', [delivery_id])
     _flash_result(
         rc,
-        f"Delivered to {d['customer_name']}. Nice work!",
+        _("Delivered to %(customer_name)s. Nice work!", customer_name=d['customer_name']),
         {
-            -1: "This delivery could not be found. Refresh the list.",
-            -4: "Mark this delivery as picked up first; only a picked-up delivery can be delivered.",
+            -1: _("This delivery could not be found. Refresh the list."),
+            -4: _("Mark this delivery as picked up first; only a picked-up delivery can be delivered."),
         },
     )
     return redirect(url_for('rider.deliveries'))
@@ -246,7 +271,7 @@ def performance():
     from_date = _date(request.args.get('from')) or (today - timedelta(days=29))
     to_date = _date(request.args.get('to')) or today
     if from_date > to_date:
-        flash("The start date must be on or before the end date. Showing the last 30 days instead.", 'error')
+        flash(_("The start date must be on or before the end date. Showing the last 30 days instead."), 'error')
         from_date, to_date = today - timedelta(days=29), today
 
     earnings_rows = db.call_tvf('My_Earnings', [rid(), from_date, to_date])
@@ -272,10 +297,10 @@ def performance():
             speed['zone'] = float(zone['avg_tracking_time'])
 
     presets = [
-        ('Today', today, today),
-        ('Last 7 days', today - timedelta(days=6), today),
-        ('Last 30 days', today - timedelta(days=29), today),
-        ('This year', today.replace(month=1, day=1), today),
+        (_("Today"), today, today),
+        (_("Last 7 days"), today - timedelta(days=6), today),
+        (_("Last 30 days"), today - timedelta(days=29), today),
+        (_("This year"), today.replace(month=1, day=1), today),
     ]
     return render_template(
         'rider/performance.html',

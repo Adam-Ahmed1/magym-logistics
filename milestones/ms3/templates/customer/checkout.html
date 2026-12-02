@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}Checkout | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Checkout | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -10,17 +10,17 @@
     {% with current = 2 %}{% include 'customer/_checkout_steps.html' %}{% endwith %}
 
     <div data-reveal>
-        <h1 class="page-title">Checkout</h1>
-        <p class="lede mt-2">Choose how to pay and whether to use a voucher. You'll see the exact total on the next step.</p>
+        <h1 class="page-title">{{ _('Checkout') }}</h1>
+        <p class="lede mt-2">{{ _("Choose how to pay and whether to use a voucher. You'll see the exact total on the next step.") }}</p>
     </div>
 
     {% if problems %}
     <div role="alert" class="rounded-2xl border border-warning/50 bg-warning/10 p-5 flex gap-4" data-reveal>
         <span class="w-10 h-10 rounded-xl grid place-items-center bg-warning/25 flex-none">{{ icon('triangle-alert', 'w-5 h-5') }}</span>
         <div>
-            <p class="font-bold">Your order will be refused until you fix these:</p>
-            <ul class="list-disc ml-5 mt-1 text-sm space-y-1">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
-            <a href="{{ url_for('customer.cart') }}" class="inline-block mt-2 text-sm font-bold underline decoration-2 underline-offset-4">Back to the cart</a>
+            <p class="font-bold">{{ _('Your order will be refused until you fix these:') }}</p>
+            <ul class="list-disc ms-5 mt-1 text-sm space-y-1">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+            <a href="{{ url_for('customer.cart') }}" class="inline-block mt-2 text-sm font-bold underline decoration-2 underline-offset-4">{{ _('Back to the cart') }}</a>
         </div>
     </div>
     {% endif %}
@@ -32,26 +32,26 @@
             <!-- Payment method -->
             <section class="panel panel-pad" data-reveal>
                 <h2 class="section-title flex items-center gap-3 mb-5">
-                    <span class="step-num !w-9 !h-9 text-base">1</span> How do you want to pay?
+                    <span class="step-num !w-9 !h-9 text-base">1</span> {{ _('How do you want to pay?') }}
                 </h2>
                 {% set m = chosen.payment_method or 'Cash' %}
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                     <label class="choice">
                         <input type="radio" name="payment_method" value="Cash" {{ 'checked' if m == 'Cash' }} required>
                         <span class="choice-icon">{{ icon('banknote', 'w-5 h-5') }}</span>
-                        <span><span class="font-bold block">Cash</span><span class="text-sm text-base-content/60">Pay the rider on delivery.</span></span>
+                        <span><span class="font-bold block">{{ _('Cash') }}</span><span class="text-sm text-base-content/60">{{ _('Pay the rider on delivery.') }}</span></span>
                         <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
                     </label>
                     <label class="choice">
                         <input type="radio" name="payment_method" value="Card" {{ 'checked' if m == 'Card' }}>
                         <span class="choice-icon">{{ icon('credit-card', 'w-5 h-5') }}</span>
-                        <span><span class="font-bold block">Card</span><span class="text-sm text-base-content/60">One of your saved cards.</span></span>
+                        <span><span class="font-bold block">{{ _('Card') }}</span><span class="text-sm text-base-content/60">{{ _('One of your saved cards.') }}</span></span>
                         <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
                     </label>
                     <label class="choice">
                         <input type="radio" name="payment_method" value="Wallet" {{ 'checked' if m == 'Wallet' }}>
                         <span class="choice-icon">{{ icon('wallet', 'w-5 h-5') }}</span>
-                        <span><span class="font-bold block">Wallet</span><span class="text-sm text-base-content/60 tabular">Balance: {{ profile.wallet_balance | egp }}</span></span>
+                        <span><span class="font-bold block">{{ _('Wallet') }}</span><span class="text-sm text-base-content/60 tabular">{{ _('Balance: %(wallet_balance)s', wallet_balance=profile.wallet_balance | egp) }}</span></span>
                         <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
                     </label>
                 </div>
@@ -59,7 +59,7 @@
                 <div id="card-picker" class="collapse-area">
                     <div>
                         <div class="pt-6">
-                            <p class="field-label">Card to pay with <span class="font-normal text-base-content/50">(only for card payments)</span></p>
+                            <p class="field-label">{{ _('Card to pay with') }} <span class="font-normal text-base-content/50">{{ _('(only for card payments)') }}</span></p>
                             {% if cards %}
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {% for c in cards %}
@@ -68,14 +68,14 @@
                                     <span class="ccard !aspect-auto !p-3 !rounded-xl w-20 h-[3.2rem] flex-none" style="--hue: {{ 205 + (loop.index0 * 47) % 140 }}"><span class="ccard-chip !w-6 !h-[1.1rem]"></span></span>
                                     <span>
                                         <span class="font-bold block tabular">•••• {{ c.last_four_digits }}</span>
-                                        <span class="text-xs text-base-content/60">{{ c.card_holder_name }}, expires {{ c.expiration_date.strftime('%m/%Y') }}</span>
+                                        <span class="text-xs text-base-content/60">{{ _('%(card_holder_name)s, expires %(date)s', card_holder_name=c.card_holder_name, date=(c.expiration_date | dt('%m/%Y'))) }}</span>
                                     </span>
                                     <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
                                 </label>
                                 {% endfor %}
                             </div>
                             {% else %}
-                            <p class="text-sm text-base-content/65 inset-box px-4 py-3">You have no saved cards. <a href="{{ url_for('customer.cards') }}" class="font-bold underline decoration-primary decoration-2 underline-offset-4">Save a card</a> to pay by card.</p>
+                            <p class="text-sm text-base-content/65 inset-box px-4 py-3">{{ _('You have no saved cards.') }} <a href="{{ url_for('customer.cards') }}" class="font-bold underline decoration-primary decoration-2 underline-offset-4">{{ _('Save a card') }}</a> {{ _('to pay by card.') }}</p>
                             {% endif %}
                         </div>
                     </div>
@@ -85,14 +85,14 @@
             <!-- Voucher -->
             <section class="panel panel-pad" data-reveal>
                 <h2 class="section-title flex items-center gap-3 mb-5">
-                    <span class="step-num !w-9 !h-9 text-base">2</span> Use a voucher? <span class="font-sans font-medium text-base-content/50 text-sm">optional</span>
+                    <span class="step-num !w-9 !h-9 text-base">2</span> {{ _('Use a voucher?') }} <span class="font-sans font-medium text-base-content/50 text-sm">{{ _('optional') }}</span>
                 </h2>
                 {% if vouchers %}
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <label class="choice">
                         <input type="radio" name="voucher_id" value="" {{ 'checked' if not chosen.voucher_id }}>
                         <span class="choice-icon">{{ icon('x', 'w-5 h-5') }}</span>
-                        <span><span class="font-bold block">No voucher</span><span class="text-sm text-base-content/60">Keep it for another order.</span></span>
+                        <span><span class="font-bold block">{{ _('No voucher') }}</span><span class="text-sm text-base-content/60">{{ _('Keep it for another order.') }}</span></span>
                         <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
                     </label>
                     {% for v in vouchers %}
@@ -104,27 +104,27 @@
                     </label>
                     {% endfor %}
                 </div>
-                <p class="field-hint mt-3">The discount applies to your items, not the delivery fees. You'll see exactly how much it saves on the next step.</p>
+                <p class="field-hint mt-3">{{ _("The discount applies to your items, not the delivery fees. You'll see exactly how much it saves on the next step.") }}</p>
                 {% else %}
-                <p class="text-base-content/60 text-sm">You have no vouchers you can use right now.</p>
+                <p class="text-base-content/60 text-sm">{{ _('You have no vouchers you can use right now.') }}</p>
                 {% endif %}
             </section>
         </div>
 
         <!-- Order summary -->
         <aside class="receipt lg:sticky lg:top-40 space-y-3" data-reveal>
-            <h2 class="font-display text-xl font-bold tracking-tight flex items-center gap-2">{{ icon('receipt', 'w-5 h-5') }} Your order</h2>
-            <p class="text-sm text-base-content/60">To {{ profile.active_address }} ({{ profile.active_zone }})</p>
+            <h2 class="font-display text-xl font-bold tracking-tight flex items-center gap-2">{{ icon('receipt', 'w-5 h-5') }} {{ _('Your order') }}</h2>
+            <p class="text-sm text-base-content/60">{{ _('To %(active_address)s (%(active_zone)s)', active_address=profile.active_address, active_zone=profile.active_zone | label) }}</p>
             <ul class="space-y-2 pt-1">
             {% for g in groups %}
-                <li class="flex justify-between gap-3 text-sm"><span>{{ g.business_name }} <span class="text-base-content/50">({{ g['items'] | length }} product{{ 's' if g['items'] | length != 1 }})</span></span><span class="tabular font-semibold whitespace-nowrap">{{ g.subtotal | egp }}</span></li>
+                <li class="flex justify-between gap-3 text-sm"><span>{{ g.business_name }} <span class="text-base-content/50">{{ ngettext('(%(num)s product)', '(%(num)s products)', g['items'] | length) }}</span></span><span class="tabular font-semibold whitespace-nowrap">{{ g.subtotal | egp }}</span></li>
             {% endfor %}
             </ul>
             <div class="border-t-2 border-dashed border-base-300 pt-3 flex justify-between items-baseline">
-                <span class="font-bold">Items</span><span class="font-display text-2xl font-extrabold tracking-tight tabular">{{ items_subtotal | egp }}</span>
+                <span class="font-bold">{{ _('Items') }}</span><span class="font-display text-2xl font-extrabold tracking-tight tabular">{{ items_subtotal | egp }}</span>
             </div>
-            <button type="submit" class="btn btn-primary btn-lg w-full rounded-2xl">Review the total {{ icon('arrow-right', 'w-5 h-5') }}</button>
-            <a href="{{ url_for('customer.cart') }}" class="btn btn-ghost btn-sm w-full">{{ icon('arrow-left', 'w-4 h-4') }} Back to cart</a>
+            <button type="submit" class="btn btn-primary btn-lg w-full rounded-2xl">{{ _('Review the total') }} {{ icon('arrow-right', 'w-5 h-5 rtl:-scale-x-100') }}</button>
+            <a href="{{ url_for('customer.cart') }}" class="btn btn-ghost btn-sm w-full">{{ icon('arrow-left', 'w-4 h-4 rtl:-scale-x-100') }} {{ _('Back to cart') }}</a>
         </aside>
     </form>
 </div>

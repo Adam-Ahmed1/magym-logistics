@@ -2,41 +2,40 @@
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import admin_header %}
 
-{% block title %}Customer Blacklist | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Customer Blacklist | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
 
-    {{ admin_header('Customer blacklist', 'Manage blacklisted customers and restore their accounts.', 'ban', 'tone-rose') }}
+    {{ admin_header(_('Customer blacklist'), _('Manage blacklisted customers and restore their accounts.'), 'ban', 'tone-rose') }}
 
     <!-- Blacklist Customer Form -->
     <section class="panel panel-pad" data-reveal>
         <div class="mb-6">
-            <h2 class="section-title">Blacklist a customer</h2>
-            <p class="text-sm text-base-content/60 mt-1">Select a customer and provide a reason for blacklisting.</p>
+            <h2 class="section-title">{{ _('Blacklist a customer') }}</h2>
+            <p class="text-sm text-base-content/60 mt-1">{{ _('Select a customer and provide a reason for blacklisting.') }}</p>
         </div>
 
         <form method="POST" action="{{ url_for('admin.blacklist_customer') }}"
-              data-confirm="The customer will not be able to check out or place new orders until you lift the blacklist. Only you, the admin who blacklisted them, can lift it."
-              data-confirm-title="Blacklist this customer?" data-confirm-ok="Yes, blacklist">
+              data-confirm="{{ _('The customer will not be able to check out or place new orders until you lift the blacklist. Only you, the admin who blacklisted them, can lift it.') }}"
+              data-confirm-title="{{ _('Blacklist this customer?') }}" data-confirm-ok="{{ _('Yes, blacklist') }}">
             <div class="grid grid-cols-1 md:grid-cols-[1fr_1.4fr_auto] gap-4 items-end">
                 <label>
-                    <span class="field-label">Customer *</span>
+                    <span class="field-label">{{ _('Customer *') }}</span>
                     <select name="customer_id" required class="select select-bordered w-full">
-                        <option value="">Select a customer</option>
+                        <option value="">{{ _('Select a customer') }}</option>
                         {% for customer in customers %}
                             <option value="{{ customer.customer_id }}">
-                                {{ customer.first_name }} {{ customer.last_name }}
-                                (ID: {{ customer.customer_id }})
+                                {{ _('%(first_name)s %(last_name)s (ID: %(customer_id)s)', first_name=customer.first_name, last_name=customer.last_name, customer_id=customer.customer_id) }}
                             </option>
                         {% endfor %}
                     </select>
                 </label>
                 <label>
-                    <span class="field-label">Reason *</span>
-                    <input type="text" name="reason" maxlength="255" required class="input input-bordered w-full" placeholder="Enter reason for blacklisting">
+                    <span class="field-label">{{ _('Reason *') }}</span>
+                    <input type="text" name="reason" maxlength="255" required class="input input-bordered w-full" placeholder="{{ _('Enter reason for blacklisting') }}">
                 </label>
-                <button type="submit" class="btn btn-error">{{ icon('ban', 'w-4 h-4') }} Blacklist customer</button>
+                <button type="submit" class="btn btn-error">{{ icon('ban', 'w-4 h-4') }} {{ _('Blacklist customer') }}</button>
             </div>
         </form>
     </section>
@@ -45,22 +44,22 @@
     <section class="panel panel-pad" data-reveal>
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
             <div>
-                <h2 class="section-title">Blacklisted customers</h2>
-                <p class="text-sm text-base-content/60 mt-1">Customers whose accounts are currently blacklisted.</p>
+                <h2 class="section-title">{{ _('Blacklisted customers') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Customers whose accounts are currently blacklisted.') }}</p>
             </div>
-            <span class="chip chip-error !text-sm !py-1.5 !px-3"><span data-count>{{ blacklisted_customers|length }}</span> blacklisted</span>
+            <span class="chip chip-error !text-sm !py-1.5 !px-3"><span data-count>{{ blacklisted_customers|length }}</span> {{ _('blacklisted') }}</span>
         </div>
 
         <div class="overflow-x-auto -mx-2 px-2">
             <table class="table-pro">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Customer</th>
-                        <th>Username</th>
-                        <th>Reason</th>
-                        <th>Blacklisted by</th>
-                        <th>Action</th>
+                        <th>{{ _('ID') }}</th>
+                        <th>{{ _('Customer') }}</th>
+                        <th>{{ _('Username') }}</th>
+                        <th>{{ _('Reason') }}</th>
+                        <th>{{ _('Blacklisted by') }}</th>
+                        <th>{{ _('Action') }}</th>
                     </tr>
                 </thead>
                 <tbody data-stagger="60" data-delay="200">
@@ -77,21 +76,21 @@
                         <td class="max-w-xs whitespace-normal text-sm">{{ customer.reason }}</td>
                         <td>
                             {% if customer.admin_id == session.get('user_id') %}
-                                <span class="chip chip-primary">{{ icon('user', 'w-3.5 h-3.5') }}You</span>
+                                <span class="chip chip-primary">{{ icon('user', 'w-3.5 h-3.5') }}{{ _('You') }}</span>
                             {% else %}
-                                <span class="id-pill">Admin #{{ customer.admin_id }}</span>
+                                <span class="id-pill">{{ _('Admin #%(admin_id)s', admin_id=customer.admin_id) }}</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if customer.admin_id == session.get('user_id') %}
                                 <form method="POST"
                                       action="{{ url_for('admin.lift_customer_blacklist', customer_id=customer.customer_id) }}"
-                                      data-confirm="{{ customer.first_name }} {{ customer.last_name }}'s account will be restored and they can order again."
-                                      data-confirm-title="Restore this account?" data-confirm-ok="Yes, lift blacklist" data-confirm-tone="success">
-                                    <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('rotate-ccw', 'w-4 h-4') }} Lift blacklist</button>
+                                      data-confirm="{{ _("%(first_name)s %(last_name)s's account will be restored and they can order again.", first_name=customer.first_name, last_name=customer.last_name) }}"
+                                      data-confirm-title="{{ _('Restore this account?') }}" data-confirm-ok="{{ _('Yes, lift blacklist') }}" data-confirm-tone="success">
+                                    <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('rotate-ccw', 'w-4 h-4') }} {{ _('Lift blacklist') }}</button>
                                 </form>
                             {% else %}
-                                <span class="text-xs text-base-content/50 flex items-center gap-1.5">{{ icon('lock', 'w-3.5 h-3.5') }} Only the original admin can lift</span>
+                                <span class="text-xs text-base-content/50 flex items-center gap-1.5">{{ icon('lock', 'w-3.5 h-3.5') }} {{ _('Only the original admin can lift') }}</span>
                             {% endif %}
                         </td>
                     </tr>
@@ -100,8 +99,8 @@
                         <td colspan="6">
                             <div class="empty">
                                 <div class="empty-art">{{ icon('shield-check', 'w-9 h-9', 1.6) }}</div>
-                                <p class="font-display text-xl font-bold">No blacklisted customers</p>
-                                <p class="text-sm text-base-content/55 mt-1">All customer accounts are currently active.</p>
+                                <p class="font-display text-xl font-bold">{{ _('No blacklisted customers') }}</p>
+                                <p class="text-sm text-base-content/55 mt-1">{{ _('All customer accounts are currently active.') }}</p>
                             </div>
                         </td>
                     </tr>

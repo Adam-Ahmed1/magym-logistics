@@ -23,15 +23,37 @@
 
     window.MAGYM = window.MAGYM || {};
 
+    /* Text this script writes into the page, in the visitor's language. base.html puts the
+       translations in the #magym-text JSON block (JS_TEXT in i18n.py lists them); English pages have none.
+       t('%(n)s min', {n: 5}) works like _() in the templates, %% included. */
+    var textBlock = doc.getElementById('magym-text');
+    var TEXT = textBlock ? JSON.parse(textBlock.textContent) : {};
+    function t(s, vars) {
+        var r = TEXT[s] || s;
+        if (vars) r = r.replace(/%\((\w+)\)s/g, function (m, k) { return vars[k]; });
+        return r.replace(/%%/g, '%');
+    }
+    window.MAGYM.t = t;
+    var LOCALE = (doc.documentElement.lang || 'en') + '-u-nu-latn';   // dates in the page language, Western digits
+
     /* ------------------------------------------------------------------
        1. Theme toggle with a circular reveal from the button
        ------------------------------------------------------------------ */
+    // The button's label says what a click will do. Both labels come from base.html
+    // (data-day / data-night), where they're translated.
+    function updateThemeLabels(name) {
+        $$('[data-theme-label]').forEach(function (el) {
+            el.textContent = name === 'magym-night'
+                ? (el.getAttribute('data-day') || 'Switch to day mode')
+                : (el.getAttribute('data-night') || 'Switch to night mode');
+        });
+    }
+    // The theme was already picked before the first paint (base.html), so only the label needs it
+    updateThemeLabels(root.getAttribute('data-theme'));
     function applyTheme(name) {
         root.setAttribute('data-theme', name);
         store('magym-theme', name);
-        $$('[data-theme-label]').forEach(function (el) {
-            el.textContent = name === 'magym-night' ? 'Switch to day mode' : 'Switch to night mode';
-        });
+        updateThemeLabels(name);
     }
     /* Swap the colours in one step: without this, every element with a colour
        transition fades on its own, at its own speed, inside the reveal. */
@@ -260,16 +282,21 @@
                 data-confirm-ok="Yes, delete" data-confirm-tone="error">
        ------------------------------------------------------------------ */
     var confirmDialog = $('#confirm-dialog');
+    // Default title and OK text, as base.html wrote them (so in the visitor's language)
+    var confirmDefaults = confirmDialog ? {
+        title: $('[data-confirm-title]', confirmDialog).textContent,
+        ok: $('[data-confirm-ok]', confirmDialog).textContent
+    } : {};
     function askConfirm(form, onYes) {
         var message = form.getAttribute('data-confirm');
         if (!confirmDialog || typeof confirmDialog.showModal !== 'function') {
             if (window.confirm(message)) onYes();
             return;
         }
-        $('[data-confirm-title]', confirmDialog).textContent = form.getAttribute('data-confirm-title') || 'Are you sure?';
+        $('[data-confirm-title]', confirmDialog).textContent = form.getAttribute('data-confirm-title') || confirmDefaults.title;
         $('[data-confirm-message]', confirmDialog).textContent = message;
         var ok = $('[data-confirm-ok]', confirmDialog);
-        ok.textContent = form.getAttribute('data-confirm-ok') || 'Yes, continue';
+        ok.textContent = form.getAttribute('data-confirm-ok') || confirmDefaults.ok;
         var tone = form.getAttribute('data-confirm-tone') || 'error';
         ok.className = 'btn ' + (tone === 'success' ? 'btn-success' : tone === 'primary' ? 'btn-primary' : 'btn-error');
         var icon = $('.confirm-icon', confirmDialog);
@@ -486,7 +513,7 @@
        ------------------------------------------------------------------ */
     $$('[data-greeting]').forEach(function (el) {
         var h = new Date().getHours();
-        el.textContent = h < 5 ? 'Up late' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+        el.textContent = h < 5 ? t('Up late') : h < 12 ? t('Good morning') : h < 17 ? t('Good afternoon') : t('Good evening');
     });
 
     /* ------------------------------------------------------------------
@@ -503,10 +530,10 @@
             var digits = (num.value || '').replace(/\D/g, '').slice(0, 16);
             var padded = (digits + '••••••••••••••••').slice(0, 16);
             if (pNum) pNum.textContent = padded.replace(/(.{4})/g, '$1 ').trim();
-            if (pName) pName.textContent = (holder.value || '').trim().toUpperCase() || 'YOUR NAME';
+            if (pName) pName.textContent = (holder.value || '').trim().toUpperCase() || t('YOUR NAME');
             if (pExp) {
                 var v = exp.value; // yyyy-mm-dd
-                pExp.textContent = v ? v.slice(5, 7) + '/' + v.slice(2, 4) : 'MM/YY';
+                pExp.textContent = v ? v.slice(5, 7) + '/' + v.slice(2, 4) : t('MM/YY');
             }
             if (preview) preview.style.setProperty('--hue', 200 + (parseInt(digits.slice(0, 2) || '0', 10) * 3) % 160);
         }
@@ -536,13 +563,13 @@
             exp: $('[data-v-exp]'), who: $('[data-v-who]')
         };
         function vpaint() {
-            if (out.code) out.code.textContent = (code.value || 'PROMO').toUpperCase();
+            if (out.code) out.code.textContent = (code.value || t('PROMO')).toUpperCase();
             var a = parseFloat(amt.value);
             var pct = type.value === '1';
             if (out.amount) out.amount.textContent = isFinite(a) && a > 0 ? (pct ? (a % 1 ? a.toFixed(2) : a) : a.toFixed(2)) : '—';
-            if (out.unit) out.unit.textContent = type.value === '' ? 'off' : (pct ? '% off' : 'EGP off');
-            if (out.exp) out.exp.textContent = vexp.value ? new Date(vexp.value + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Pick a date';
-            if (out.who) out.who.textContent = cust.value ? cust.options[cust.selectedIndex].text.replace(/\s+/g, ' ').trim() : 'Choose a customer';
+            if (out.unit) out.unit.textContent = type.value === '' ? t('off') : (pct ? t('%% off') : t('EGP off'));
+            if (out.exp) out.exp.textContent = vexp.value ? new Date(vexp.value + 'T00:00:00').toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }) : t('Pick a date');
+            if (out.who) out.who.textContent = cust.value ? cust.options[cust.selectedIndex].text.replace(/\s+/g, ' ').trim() : t('Choose a customer');
         }
         [code, type, amt, vexp, cust].forEach(function (el) { if (el) { el.addEventListener('input', vpaint); el.addEventListener('change', vpaint); } });
         vpaint();
@@ -559,7 +586,7 @@
             var ok = fields.filter(function (f) { return f.value && f.checkValidity(); }).length;
             var pct = fields.length ? Math.round((ok / fields.length) * 100) : 0;
             if (bar) bar.style.width = pct + '%';
-            if (label) label.textContent = ok + ' of ' + fields.length + ' required fields';
+            if (label) label.textContent = t('%(ok)s of %(total)s required fields', { ok: ok, total: fields.length });
         }
         form.addEventListener('input', update);
         form.addEventListener('change', update);
@@ -588,7 +615,7 @@
         (function tick(now) {
             var p = ((now - startT) % cycle) / cycle;
             var ride = Math.min(1, p / 0.55);
-            eta.textContent = ride >= 1 ? 'Delivered' : Math.max(1, Math.round(14 * (1 - ride))) + ' min';
+            eta.textContent = ride >= 1 ? t('Delivered') : t('%(n)s min', { n: Math.max(1, Math.round(14 * (1 - ride))) });
             requestAnimationFrame(tick);
         })(startT);
     }

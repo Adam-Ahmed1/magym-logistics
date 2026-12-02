@@ -2,12 +2,12 @@
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import admin_header %}
 
-{% block title %}Admin Management | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Admin Management | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
 
-    {{ admin_header('Admin management', 'Create administrators and manage Zone Admin assignments.', 'users', 'tone-violet') }}
+    {{ admin_header(_('Admin management'), _('Create administrators and manage Zone Admin assignments.'), 'users', 'tone-violet') }}
 
     <div class="grid grid-cols-1 xl:grid-cols-[1.5fr_1fr] gap-6 items-start">
 
@@ -15,60 +15,60 @@
         <section class="panel panel-pad" data-reveal>
             <div class="mb-6">
                 <h2 class="section-title flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-xl grid place-items-center tone-violet">{{ icon('user-plus', 'w-5 h-5') }}</span> Create new admin
+                    <span class="w-10 h-10 rounded-xl grid place-items-center tone-violet">{{ icon('user-plus', 'w-5 h-5') }}</span> {{ _('Create new admin') }}
                 </h2>
-                <p class="text-sm text-base-content/60 mt-2">Add a new administrator to the platform.</p>
+                <p class="text-sm text-base-content/60 mt-2">{{ _('Add a new administrator to the platform.') }}</p>
             </div>
 
             <form method="POST" action="{{ url_for('admin.create_admin') }}">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4" data-stagger="40" data-delay="150">
                     <label>
-                        <span class="field-label">First name *</span>
-                        <input type="text" name="first_name" maxlength="30" required class="input input-bordered w-full" placeholder="First name">
+                        <span class="field-label">{{ _('First name *') }}</span>
+                        <input type="text" name="first_name" maxlength="30" required class="input input-bordered w-full" placeholder="{{ _('First name') }}">
                     </label>
                     <label>
-                        <span class="field-label">Middle name</span>
-                        <input type="text" name="middle_name" maxlength="30" class="input input-bordered w-full" placeholder="Middle name (optional)">
+                        <span class="field-label">{{ _('Middle name') }}</span>
+                        <input type="text" name="middle_name" maxlength="30" class="input input-bordered w-full" placeholder="{{ _('Middle name (optional)') }}">
                     </label>
                     <label>
-                        <span class="field-label">Last name *</span>
-                        <input type="text" name="last_name" maxlength="30" required class="input input-bordered w-full" placeholder="Last name">
+                        <span class="field-label">{{ _('Last name *') }}</span>
+                        <input type="text" name="last_name" maxlength="30" required class="input input-bordered w-full" placeholder="{{ _('Last name') }}">
                     </label>
                     <label>
-                        <span class="field-label">Username *</span>
-                        <input type="text" name="username" maxlength="30" required class="input input-bordered w-full" placeholder="Choose a username">
+                        <span class="field-label">{{ _('Username *') }}</span>
+                        <input type="text" name="username" maxlength="30" required class="input input-bordered w-full" placeholder="{{ _('Choose a username') }}">
                     </label>
                     <label>
-                        <span class="field-label">Password *</span>
-                        <input type="password" name="password" maxlength="30" required class="input input-bordered w-full" placeholder="Create a password" autocomplete="new-password">
+                        <span class="field-label">{{ _('Password *') }}</span>
+                        <input type="password" name="password" maxlength="30" required class="input input-bordered w-full" placeholder="{{ _('Create a password') }}" autocomplete="new-password">
                     </label>
                     <label>
-                        <span class="field-label">Email *</span>
-                        <input type="email" name="email" maxlength="100" required class="input input-bordered w-full" placeholder="example@email.com">
+                        <span class="field-label">{{ _('Email *') }}</span>
+                        <input type="email" name="email" maxlength="100" required class="input input-bordered w-full" placeholder="{{ _('example@email.com') }}">
                     </label>
                     <label>
-                        <span class="field-label">Phone number *</span>
-                        <input type="tel" name="phone" pattern="[0-9]{11}" maxlength="11" minlength="11" required class="input input-bordered w-full" placeholder="11-digit phone number" inputmode="numeric">
+                        <span class="field-label">{{ _('Phone number *') }}</span>
+                        <input type="tel" name="phone" pattern="[0-9]{11}" maxlength="11" minlength="11" required class="input input-bordered w-full" placeholder="{{ _('11-digit phone number') }}" inputmode="numeric">
                     </label>
                     <label>
-                        <span class="field-label">Date of birth</span>
+                        <span class="field-label">{{ _('Date of birth') }}</span>
                         <input type="date" name="dob" class="input input-bordered w-full">
                     </label>
                     <label>
-                        <span class="field-label">Admin role *</span>
+                        <span class="field-label">{{ _('Admin role *') }}</span>
                         <select name="role" id="adminRole" required class="select select-bordered w-full">
-                            <option value="">Select a role</option>
-                            <option value="Super Admin">Super Admin</option>
-                            <option value="Zone Admin">Zone Admin</option>
+                            <option value="">{{ _('Select a role') }}</option>
+                            <option value="Super Admin">{{ _('Super Admin') }}</option>
+                            <option value="Zone Admin">{{ _('Zone Admin') }}</option>
                         </select>
                     </label>
                     <div id="zoneField" class="hidden">
                         <label>
-                            <span class="field-label">Assigned zone *</span>
+                            <span class="field-label">{{ _('Assigned zone *') }}</span>
                             <select name="zone_id" id="adminZone" class="select select-bordered w-full">
-                                <option value="">Select a zone</option>
+                                <option value="">{{ _('Select a zone') }}</option>
                                 {% for zone in zones %}
-                                    <option value="{{ zone.zone_id }}">{{ zone.zone_name }}</option>
+                                    <option value="{{ zone.zone_id }}">{{ zone.zone_name | label }}</option>
                                 {% endfor %}
                             </select>
                         </label>
@@ -76,7 +76,7 @@
                 </div>
 
                 <div class="mt-7 flex justify-end">
-                    <button type="submit" class="btn btn-primary">{{ icon('user-plus', 'w-4 h-4') }} Create admin</button>
+                    <button type="submit" class="btn btn-primary">{{ icon('user-plus', 'w-4 h-4') }} {{ _('Create admin') }}</button>
                 </div>
             </form>
         </section>
@@ -85,38 +85,38 @@
         <section class="panel panel-pad xl:sticky xl:top-24" data-reveal>
             <div class="mb-6">
                 <h2 class="section-title flex items-center gap-3">
-                    <span class="w-10 h-10 rounded-xl grid place-items-center tone-teal">{{ icon('map', 'w-5 h-5') }}</span> Assign or move a Zone Admin
+                    <span class="w-10 h-10 rounded-xl grid place-items-center tone-teal">{{ icon('map', 'w-5 h-5') }}</span> {{ _('Assign or move a Zone Admin') }}
                 </h2>
-                <p class="text-sm text-base-content/60 mt-2">Change the assigned zone of an existing Zone Admin.</p>
+                <p class="text-sm text-base-content/60 mt-2">{{ _('Change the assigned zone of an existing Zone Admin.') }}</p>
             </div>
 
             <form method="POST" action="{{ url_for('admin.assign_admin_zone') }}" class="space-y-4">
                 <label class="block">
-                    <span class="field-label">Zone Admin *</span>
+                    <span class="field-label">{{ _('Zone Admin *') }}</span>
                     <select name="admin_id" required class="select select-bordered w-full">
-                        <option value="">Select an administrator</option>
+                        <option value="">{{ _('Select an administrator') }}</option>
                         {% for admin in zone_admins %}
-                            <option value="{{ admin.admin_id }}">{{ admin.first_name }} {{ admin.last_name }}, {{ admin.zone_name or 'No assigned zone' }}</option>
+                            <option value="{{ admin.admin_id }}">{{ admin.first_name }} {{ admin.last_name }}, {{ admin.zone_name | label if admin.zone_name else _('No assigned zone') }}</option>
                         {% endfor %}
                     </select>
                 </label>
                 <label class="block">
-                    <span class="field-label">New zone *</span>
+                    <span class="field-label">{{ _('New zone *') }}</span>
                     <select name="zone_id" required class="select select-bordered w-full">
-                        <option value="">Select a zone</option>
+                        <option value="">{{ _('Select a zone') }}</option>
                         {% for zone in zones %}
-                            <option value="{{ zone.zone_id }}">{{ zone.zone_name }}</option>
+                            <option value="{{ zone.zone_id }}">{{ zone.zone_name | label }}</option>
                         {% endfor %}
                     </select>
                 </label>
                 <div class="flex justify-end pt-2">
-                    <button type="submit" class="btn btn-secondary">{{ icon('navigation', 'w-4 h-4') }} Assign zone</button>
+                    <button type="submit" class="btn btn-secondary">{{ icon('navigation', 'w-4 h-4') }} {{ _('Assign zone') }}</button>
                 </div>
             </form>
 
             {% if zone_admins %}
             <div class="mt-7 pt-5 border-t border-dashed border-base-300">
-                <p class="text-xs font-semibold text-base-content/55 mb-3">Current Zone Admins</p>
+                <p class="text-xs font-semibold text-base-content/55 mb-3">{{ _('Current Zone Admins') }}</p>
                 <ul class="space-y-2" data-stagger="50">
                     {% for admin in zone_admins %}
                     <li class="flex items-center justify-between gap-3 text-sm">
@@ -124,7 +124,7 @@
                             <span class="w-7 h-7 rounded-full grid place-items-center text-[.65rem] font-extrabold bg-base-200 border border-base-300">{{ admin.first_name[:1] }}{{ admin.last_name[:1] }}</span>
                             {{ admin.first_name }} {{ admin.last_name }}
                         </span>
-                        {% if admin.zone_name %}<span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ admin.zone_name }}</span>{% else %}<span class="chip chip-warning">No zone</span>{% endif %}
+                        {% if admin.zone_name %}<span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ admin.zone_name | label }}</span>{% else %}<span class="chip chip-warning">{{ _('No zone') }}</span>{% endif %}
                     </li>
                     {% endfor %}
                 </ul>

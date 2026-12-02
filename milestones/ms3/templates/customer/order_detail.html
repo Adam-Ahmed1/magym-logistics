@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
-{% block title %}Order #{{ o.order_id }} | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Order #%(order_id)s | MAGYM Logistics', order_id=o.order_id) }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
 
 <div class="space-y-8">
 
-    <nav class="text-sm breadcrumbs py-0 -mt-2 text-base-content/60" aria-label="Breadcrumb">
+    <nav class="text-sm breadcrumbs py-0 -mt-2 text-base-content/60" aria-label="{{ _('Breadcrumb') }}">
         <ul>
-            <li><a href="{{ url_for('customer.orders') }}">My orders</a></li>
-            <li class="font-semibold text-base-content">Order #{{ o.order_id }}</li>
+            <li><a href="{{ url_for('customer.orders') }}">{{ _('My orders') }}</a></li>
+            <li class="font-semibold text-base-content">{{ _('Order #%(order_id)s', order_id=o.order_id) }}</li>
         </ul>
     </nav>
 
@@ -19,14 +19,14 @@
     <section class="panel panel-pad" data-reveal>
         <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-5">
             <div>
-                <h1 class="page-title flex flex-wrap items-center gap-4">Order #{{ o.order_id }} {{ ui.status_badge(o.status) }}</h1>
-                <p class="lede mt-2">Placed {{ o.order_date | dt }}, delivered in {{ o.zone_name }}</p>
+                <h1 class="page-title flex flex-wrap items-center gap-4">{{ _('Order #%(order_id)s', order_id=o.order_id) }} {{ ui.status_badge(o.status) }}</h1>
+                <p class="lede mt-2">{{ _('Placed %(order_date)s, delivered in %(zone_name)s', order_date=o.order_date | dt, zone_name=o.zone_name | label) }}</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 {% if o.can_cancel %}
-                    <button type="button" class="btn btn-outline btn-error" onclick="document.getElementById('cancel-dialog').showModal()">{{ icon('circle-x', 'w-4 h-4') }} Cancel order</button>
+                    <button type="button" class="btn btn-outline btn-error" onclick="document.getElementById('cancel-dialog').showModal()">{{ icon('circle-x', 'w-4 h-4') }} {{ _('Cancel order') }}</button>
                 {% endif %}
-                <button type="button" class="btn btn-primary" onclick="document.getElementById('reorder-dialog').showModal()">{{ icon('rotate-ccw', 'w-4 h-4') }} Reorder</button>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('reorder-dialog').showModal()">{{ icon('rotate-ccw', 'w-4 h-4') }} {{ _('Reorder') }}</button>
             </div>
         </div>
 
@@ -34,29 +34,29 @@
             <div class="inset-box p-4 flex items-center gap-4">
                 <span class="w-11 h-11 rounded-xl grid place-items-center tone-saffron">{{ icon('receipt', 'w-5 h-5') }}</span>
                 <div>
-                    <p class="text-xs font-semibold text-base-content/55">Total paid</p>
+                    <p class="text-xs font-semibold text-base-content/55">{{ _('Total paid') }}</p>
                     <p class="font-display text-2xl font-extrabold tracking-tight tabular" data-count>{{ o.total_amount | egp }}</p>
-                    <p class="text-xs text-base-content/55">{{ o.payment_method or '—' }}{% if o.discount_amount and o.discount_amount > 0 %}, voucher saved {{ o.discount_amount | egp }}{% endif %}</p>
+                    <p class="text-xs text-base-content/55">{{ o.payment_method | label if o.payment_method else '—' }}{% if o.discount_amount and o.discount_amount > 0 %}{{ _(', voucher saved %(discount_amount)s', discount_amount=o.discount_amount | egp) }}{% endif %}</p>
                 </div>
             </div>
             <div class="inset-box p-4 flex items-center gap-4">
                 <span class="w-11 h-11 rounded-xl grid place-items-center tone-teal">{{ icon('rotate-ccw', 'w-5 h-5') }}</span>
                 <div>
-                    <p class="text-xs font-semibold text-base-content/55">Refunded</p>
+                    <p class="text-xs font-semibold text-base-content/55">{{ _('Refunded') }}</p>
                     <p class="font-display text-2xl font-extrabold tracking-tight tabular">{{ (o.refunded_amount or 0) | egp }}</p>
-                    <p class="text-xs text-base-content/55">{{ 'to your wallet' if o.payment_method != 'Cash' else 'not collected (cash)' }}</p>
+                    <p class="text-xs text-base-content/55">{{ _('to your wallet') if o.payment_method != 'Cash' else _('not collected (cash)') }}</p>
                 </div>
             </div>
             <div class="inset-box p-4 flex items-center gap-4">
                 <span class="w-11 h-11 rounded-xl grid place-items-center tone-violet">{{ icon('timer' if o.eta else 'layers', 'w-5 h-5') }}</span>
                 <div>
-                    <p class="text-xs font-semibold text-base-content/55">{{ 'Estimated arrival' if o.eta else 'Parts' }}</p>
+                    <p class="text-xs font-semibold text-base-content/55">{{ _('Estimated arrival') if o.eta else _('Parts') }}</p>
                     {% if o.eta %}
                         <p class="font-display text-2xl font-extrabold tracking-tight tabular">{{ o.eta | dt('%I:%M %p') }}</p>
-                        <p class="text-xs text-base-content/55">{% if o.eta_minutes is not none and o.eta_minutes > 0 %}in about {{ o.eta_minutes }} min{% else %}any minute now{% endif %}</p>
+                        <p class="text-xs text-base-content/55">{% if o.eta_minutes is not none and o.eta_minutes > 0 %}{{ _('in about %(eta_minutes)s min', eta_minutes=o.eta_minutes) }}{% else %}{{ _('any minute now') }}{% endif %}</p>
                     {% else %}
                         <p class="font-display text-2xl font-extrabold tracking-tight">{{ o.number_of_suborders }}</p>
-                        <p class="text-xs text-base-content/55">one per business</p>
+                        <p class="text-xs text-base-content/55">{{ _('one per business') }}</p>
                     {% endif %}
                 </div>
             </div>
@@ -64,7 +64,7 @@
     </section>
 
     <!-- Parts: h_OrderSubOrders + estimate from ZoneDeliveryPerformance -->
-    <h2 class="section-title" data-reveal>Where each part is now</h2>
+    <h2 class="section-title" data-reveal>{{ _('Where each part is now') }}</h2>
 
     <div class="space-y-5" data-stagger="100">
     {% for p in o.parts %}
@@ -76,8 +76,8 @@
                     {{ ui.status_badge(p.status) }}
                 </h3>
                 <p class="text-sm text-base-content/60 mt-1 tabular">
-                    Items {{ p.total_price | egp }} + delivery {{ p.delivery_fee | egp }}
-                    {%- if p.rider_name %}, rider <strong class="text-base-content">{{ p.rider_name }}</strong>{% endif %}
+                    {{ _('Items %(total_price)s + delivery %(delivery_fee)s', total_price=p.total_price | egp, delivery_fee=p.delivery_fee | egp) }}
+                    {%- if p.rider_name %}{{ _(', rider') }} <strong class="text-base-content">{{ p.rider_name }}</strong>{% endif %}
                 </p>
             </div>
         </div>
@@ -90,50 +90,50 @@
 
             <!-- Submit_Feedback -->
             <div class="inset-box p-5">
-                <h4 class="font-bold mb-3 flex items-center gap-2">{{ icon('star', 'w-4 h-4') }} Review {{ p.business_name }}</h4>
+                <h4 class="font-bold mb-3 flex items-center gap-2">{{ icon('star', 'w-4 h-4') }} {{ _('Review %(business_name)s', business_name=p.business_name) }}</h4>
                 {% if p.has_feedback %}
-                    <p class="text-success text-sm font-semibold flex items-center gap-2">{{ icon('circle-check', 'w-4 h-4') }} You already reviewed this part. Thank you!</p>
+                    <p class="text-success text-sm font-semibold flex items-center gap-2">{{ icon('circle-check', 'w-4 h-4') }} {{ _('You already reviewed this part. Thank you!') }}</p>
                 {% else %}
                 <form method="post" action="{{ url_for('customer.submit_feedback', order_id=o.order_id, suborder_id=p.suborder_id) }}" class="space-y-3">
                     <div class="flex items-center gap-3">
-                        <span class="text-sm font-semibold">Your rating</span>
-                        <div class="rating rating-md star-pick" role="radiogroup" aria-label="Rating for {{ p.business_name }}">
+                        <span class="text-sm font-semibold">{{ _('Your rating') }}</span>
+                        <div class="rating rating-md star-pick" role="radiogroup" aria-label="{{ _('Rating for %(business_name)s', business_name=p.business_name) }}">
                             {% for i in range(1, 6) %}
-                            <input type="radio" name="rating" value="{{ i }}" class="mask mask-star-2 bg-warning" aria-label="{{ i }} star{{ 's' if i > 1 }}" {{ 'required' if i == 1 }} {{ 'checked' if i == 5 }}>
+                            <input type="radio" name="rating" value="{{ i }}" class="mask mask-star-2 bg-warning" aria-label="{{ ngettext('%(num)s star', '%(num)s stars', i) }}" {{ 'required' if i == 1 }} {{ 'checked' if i == 5 }}>
                             {% endfor %}
                         </div>
                     </div>
-                    <input type="text" name="headline" required maxlength="100" placeholder="Headline, e.g. Hot and on time" class="input input-bordered w-full">
-                    <textarea name="description" maxlength="500" rows="2" placeholder="Tell others more (optional, up to 500 characters)" class="textarea textarea-bordered w-full text-sm"></textarea>
-                    <button type="submit" class="btn btn-primary btn-sm">{{ icon('check', 'w-4 h-4') }} Post review</button>
+                    <input type="text" name="headline" required maxlength="100" placeholder="{{ _('Headline, e.g. Hot and on time') }}" class="input input-bordered w-full">
+                    <textarea name="description" maxlength="500" rows="2" placeholder="{{ _('Tell others more (optional, up to 500 characters)') }}" class="textarea textarea-bordered w-full text-sm"></textarea>
+                    <button type="submit" class="btn btn-primary btn-sm">{{ icon('check', 'w-4 h-4') }} {{ _('Post review') }}</button>
                 </form>
                 {% endif %}
             </div>
 
             <!-- Rate_Rider -->
             <div class="inset-box p-5">
-                <h4 class="font-bold mb-3 flex items-center gap-2">{{ icon('bike', 'w-4 h-4') }} Rate your rider</h4>
+                <h4 class="font-bold mb-3 flex items-center gap-2">{{ icon('bike', 'w-4 h-4') }} {{ _('Rate your rider') }}</h4>
                 {% if not p.delivery_id %}
-                    <p class="text-sm text-base-content/60">No rider was assigned to this part.</p>
+                    <p class="text-sm text-base-content/60">{{ _('No rider was assigned to this part.') }}</p>
                 {% elif p.rider_rating %}
-                    <p class="text-sm">You rated {{ p.rider_name or 'your rider' }}
+                    <p class="text-sm">{{ _('You rated %(rider)s', rider=p.rider_name or _('your rider')) }}
                         <span class="text-warning text-lg tracking-tight">{% for i in range(1, 6) %}{{ '★' if i <= p.rider_rating else '☆' }}{% endfor %}</span>
                     </p>
                 {% else %}
                 <form method="post" action="{{ url_for('customer.rate_rider', order_id=o.order_id, suborder_id=p.suborder_id) }}" class="space-y-3">
-                    <p class="text-sm text-base-content/60">How was {{ p.rider_name or 'your rider' }}?</p>
-                    <div class="rating rating-md star-pick" role="radiogroup" aria-label="Rider rating">
+                    <p class="text-sm text-base-content/60">{{ _('How was %(rider)s?', rider=p.rider_name or _('your rider')) }}</p>
+                    <div class="rating rating-md star-pick" role="radiogroup" aria-label="{{ _('Rider rating') }}">
                         {% for i in range(1, 6) %}
-                        <input type="radio" name="rider_rating" value="{{ i }}" class="mask mask-star-2 bg-warning" aria-label="{{ i }} star{{ 's' if i > 1 }}" {{ 'required' if i == 1 }} {{ 'checked' if i == 5 }}>
+                        <input type="radio" name="rider_rating" value="{{ i }}" class="mask mask-star-2 bg-warning" aria-label="{{ ngettext('%(num)s star', '%(num)s stars', i) }}" {{ 'required' if i == 1 }} {{ 'checked' if i == 5 }}>
                         {% endfor %}
                     </div>
-                    <div><button type="submit" class="btn btn-ghost btn-sm border border-base-300">Rate rider</button></div>
+                    <div><button type="submit" class="btn btn-ghost btn-sm border border-base-300">{{ _('Rate rider') }}</button></div>
                 </form>
                 {% endif %}
             </div>
         </div>
         {% elif p.is_active %}
-            <p class="text-xs text-base-content/50 flex items-center gap-2">{{ icon('info', 'w-3.5 h-3.5') }} You can review this part and rate the rider once it is delivered.</p>
+            <p class="text-xs text-base-content/50 flex items-center gap-2">{{ icon('info', 'w-3.5 h-3.5') }} {{ _('You can review this part and rate the rider once it is delivered.') }}</p>
         {% endif %}
     </article>
     {% endfor %}
@@ -145,27 +145,27 @@
 <dialog id="cancel-dialog" class="modal modal-bottom sm:modal-middle">
     <div class="modal-box p-7">
         <div class="confirm-icon mb-4">{{ icon('circle-x', 'w-6 h-6') }}</div>
-        <h3 class="font-display text-2xl font-bold tracking-tight">Cancel order #{{ o.order_id }}?</h3>
+        <h3 class="font-display text-2xl font-bold tracking-tight">{{ _('Cancel order #%(order_id)s?', order_id=o.order_id) }}</h3>
         <p class="py-3 text-base-content/75">
-            All {{ o.parts | selectattr('is_active') | list | length }} part(s) of this order that have not been picked up will be cancelled and the riders released.
+            {{ ngettext('The %(num)s part of this order that has not been picked up will be cancelled and its rider released.', 'All %(num)s parts of this order that have not been picked up will be cancelled and the riders released.', o.parts | selectattr('is_active') | list | length) }}
         </p>
         <div class="inset-box p-4">
             {% if o.payment_method == 'Cash' %}
-                You chose cash on delivery, so you will not pay the <strong class="tabular">{{ o.refund_if_cancelled | egp }}</strong>.
+                {{ _('You chose cash on delivery, so you will not pay the') }} <strong class="tabular">{{ o.refund_if_cancelled | egp }}</strong>.
             {% else %}
-                <strong class="tabular">{{ o.refund_if_cancelled | egp }}</strong> will be refunded to your wallet.
+                <strong class="tabular">{{ o.refund_if_cancelled | egp }}</strong> {{ _('will be refunded to your wallet.') }}
             {% endif %}
-            {% if o.discount_amount and o.discount_amount > 0 %}<br><span class="text-sm text-base-content/60">Your voucher will be returned so you can use it again.</span>{% endif %}
+            {% if o.discount_amount and o.discount_amount > 0 %}<br><span class="text-sm text-base-content/60">{{ _('Your voucher will be returned so you can use it again.') }}</span>{% endif %}
         </div>
-        <p class="text-sm text-error font-semibold mt-3 flex items-center gap-2">{{ icon('triangle-alert', 'w-4 h-4') }} This cannot be undone.</p>
+        <p class="text-sm text-error font-semibold mt-3 flex items-center gap-2">{{ icon('triangle-alert', 'w-4 h-4') }} {{ _('This cannot be undone.') }}</p>
         <div class="modal-action">
-            <form method="dialog"><button class="btn btn-ghost">Keep my order</button></form>
+            <form method="dialog"><button class="btn btn-ghost">{{ _('Keep my order') }}</button></form>
             <form method="post" action="{{ url_for('customer.cancel_order', order_id=o.order_id) }}">
-                <button type="submit" class="btn btn-error">Yes, cancel order</button>
+                <button type="submit" class="btn btn-error">{{ _('Yes, cancel order') }}</button>
             </form>
         </div>
     </div>
-    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    <form method="dialog" class="modal-backdrop"><button>{{ _('close') }}</button></form>
 </dialog>
 {% endif %}
 
@@ -173,35 +173,35 @@
 <dialog id="reorder-dialog" class="modal modal-bottom sm:modal-middle">
     <div class="modal-box p-7">
         <div class="w-12 h-12 rounded-2xl grid place-items-center tone-saffron mb-4">{{ icon('rotate-ccw', 'w-6 h-6') }}</div>
-        <h3 class="font-display text-2xl font-bold tracking-tight">Order #{{ o.order_id }} again</h3>
+        <h3 class="font-display text-2xl font-bold tracking-tight">{{ _('Order #%(order_id)s again', order_id=o.order_id) }}</h3>
         <p class="py-3 text-base-content/70">
-            We put the products that are still available into a new cart. The chosen address becomes your active address.
+            {{ _('We put the products that are still available into a new cart. The chosen address becomes your active address.') }}
         </p>
         {% if reorder_addresses %}
         <form method="post" action="{{ url_for('customer.reorder', order_id=o.order_id) }}" class="space-y-3">
             <label class="block">
-                <span class="field-label">Deliver to (addresses in {{ o.zone_name }})</span>
+                <span class="field-label">{{ _('Deliver to (addresses in %(zone_name)s)', zone_name=o.zone_name | label) }}</span>
                 <select name="address_id" required class="select select-bordered w-full">
                     {% for a in reorder_addresses %}
-                        <option value="{{ a.address_id }}" {{ 'selected' if loop.first }}>{{ a.description }}{{ ' (active)' if a.is_active }}</option>
+                        <option value="{{ a.address_id }}" {{ 'selected' if loop.first }}>{{ a.description }}{% if a.is_active %} {{ _('(active)') }}{% endif %}</option>
                     {% endfor %}
                 </select>
             </label>
             {% if other_zone_count %}
-                <p class="field-hint">{{ other_zone_count }} of your address(es) are in other zones. The businesses of this order only deliver in {{ o.zone_name }}.</p>
+                <p class="field-hint">{{ _('%(other_zone_count)s of your address(es) are in other zones. The businesses of this order only deliver in %(zone_name)s.', other_zone_count=other_zone_count, zone_name=o.zone_name | label) }}</p>
             {% endif %}
             <div class="modal-action">
-                <button type="button" class="btn btn-ghost" onclick="this.closest('dialog').close()">Not now</button>
-                <button type="submit" class="btn btn-primary">{{ icon('shopping-cart', 'w-4 h-4') }} Create the cart</button>
+                <button type="button" class="btn btn-ghost" onclick="this.closest('dialog').close()">{{ _('Not now') }}</button>
+                <button type="submit" class="btn btn-primary">{{ icon('shopping-cart', 'w-4 h-4') }} {{ _('Create the cart') }}</button>
             </div>
         </form>
         {% else %}
             <div role="alert" class="rounded-2xl border border-warning/50 bg-warning/10 p-4 text-sm">
-                You have no address in {{ o.zone_name }}, where the businesses of this order deliver. Add an address in {{ o.zone_name }} first{% if has_endpoint('customer.addresses') %} from <a class="font-bold underline" href="{{ url_for('customer.addresses') }}">your addresses</a>{% endif %}.
+                {{ _('You have no address in %(zone_name)s, where the businesses of this order deliver. Add an address in %(zone_name2)s first', zone_name=o.zone_name | label, zone_name2=o.zone_name | label) }}{% if has_endpoint('customer.addresses') %} {{ _('from') }} <a class="font-bold underline" href="{{ url_for('customer.addresses') }}">{{ _('your addresses') }}</a>{% endif %}.
             </div>
-            <div class="modal-action"><form method="dialog"><button class="btn">Close</button></form></div>
+            <div class="modal-action"><form method="dialog"><button class="btn">{{ _('Close') }}</button></form></div>
         {% endif %}
     </div>
-    <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    <form method="dialog" class="modal-backdrop"><button>{{ _('close') }}</button></form>
 </dialog>
 {% endblock %}

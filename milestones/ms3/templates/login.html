@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}Log in — {{ role_label }} | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Log in — %(role_label)s | MAGYM Logistics', role_label=role_label) }}{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto">
@@ -9,42 +9,42 @@
 
         <section class="p-7 sm:p-10 lg:p-14 flex flex-col justify-center">
             <!-- Switch portal -->
-            <nav class="role-tabs flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-base-200 w-fit mb-9" aria-label="Choose a portal">
-                {% for r, label in [('customer', 'Customer'), ('partner', 'Partner'), ('rider', 'Rider'), ('admin', 'Admin')] %}
+            <nav class="role-tabs flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-base-200 w-fit mb-9" aria-label="{{ _('Choose a portal') }}">
+                {% for r, label in [('customer', _('Customer')), ('partner', _('Partner')), ('rider', _('Rider')), ('admin', _('Admin'))] %}
                     <a href="{{ url_for('auth.login', role=r) }}"
                        class="px-3.5 py-1.5 rounded-xl text-sm font-bold {{ 'bg-base-100 shadow-sm text-base-content' if r == role else 'text-base-content/55 hover:text-base-content' }}"
                        {% if r == role %}aria-current="page"{% endif %}>{{ label }}</a>
                 {% endfor %}
             </nav>
 
-            <h1 class="page-title">{{ role_label }} login</h1>
-            <p class="lede mt-2">Welcome back. Use the username you registered with.</p>
+            <h1 class="page-title">{{ _('%(role_label)s login', role_label=role_label) }}</h1>
+            <p class="lede mt-2">{{ _('Welcome back. Use the username you registered with.') }}</p>
 
             <form method="POST" class="mt-8 space-y-4" data-stagger="70" data-delay="150">
                 <div class="float-field">
                     <input type="text" id="username" name="username" class="input input-bordered" placeholder=" " autocomplete="username" required autofocus />
-                    <label for="username">Username</label>
+                    <label for="username">{{ _('Username') }}</label>
                 </div>
                 <div class="float-field">
-                    <input type="password" id="password" name="password" class="input input-bordered pr-14" placeholder=" " autocomplete="current-password" required />
-                    <label for="password">Password</label>
-                    <button type="button" class="addon icon-btn w-10 h-10 border-0 bg-transparent" data-toggle-password="password" aria-label="Show password" aria-pressed="false">
+                    <input type="password" id="password" name="password" class="input input-bordered pe-14" placeholder=" " autocomplete="current-password" required />
+                    <label for="password">{{ _('Password') }}</label>
+                    <button type="button" class="addon icon-btn w-10 h-10 border-0 bg-transparent" data-toggle-password="password" aria-label="{{ _('Show password') }}" aria-pressed="false">
                         <span data-eye="show">{{ icon('eye', 'w-5 h-5') }}</span><span data-eye="hide" hidden>{{ icon('eye-off', 'w-5 h-5') }}</span>
                     </button>
                 </div>
                 <button type="submit" class="btn btn-primary btn-lg w-full rounded-2xl mt-2">
-                    {{ icon('log-in', 'w-5 h-5') }} Log in
+                    {{ icon('log-in', 'w-5 h-5 rtl:-scale-x-100') }} {{ _('Log in') }}
                 </button>
             </form>
 
             {% if role in ['customer', 'partner', 'rider'] %}
             <p class="mt-8 text-sm text-base-content/65" data-reveal>
-                New to MAGYM?
-                <a href="{{ url_for('auth.register', role=role) }}" class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4">Create a {{ role_label | lower }} account</a>
+                {{ _('New to MAGYM?') }}
+                <a href="{{ url_for('auth.register', role=role) }}" class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4">{{ _('Create a %(role_label)s account', role_label=role_label | lower) }}</a>
             </p>
             {% else %}
             <p class="mt-8 text-sm text-base-content/55 flex items-center gap-2" data-reveal>
-                {{ icon('lock', 'w-4 h-4') }} Admin accounts are created by a Super Admin.
+                {{ icon('lock', 'w-4 h-4') }} {{ _('Admin accounts are created by a Super Admin.') }}
             </p>
             {% endif %}
         </section>

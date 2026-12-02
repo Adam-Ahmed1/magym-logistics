@@ -1,5 +1,6 @@
 from flask import Flask, render_template
 from config import Config
+from i18n import init_i18n
 from landing_data import landing_data
 
 from auth import auth_bp
@@ -12,6 +13,9 @@ from blueprints.customer import customer_bp
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    # English / Egyptian Arabic: _() in templates, /lang/<code>, <html dir> (see i18n.py)
+    init_i18n(app)
 
     # Register authentication blueprint at root level (/login, /register, /logout)
     app.register_blueprint(auth_bp)

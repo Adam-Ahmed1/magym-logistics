@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}Review your order | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Review your order | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -11,16 +11,16 @@
     {% with current = 3, pay_url = back_url %}{% include 'customer/_checkout_steps.html' %}{% endwith %}
 
     <div data-reveal>
-        <h1 class="page-title">What you will pay, and why</h1>
-        <p class="lede mt-2">Delivering to <strong class="text-base-content">{{ profile.active_address }}</strong> ({{ profile.active_zone }}).</p>
+        <h1 class="page-title">{{ _('What you will pay, and why') }}</h1>
+        <p class="lede mt-2">{{ _('Delivering to') }} <strong class="text-base-content">{{ profile.active_address }}</strong> ({{ profile.active_zone | label }}).</p>
     </div>
 
     {% if problems %}
     <div role="alert" class="rounded-2xl border border-warning/50 bg-warning/10 p-5 flex gap-4" data-reveal>
         <span class="w-10 h-10 rounded-xl grid place-items-center bg-warning/25 flex-none">{{ icon('triangle-alert', 'w-5 h-5') }}</span>
         <div>
-            <p class="font-bold">This order will be refused until you fix these:</p>
-            <ul class="list-disc ml-5 mt-1 text-sm space-y-1">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+            <p class="font-bold">{{ _('This order will be refused until you fix these:') }}</p>
+            <ul class="list-disc ms-5 mt-1 text-sm space-y-1">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
         </div>
     </div>
     {% endif %}
@@ -28,16 +28,16 @@
     {% if wallet_short %}
     <div role="alert" class="rounded-2xl border border-error/40 bg-error/10 p-5 flex gap-4" data-reveal>
         <span class="w-10 h-10 rounded-xl grid place-items-center bg-error/20 text-error flex-none">{{ icon('wallet', 'w-5 h-5') }}</span>
-        <p>Your wallet has <strong class="tabular">{{ wallet | egp }}</strong>, which is not enough for <strong class="tabular">{{ bd.total | egp }}</strong>.
-            <a class="font-bold underline decoration-2 underline-offset-4" href="{{ url_for('customer.checkout', payment_method='Cash', voucher_id=voucher.voucher_id if voucher else '') }}">Choose Cash or Card</a>.</p>
+        <p>{{ _('Your wallet has') }} <strong class="tabular">{{ wallet | egp }}</strong>{{ _(', which is not enough for') }} <strong class="tabular">{{ bd.total | egp }}</strong>.
+            <a class="font-bold underline decoration-2 underline-offset-4" href="{{ url_for('customer.checkout', payment_method='Cash', voucher_id=voucher.voucher_id if voucher else '') }}">{{ _('Choose Cash or Card') }}</a>.</p>
     </div>
     {% endif %}
 
     <!-- 3.5.e: the total, built from each business, the delivery fees and the voucher -->
     <section class="receipt !pb-6" data-reveal="scale">
         <div class="flex items-center justify-between gap-3 pb-4 border-b-2 border-base-content">
-            <span class="flex items-center gap-2 font-display text-lg font-bold">{{ icon('receipt', 'w-5 h-5') }} Order breakdown</span>
-            <span class="text-xs font-semibold text-base-content/55">Amounts in EGP</span>
+            <span class="flex items-center gap-2 font-display text-lg font-bold">{{ icon('receipt', 'w-5 h-5') }} {{ _('Order breakdown') }}</span>
+            <span class="text-xs font-semibold text-base-content/55">{{ _('Amounts in EGP') }}</span>
         </div>
 
         <div data-stagger="70" data-delay="250">
@@ -49,48 +49,48 @@
                         {% for i in g['items'] %}{{ i.quantity }} × {{ i.product_name }} ({{ i.unit_price | egp }}){{ ', ' if not loop.last }}{% endfor %}
                     </p>
                 </div>
-                <p class="text-right tabular font-semibold whitespace-nowrap">{{ g.subtotal | egp }}</p>
-                <p class="text-sm text-base-content/60 pl-4 flex items-center gap-2">{{ icon('bike', 'w-4 h-4') }} Delivery from {{ g.business_name }}, {{ profile.active_zone }} delivery fee</p>
-                <p class="text-right tabular text-sm text-base-content/70 whitespace-nowrap">{{ bd.zone_fee | egp }}</p>
+                <p class="text-end tabular font-semibold whitespace-nowrap">{{ g.subtotal | egp }}</p>
+                <p class="text-sm text-base-content/60 ps-4 flex items-center gap-2">{{ icon('bike', 'w-4 h-4') }} {{ _('Delivery from %(business_name)s, %(active_zone)s delivery fee', business_name=g.business_name, active_zone=profile.active_zone | label) }}</p>
+                <p class="text-end tabular text-sm text-base-content/70 whitespace-nowrap">{{ bd.zone_fee | egp }}</p>
             </div>
         {% endfor %}
 
             <div class="receipt-row">
-                <div><p class="font-semibold">Items subtotal</p><p class="text-sm text-base-content/60">All products above</p></div>
-                <p class="text-right tabular whitespace-nowrap">{{ bd.items_subtotal | egp }}</p>
+                <div><p class="font-semibold">{{ _('Items subtotal') }}</p><p class="text-sm text-base-content/60">{{ _('All products above') }}</p></div>
+                <p class="text-end tabular whitespace-nowrap">{{ bd.items_subtotal | egp }}</p>
             </div>
             <div class="receipt-row">
-                <div><p class="font-semibold">Delivery fees</p><p class="text-sm text-base-content/60">{{ bd.business_count }} business{{ 'es' if bd.business_count != 1 }} × {{ bd.zone_fee | egp }}, each business delivers separately</p></div>
-                <p class="text-right tabular whitespace-nowrap">{{ bd.fees | egp }}</p>
+                <div><p class="font-semibold">{{ _('Delivery fees') }}</p><p class="text-sm text-base-content/60">{{ ngettext('%(num)s business × %(zone_fee)s, each business delivers separately', '%(num)s businesses × %(zone_fee)s, each business delivers separately', bd.business_count, zone_fee=bd.zone_fee | egp) }}</p></div>
+                <p class="text-end tabular whitespace-nowrap">{{ bd.fees | egp }}</p>
             </div>
             {% if voucher %}
             <div class="receipt-row text-success">
                 <div>
-                    <p class="font-semibold flex items-center gap-2">{{ icon('ticket', 'w-4 h-4') }} Voucher {{ voucher.promo_code }}</p>
+                    <p class="font-semibold flex items-center gap-2">{{ icon('ticket', 'w-4 h-4') }} {{ _('Voucher %(promo_code)s', promo_code=voucher.promo_code) }}</p>
                     <p class="text-sm opacity-80">
-                        {% if voucher.is_percentage %}{{ '%g' | format(voucher.amount | float) }}% of the items subtotal{% else %}{{ voucher.amount | egp }} off the items{% endif %}{% if bd.capped %} (capped at the items subtotal){% endif %}
+                        {% if voucher.is_percentage %}{{ _('%(value)s%% of the items subtotal', value='%g' | format(voucher.amount | float)) }}{% else %}{{ _('%(amount)s off the items', amount=voucher.amount | egp) }}{% endif %}{% if bd.capped %} {{ _('(capped at the items subtotal)') }}{% endif %}
                     </p>
                 </div>
-                <p class="text-right tabular font-semibold whitespace-nowrap">− {{ bd.discount | egp }}</p>
+                <p class="text-end tabular font-semibold whitespace-nowrap">− {{ bd.discount | egp }}</p>
             </div>
             {% endif %}
             <div class="receipt-row receipt-total items-end">
                 <div>
-                    <p class="font-display text-xl font-extrabold tracking-tight">Total to pay</p>
+                    <p class="font-display text-xl font-extrabold tracking-tight">{{ _('Total to pay') }}</p>
                     <p class="text-sm text-base-content/60 tabular">{{ bd.items_subtotal | egp }} + {{ bd.fees | egp }}{% if voucher %} − {{ bd.discount | egp }}{% endif %}</p>
                 </div>
-                <p class="text-right font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular whitespace-nowrap" data-count>{{ bd.total | egp }}</p>
+                <p class="text-end font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular whitespace-nowrap" data-count>{{ bd.total | egp }}</p>
             </div>
         </div>
 
         <div class="mt-4 inset-box px-4 py-3 text-sm text-base-content/75 flex items-start gap-3">
             <span class="mt-0.5">{{ icon('banknote' if method == 'Cash' else ('credit-card' if method == 'Card' else 'wallet'), 'w-4 h-4') }}</span>
             <p>
-                Paying with
-                {% if method == 'Cash' %}<strong>cash</strong> on delivery.
-                {% elif method == 'Card' %}<strong>your card ending in {{ card.last_four_digits }}</strong>.
-                {% else %}<strong>your wallet</strong>: {{ wallet | egp }} now, {{ (wallet - bd.total) | egp }} after this order.{% endif %}
-                {% if not voucher %}No voucher applied.{% endif %}
+                {{ _('Paying with') }}
+                {% if method == 'Cash' %}<strong>{{ _('cash') }}</strong> {{ _('on delivery.') }}
+                {% elif method == 'Card' %}<strong>{{ _('your card ending in %(last_four_digits)s', last_four_digits=card.last_four_digits) }}</strong>.
+                {% else %}<strong>{{ _('your wallet') }}</strong>{{ _(': %(wallet)s now, %(total)s after this order.', wallet=wallet | egp, total=(wallet - bd.total) | egp) }}{% endif %}
+                {% if not voucher %}{{ _('No voucher applied.') }}{% endif %}
             </p>
         </div>
     </section>
@@ -100,9 +100,9 @@
         <input type="hidden" name="payment_method" value="{{ method }}">
         <input type="hidden" name="card_id" value="{{ card.card_id if card else '' }}">
         <input type="hidden" name="voucher_id" value="{{ voucher.voucher_id if voucher else '' }}">
-        <a href="{{ back_url }}" class="btn btn-ghost btn-lg rounded-2xl border border-base-300">{{ icon('arrow-left', 'w-5 h-5') }} Change payment or voucher</a>
+        <a href="{{ back_url }}" class="btn btn-ghost btn-lg rounded-2xl border border-base-300">{{ icon('arrow-left', 'w-5 h-5 rtl:-scale-x-100') }} {{ _('Change payment or voucher') }}</a>
         <button type="submit" class="btn btn-primary btn-lg rounded-2xl px-8" {{ 'disabled' if wallet_short }} data-magnetic>
-            {{ icon('check', 'w-5 h-5', 2.6) }} <span>Place order <span class="opacity-60 mx-1">|</span> <span class="tabular">{{ bd.total | egp }}</span></span>
+            {{ icon('check', 'w-5 h-5', 2.6) }} <span>{{ _('Place order') }} <span class="opacity-60 mx-1">|</span> <span class="tabular">{{ bd.total | egp }}</span></span>
         </button>
     </form>
 </div>

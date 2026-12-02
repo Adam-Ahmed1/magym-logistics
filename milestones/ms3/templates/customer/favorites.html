@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
-{% block title %}Favorites | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Favorites | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -10,24 +10,24 @@
 <div class="space-y-10">
 
     <div data-reveal>
-        <h1 class="page-title">Favorites</h1>
-        <p class="lede mt-2">Tap the heart on any business or product to save it here, and tap it again to remove it.</p>
+        <h1 class="page-title">{{ _('Favorites') }}</h1>
+        <p class="lede mt-2">{{ _('Tap the heart on any business or product to save it here, and tap it again to remove it.') }}</p>
     </div>
 
     <!-- Recommended_Products -->
     <section class="ink-panel p-6 sm:p-8" data-reveal>
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
             <h2 class="font-display text-2xl font-bold tracking-tight flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl grid place-items-center bg-[#FFB703] text-[#0B2545]">{{ icon('sparkles', 'w-5 h-5') }}</span> Recommended for you
+                <span class="w-10 h-10 rounded-xl grid place-items-center bg-[#FFB703] text-[#0B2545]">{{ icon('sparkles', 'w-5 h-5') }}</span> {{ _('Recommended for you') }}
             </h2>
-            <span class="muted text-sm">From the categories you order most, in your active zone</span>
+            <span class="muted text-sm">{{ _('From the categories you order most, in your active zone') }}</span>
         </div>
         {% if recommended %}
             <div class="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2 -mx-1 px-1" style="scrollbar-width: thin" data-stagger="70" data-delay="200">
                 {% for r in recommended %}
                 <article class="snap-start flex-none w-60 rounded-[1.3rem] bg-white/[.06] border border-white/10 p-4 flex flex-col gap-2 hover:bg-white/[.1] transition-colors">
                     <div class="flex items-start justify-between gap-1">
-                        <span class="chip !bg-white/10 !border-white/15 !text-white/80">{{ r.category }}</span>
+                        <span class="chip !bg-white/10 !border-white/15 !text-white/80">{{ r.category | label }}</span>
                         {{ ui.fav_button('Product', r.product_id, r.product_name, r.product_id in favorite_product_ids, 'btn-xs') }}
                     </div>
                     <h3 class="font-bold text-lg leading-snug mt-1">{{ r.product_name }}</h3>
@@ -35,14 +35,14 @@
                     <div class="flex items-center justify-between mt-auto pt-3">
                         <span class="font-display text-xl font-extrabold tracking-tight tabular">{{ r.final_price | egp }}</span>
                         {% if r.business_id %}
-                            <a href="{{ url_for('customer.business_page', business_id=r.business_id) }}" class="btn btn-xs h-8 min-h-8 btn-primary">View {{ icon('chevron-right', 'w-3.5 h-3.5') }}</a>
+                            <a href="{{ url_for('customer.business_page', business_id=r.business_id) }}" class="btn btn-xs h-8 min-h-8 btn-primary">{{ _('View') }} {{ icon('chevron-right', 'w-3.5 h-3.5 rtl:-scale-x-100') }}</a>
                         {% endif %}
                     </div>
                 </article>
                 {% endfor %}
             </div>
         {% else %}
-            <p class="muted max-w-xl">No recommendations yet. Once you place an order, we suggest new products from the categories you like, in your active address's zone.</p>
+            <p class="muted max-w-xl">{{ _("No recommendations yet. Once you place an order, we suggest new products from the categories you like, in your active address's zone.") }}</p>
         {% endif %}
     </section>
 
@@ -52,7 +52,7 @@
         <section class="panel panel-pad" data-reveal>
             <h2 class="section-title mb-5 flex items-center gap-3">
                 <span class="w-10 h-10 rounded-xl grid place-items-center tone-rose">{{ icon('heart', 'w-5 h-5') }}</span>
-                Favorite products <span class="chip font-extrabold">{{ fav_products | length }}</span>
+                {{ _('Favorite products') }} <span class="chip font-extrabold">{{ fav_products | length }}</span>
             </h2>
             {% if fav_products %}
             <ul class="divide-y divide-base-300/70" data-stagger="60">
@@ -63,9 +63,9 @@
                         <p class="text-sm text-base-content/60 flex flex-wrap items-center gap-x-2">
                             {% if f.business_id %}<a class="hover:underline" href="{{ url_for('customer.business_page', business_id=f.business_id) }}">{{ f.business_name }}</a>{% else %}{{ f.business_name }}{% endif %}
                             {% if f.is_orderable %}
-                                <span class="chip chip-success !py-0.5">Available</span>
+                                <span class="chip chip-success !py-0.5">{{ _('Available') }}</span>
                             {% else %}
-                                <span class="chip chip-warning !py-0.5">Not available right now</span>
+                                <span class="chip chip-warning !py-0.5">{{ _('Not available right now') }}</span>
                             {% endif %}
                         </p>
                     </div>
@@ -76,7 +76,7 @@
             {% else %}
                 <div class="empty !py-8">
                     <div class="empty-art !w-16 !h-16 !rounded-2xl">{{ icon('heart', 'w-7 h-7', 1.6) }}</div>
-                    <p class="text-base-content/60">No favorite products yet. <a class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4" href="{{ url_for('customer.browse') }}">Browse businesses</a> and tap the heart on a product.</p>
+                    <p class="text-base-content/60">{{ _('No favorite products yet.') }} <a class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4" href="{{ url_for('customer.browse') }}">{{ _('Browse businesses') }}</a> {{ _('and tap the heart on a product.') }}</p>
                 </div>
             {% endif %}
         </section>
@@ -85,7 +85,7 @@
         <section class="panel panel-pad" data-reveal>
             <h2 class="section-title mb-5 flex items-center gap-3">
                 <span class="w-10 h-10 rounded-xl grid place-items-center tone-teal">{{ icon('store', 'w-5 h-5') }}</span>
-                Favorite businesses <span class="chip font-extrabold">{{ fav_businesses | length }}</span>
+                {{ _('Favorite businesses') }} <span class="chip font-extrabold">{{ fav_businesses | length }}</span>
             </h2>
             {% if fav_businesses %}
             <ul class="divide-y divide-base-300/70" data-stagger="60">
@@ -96,8 +96,8 @@
                         <div class="min-w-0">
                             <a class="font-bold hover:underline" href="{{ url_for('customer.business_page', business_id=f.business_id) }}">{{ f.business_name }}</a>
                             <p class="text-sm text-base-content/60 flex flex-wrap items-center gap-x-2">
-                                {{ f.zone_name }}
-                                {% if not f.is_orderable %}<span class="chip chip-warning !py-0.5">Not taking orders ({{ f.status | lower }})</span>{% endif %}
+                                {{ f.zone_name | label }}
+                                {% if not f.is_orderable %}<span class="chip chip-warning !py-0.5">{{ _('Not taking orders (%(status)s)', status=f.status | lower) }}</span>{% endif %}
                             </p>
                         </div>
                     </div>
@@ -108,7 +108,7 @@
             {% else %}
                 <div class="empty !py-8">
                     <div class="empty-art !w-16 !h-16 !rounded-2xl">{{ icon('store', 'w-7 h-7', 1.6) }}</div>
-                    <p class="text-base-content/60">No favorite businesses yet. Tap the heart on a business to save it.</p>
+                    <p class="text-base-content/60">{{ _('No favorite businesses yet. Tap the heart on a business to save it.') }}</p>
                 </div>
             {% endif %}
         </section>

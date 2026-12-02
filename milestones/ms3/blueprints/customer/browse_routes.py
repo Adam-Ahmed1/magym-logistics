@@ -22,8 +22,10 @@ from flask import (current_app, flash, redirect, render_template, request,
 import db
 import error_codes
 from auth import login_required, role_required
+from i18n import fmt_dt, label, money
 
 from . import customer_bp
+from flask_babel import gettext as _, lazy_gettext as _l, ngettext
 
 
 # ==================================================
@@ -34,10 +36,10 @@ from . import customer_bp
 PART_STEPS = ['Placed', 'Assigned', 'Picked Up', 'Delivered']
 
 STEP_LABELS = {
-    'Placed': 'Order placed',
-    'Assigned': 'Rider assigned',
-    'Picked Up': 'On the way',
-    'Delivered': 'Delivered',
+    'Placed': _l('Order placed'),
+    'Assigned': _l('Rider assigned'),
+    'Picked Up': _l('On the way'),
+    'Delivered': _l('Delivered'),
 }
 
 # Used when a zone has no finished deliveries yet to learn from.
@@ -125,28 +127,23 @@ def _inject_template_helpers():
 
 @customer_bp.app_template_filter('egp')
 def _egp_filter(value):
-    try:
-        return f"EGP {float(value or 0):,.2f}"
-    except (TypeError, ValueError):
-        return f"EGP {value}"
+    """EGP 1,250.00, or 1,250.00 ج.م in Arabic (i18n.money)."""
+    return money(value)
 
 
 @customer_bp.app_template_filter('dt')
 def _dt_filter(value, fmt='%d %b %Y, %I:%M %p'):
-    if not value:
-        return '—'
-    if isinstance(value, str):
-        return value
-    return value.strftime(fmt)
+    """A date / time in the visitor's language: {{ d | dt('%d %b %Y') }} (i18n.fmt_dt)."""
+    return fmt_dt(value, fmt)
 
 
 @customer_bp.app_template_filter('hm')
 def _hm_filter(value):
-    """Format a TIME / datetime as 09:30 AM."""
+    """Format a TIME / datetime as 09:30 AM (09:30 م in Arabic)."""
     if value is None:
         return '—'
     if hasattr(value, 'strftime'):
-        return value.strftime('%I:%M %p')
+        return fmt_dt(value, '%I:%M %p')
     return str(value)[:5]
 
 
@@ -176,8 +173,8 @@ def _annotate_part(part, order, zone_row, now):
     """
     p = dict(part)
     status = p.get('status')
-    business = p.get('business_name') or 'the business'
-    zone_name = order.get('zone_name')
+    business = p.get('business_name') or _('the business')
+    zone_name = label(order.get('zone_name'))
     expected = int(p.get('expected_delivery_time') or 30)
 
     ride = None
@@ -199,31 +196,33 @@ def _annotate_part(part, order, zone_row, now):
     if status in ('Placed', 'Assigned') and start:
         if ride is not None:
             total = max(expected, ride + MIN_PREP_MINUTES)
-            p['eta_basis'] = (
-                f"{business} promises about {expected} min, and riders in {zone_name} "
-                f"take {ride:.0f} min on average from pickup to your door "
-                f"({ride_count} past deliver{'y' if ride_count == 1 else 'ies'})."
-            )
+            p['eta_basis'] = ngettext(
+                '%(business)s promises about %(expected)s min, and riders in %(zone)s take %(ride)s min '
+                'on average from pickup to your door (%(num)s past delivery).',
+                '%(business)s promises about %(expected)s min, and riders in %(zone)s take %(ride)s min '
+                'on average from pickup to your door (%(num)s past deliveries).',
+                ride_count, business=business, expected=expected, zone=zone_name, ride=f"{ride:.0f}")
         else:
             total = expected
-            p['eta_basis'] = (
-                f"Based on {business}'s expected delivery time of {expected} min "
-                f"(no finished deliveries in {zone_name} yet to compare with)."
-            )
+            p['eta_basis'] = _(
+                "Based on %(business)s's expected delivery time of %(expected)s min "
+                "(no finished deliveries in %(zone)s yet to compare with).",
+                business=business, expected=expected, zone=zone_name)
         p['eta'] = start + timedelta(minutes=total)
 
     elif status == 'Picked Up':
         picked = p.get('picked_up_at') or start
         if ride is not None and picked:
             p['eta'] = picked + timedelta(minutes=ride)
-            p['eta_basis'] = (
-                f"Your rider picked it up at {picked.strftime('%I:%M %p')}; riders in {zone_name} "
-                f"take {ride:.0f} min on average from pickup to door."
-            )
+            p['eta_basis'] = _(
+                'Your rider picked it up at %(picked)s; riders in %(zone)s take %(ride)s min on average '
+                'from pickup to door.',
+                picked=fmt_dt(picked, '%I:%M %p'), zone=zone_name, ride=f"{ride:.0f}")
         elif start:
             p['eta'] = max(start + timedelta(minutes=expected),
                            (picked or start) + timedelta(minutes=MIN_PREP_MINUTES))
-            p['eta_basis'] = f"Based on {business}'s expected delivery time of {expected} min."
+            p['eta_basis'] = _("Based on %(business)s's expected delivery time of %(expected)s min.",
+                                business=business, expected=expected)
 
     elif status == 'Delivered' and p.get('delivered_at') and start:
         p['actual_minutes'] = max(0, round((p['delivered_at'] - start).total_seconds() / 60))
@@ -288,18 +287,17 @@ def browse():
         favorite_ids = _favorite_business_ids(customer_id)
     except Exception as e:
         print(f"Error loading browse page: {e}")
-        flash("We could not load the businesses right now. Please try again in a moment.", "error")
+        flash(_("We could not load the businesses right now. Please try again in a moment."), "error")
 
     has_address = bool(profile and profile.get('active_address_id'))
 
     if keyword or category:
         if not has_address:
-            flash("Add a delivery address and make it active first, so we can show the "
-                  "businesses that deliver to you.", "error")
+            flash(_("Add a delivery address and make it active first, so we can show the businesses that deliver to you."), "error")
         elif keyword:
             mode = 'search'
             if len(keyword) > 100:
-                flash("Your search is too long. Use at most 100 characters.", "error")
+                flash(_("Your search is too long. Use at most 100 characters."), "error")
             else:
                 try:
                     results = db.query_all(
@@ -318,12 +316,12 @@ def browse():
                     )
                 except Exception as e:
                     print(f"Error in Search_Platform: {e}")
-                    flash("The search could not be completed. Please try again.", "error")
+                    flash(_("The search could not be completed. Please try again."), "error")
         else:
             mode = 'category'
             known = {c['category'] for c in categories}
             if category not in known:
-                flash("Choose a category from the list.", "error")
+                flash(_("Choose a category from the list."), "error")
             else:
                 try:
                     results = db.query_all(
@@ -345,7 +343,7 @@ def browse():
                     )
                 except Exception as e:
                     print(f"Error in Nearby_Businesses_By_Category: {e}")
-                    flash("We could not load that category. Please try again.", "error")
+                    flash(_("We could not load that category. Please try again."), "error")
 
     return render_template(
         'customer/browse.html',
@@ -369,7 +367,7 @@ def business_page(business_id):
     try:
         details_rows = db.call_tvf('h_BusinessDetails', [business_id])
         if not details_rows:
-            flash("We could not find that business. It may have been removed.", "error")
+            flash(_("We could not find that business. It may have been removed."), "error")
             return redirect(url_for('customer.browse'))
         details = details_rows[0]
 
@@ -384,7 +382,7 @@ def business_page(business_id):
         favorite_products = _favorite_product_ids(customer_id)
     except Exception as e:
         print(f"Error loading business page: {e}")
-        flash("We could not open this business right now. Please try again.", "error")
+        flash(_("We could not open this business right now. Please try again."), "error")
         return redirect(url_for('customer.browse'))
 
     # Group the products by category for an easy-to-scan menu.
@@ -433,7 +431,7 @@ def favorites():
         fav_businesses.sort(key=lambda r: (not r['is_orderable'], r['business_name']))
     except Exception as e:
         print(f"Error loading favorites: {e}")
-        flash("We could not load your favorites right now. Please try again.", "error")
+        flash(_("We could not load your favorites right now. Please try again."), "error")
 
     favorite_product_ids = {r['product_id'] for r in fav_products}
 
@@ -453,10 +451,10 @@ def toggle_favorite():
     customer_id = _cid()
     item_type = request.form.get('item_type', '').strip()
     item_id = _int(request.form.get('item_id'))
-    item_name = (request.form.get('item_name') or '').strip()[:100] or 'This item'
+    item_name = (request.form.get('item_name') or '').strip()[:100] or _('This item')
 
     if item_type not in ('Business', 'Product') or item_id is None:
-        flash("Choose a business or a product to add to your favorites.", "error")
+        flash(_("Choose a business or a product to add to your favorites."), "error")
         return _safe_next('customer.favorites')
 
     try:
@@ -472,13 +470,13 @@ def toggle_favorite():
 
     if rc == 0:
         if was_favorite:
-            flash(f"{item_name} was removed from your favorites.", "success")
+            flash(_("%(item_name)s was removed from your favorites.", item_name=item_name), "success")
         else:
-            flash(f"{item_name} was added to your favorites.", "success")
+            flash(_("%(item_name)s was added to your favorites.", item_name=item_name), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: f"We could not find this {item_type.lower()}. It may have been removed. Refresh the page and try again.",
-            -3: "Only signed-in customers can keep favorites. Log in again and retry.",
+            -1: _("We could not find this %(lower)s. It may have been removed. Refresh the page and try again.", lower=item_type.lower()),
+            -3: _("Only signed-in customers can keep favorites. Log in again and retry."),
         }) if rc is not None else "Your favorites could not be updated. Please try again.", "error")
 
     return _safe_next('customer.favorites')
@@ -507,7 +505,7 @@ def orders():
             (on_the_way if summary['is_on_the_way'] else past).append(summary)
     except Exception as e:
         print(f"Error loading order history: {e}")
-        flash("We could not load your orders right now. Please try again.", "error")
+        flash(_("We could not load your orders right now. Please try again."), "error")
 
     return render_template(
         'customer/orders.html',
@@ -527,14 +525,14 @@ def order_detail(order_id):
     try:
         order = _my_order(customer_id, order_id)
         if not order:
-            flash("We could not find that order in your account.", "error")
+            flash(_("We could not find that order in your account."), "error")
             return redirect(url_for('customer.orders'))
 
         summary = _summarise_order(order, _load_parts(order, _zone_performance(), now))
         addresses = db.call_tvf('h_MyAddresses', [customer_id])
     except Exception as e:
         print(f"Error loading order {order_id}: {e}")
-        flash("We could not open this order right now. Please try again.", "error")
+        flash(_("We could not open this order right now. Please try again."), "error")
         return redirect(url_for('customer.orders'))
 
     same_zone_addresses = [a for a in addresses if a['zone_name'] == order['zone_name']]
@@ -561,7 +559,7 @@ def cancel_order(order_id):
 
     order = _my_order(customer_id, order_id)
     if not order:
-        flash("We could not find that order in your account.", "error")
+        flash(_("We could not find that order in your account."), "error")
         return redirect(url_for('customer.orders'))
 
     refunded_before = _money(order.get('refunded_amount'))
@@ -576,24 +574,21 @@ def cancel_order(order_id):
         after = _my_order(customer_id, order_id) or order
         refunded_now = _money(after.get('refunded_amount')) - refunded_before
         if after.get('payment_method') == 'Cash':
-            flash(f"Order #{order_id} was cancelled. You chose cash on delivery, so you will not "
-                  f"pay the {_egp_filter(refunded_now)}.", "success")
+            flash(_("Order #%(order_id)s was cancelled. You chose cash on delivery, so you will not pay the %(refunded_now)s.", order_id=order_id, refunded_now=_egp_filter(refunded_now)), "success")
         elif refunded_now > 0:
-            flash(f"Order #{order_id} was cancelled and {_egp_filter(refunded_now)} was refunded "
-                  f"to your wallet.", "success")
+            flash(_("Order #%(order_id)s was cancelled and %(refunded_now)s was refunded to your wallet.", order_id=order_id, refunded_now=_egp_filter(refunded_now)), "success")
         else:
-            flash(f"Order #{order_id} was cancelled.", "success")
+            flash(_("Order #%(order_id)s was cancelled.", order_id=order_id), "success")
     elif rc == -4:
         if order.get('status') == 'Cancelled':
-            flash(f"Order #{order_id} is already cancelled.", "error")
+            flash(_("Order #%(order_id)s is already cancelled.", order_id=order_id), "error")
         else:
-            flash(f"Order #{order_id} cannot be cancelled because a part of it was already picked up "
-                  f"or delivered. You can still leave feedback once it arrives.", "error")
+            flash(_("Order #%(order_id)s cannot be cancelled because a part of it was already picked up or delivered. You can still leave feedback once it arrives.", order_id=order_id), "error")
     elif rc is None:
-        flash("The order could not be cancelled right now. Please try again.", "error")
+        flash(_("The order could not be cancelled right now. Please try again."), "error")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "We could not find that order. Refresh the page and try again.",
+            -1: _("We could not find that order. Refresh the page and try again."),
         }), "error")
 
     return redirect(url_for('customer.order_detail', order_id=order_id))
@@ -607,18 +602,18 @@ def reorder(order_id):
 
     order = _my_order(customer_id, order_id)
     if not order:
-        flash("We could not find that order in your account.", "error")
+        flash(_("We could not find that order in your account."), "error")
         return redirect(url_for('customer.orders'))
 
     address_id = _int(request.form.get('address_id'))
     if address_id is None:
-        flash("Choose the address to deliver the new order to.", "error")
+        flash(_("Choose the address to deliver the new order to."), "error")
         return redirect(url_for('customer.order_detail', order_id=order_id))
 
     addresses = {a['address_id']: a for a in db.call_tvf('h_MyAddresses', [customer_id])}
     address = addresses.get(address_id)
     if not address:
-        flash("Choose one of your own addresses from the list.", "error")
+        flash(_("Choose one of your own addresses from the list."), "error")
         return redirect(url_for('customer.order_detail', order_id=order_id))
 
     try:
@@ -628,22 +623,17 @@ def reorder(order_id):
         rc = None
 
     if rc == 0:
-        flash(f"The available products of order #{order_id} are now in a new cart for "
-              f"\"{address['description']}\", which is now your active address. "
-              f"Review the cart and check out.", "success")
+        flash(_('The available products of order #%(order_id)s are now in a new cart for "%(description)s", which is now your active address. Review the cart and check out.', order_id=order_id, description=address['description']), "success")
         if 'customer.cart' in current_app.view_functions:
             return redirect(url_for('customer.cart'))
         return redirect(url_for('customer.order_detail', order_id=order_id))
 
     flash(error_codes.get_message(rc, {
-        -1: "We could not find that order. Refresh the page and try again.",
-        -2: f"You already have an open cart for \"{address['description']}\". Check out that cart "
-            f"first, or reorder to another address in {order['zone_name']}.",
-        -3: "Your account is blacklisted, so you cannot place new orders. Contact support.",
-        -5: f"This order was delivered in {order['zone_name']}, but \"{address['description']}\" is in "
-            f"{address['zone_name']}. Choose an address in {order['zone_name']}.",
-        -9: "None of the products from this order can be ordered right now (they are unavailable "
-            "or the business is not taking orders). Browse for something else instead.",
+        -1: _("We could not find that order. Refresh the page and try again."),
+        -2: _('You already have an open cart for "%(description)s". Check out that cart first, or reorder to another address in %(zone_name)s.', description=address['description'], zone_name=order['zone_name']),
+        -3: _("Your account is blacklisted, so you cannot place new orders. Contact support."),
+        -5: _('This order was delivered in %(zone_name)s, but "%(description)s" is in %(zone_name2)s. Choose an address in %(zone_name3)s.', zone_name=order['zone_name'], description=address['description'], zone_name2=address['zone_name'], zone_name3=order['zone_name']),
+        -9: _("None of the products from this order can be ordered right now (they are unavailable or the business is not taking orders). Browse for something else instead."),
     }) if rc is not None else "The order could not be repeated right now. Please try again.", "error")
 
     return redirect(url_for('customer.order_detail', order_id=order_id))
@@ -671,7 +661,7 @@ def submit_feedback(order_id, suborder_id):
 
     part = _my_part(customer_id, order_id, suborder_id)
     if not part:
-        flash("We could not find that part of your order.", "error")
+        flash(_("We could not find that part of your order."), "error")
         return redirect(url_for('customer.orders'))
 
     headline = request.form.get('headline', '').strip()
@@ -679,16 +669,16 @@ def submit_feedback(order_id, suborder_id):
     rating = _int(request.form.get('rating'))
 
     if not headline:
-        flash("Write a short headline for your review.", "error")
+        flash(_("Write a short headline for your review."), "error")
         return back
     if len(headline) > 100:
-        flash("The headline can have at most 100 characters. Shorten it and try again.", "error")
+        flash(_("The headline can have at most 100 characters. Shorten it and try again."), "error")
         return back
     if description and len(description) > 500:
-        flash("The review can have at most 500 characters. Shorten it and try again.", "error")
+        flash(_("The review can have at most 500 characters. Shorten it and try again."), "error")
         return back
     if rating is None or not 1 <= rating <= 5:
-        flash("Pick a rating from 1 to 5 stars.", "error")
+        flash(_("Pick a rating from 1 to 5 stars."), "error")
         return back
 
     try:
@@ -698,12 +688,12 @@ def submit_feedback(order_id, suborder_id):
         rc = None
 
     if rc == 0:
-        flash(f"Thank you! Your {rating}-star review of {part['business_name']} was posted.", "success")
+        flash(_("Thank you! Your %(rating)s-star review of %(business_name)s was posted.", rating=rating, business_name=part['business_name']), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "Your review is missing a headline or a rating. Fill them in and try again.",
-            -2: f"You already reviewed the {part['business_name']} part of this order.",
-            -4: f"You can review {part['business_name']} once this part of the order is delivered.",
+            -1: _("Your review is missing a headline or a rating. Fill them in and try again."),
+            -2: _("You already reviewed the %(business_name)s part of this order.", business_name=part['business_name']),
+            -4: _("You can review %(business_name)s once this part of the order is delivered.", business_name=part['business_name']),
         }) if rc is not None else "Your review could not be saved right now. Please try again.", "error")
 
     return back
@@ -718,12 +708,12 @@ def rate_rider(order_id, suborder_id):
 
     part = _my_part(customer_id, order_id, suborder_id)
     if not part:
-        flash("We could not find that part of your order.", "error")
+        flash(_("We could not find that part of your order."), "error")
         return redirect(url_for('customer.orders'))
 
     rating = _int(request.form.get('rider_rating'))
     if rating is None or not 1 <= rating <= 5:
-        flash("Pick a rider rating from 1 to 5 stars.", "error")
+        flash(_("Pick a rider rating from 1 to 5 stars."), "error")
         return back
 
     try:
@@ -732,14 +722,14 @@ def rate_rider(order_id, suborder_id):
         print(f"Error in Rate_Rider: {e}")
         rc = None
 
-    rider = part.get('rider_name') or 'your rider'
+    rider = part.get('rider_name') or _('your rider')
     if rc == 0:
-        flash(f"Thanks! You rated {rider} {rating} out of 5.", "success")
+        flash(_("Thanks! You rated %(rider)s %(rating)s out of 5.", rider=rider, rating=rating), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "Pick a rider rating from 1 to 5 stars.",
-            -2: f"You already rated {rider} for this delivery.",
-            -4: "You can rate the rider once this part of the order is delivered.",
+            -1: _("Pick a rider rating from 1 to 5 stars."),
+            -2: _("You already rated %(rider)s for this delivery.", rider=rider),
+            -4: _("You can rate the rider once this part of the order is delivered."),
         }) if rc is not None else "Your rating could not be saved right now. Please try again.", "error")
 
     return back

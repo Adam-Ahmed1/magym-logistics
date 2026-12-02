@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
-{% block title %}Browse | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Browse | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% set hues = [32, 12, 172, 205, 262, 338, 150, 45, 290] %}
@@ -12,15 +12,15 @@
     <section class="panel panel-pad relative overflow-hidden" data-reveal>
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3 mb-7">
             <div>
-                <h1 class="page-title">Find a business</h1>
+                <h1 class="page-title">{{ _('Find a business') }}</h1>
                 <p class="lede mt-2">
                     {% if has_address %}
-                        Delivering to <strong class="text-base-content">{{ profile.active_address }}</strong>
-                        <span class="chip ml-1 align-middle">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ profile.active_zone }}</span>
+                        {{ _('Delivering to') }} <strong class="text-base-content">{{ profile.active_address }}</strong>
+                        <span class="chip ms-1 align-middle">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ profile.active_zone | label }}</span>
                     {% else %}
-                        You have no active delivery address yet.
-                        {% if has_endpoint('customer.addresses') %}<a class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4" href="{{ url_for('customer.addresses') }}">Add one</a>{% else %}Add one from your account{% endif %}
-                        to see who delivers to you.
+                        {{ _('You have no active delivery address yet.') }}
+                        {% if has_endpoint('customer.addresses') %}<a class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4" href="{{ url_for('customer.addresses') }}">{{ _('Add one') }}</a>{% else %}{{ _('Add one from your account') }}{% endif %}
+                        {{ _('to see who delivers to you.') }}
                     {% endif %}
                 </p>
             </div>
@@ -29,32 +29,32 @@
         <div class="grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-5">
             <!-- Search by name: Search_Platform -->
             <form method="get" action="{{ url_for('customer.browse') }}" class="space-y-2" data-no-loading>
-                <label for="q" class="field-label">Search by business name</label>
+                <label for="q" class="field-label">{{ _('Search by business name') }}</label>
                 <div class="relative">
-                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-base-content/45 pointer-events-none">{{ icon('search', 'w-5 h-5') }}</span>
+                    <span class="absolute start-4 top-1/2 -translate-y-1/2 text-base-content/45 pointer-events-none">{{ icon('search', 'w-5 h-5') }}</span>
                     <input id="q" name="q" type="search" value="{{ keyword }}" required maxlength="100"
-                           placeholder="Pizza, pharmacy, koshary…" data-hotkey-search
-                           class="input input-bordered w-full h-14 pl-12 pr-32 rounded-2xl text-base font-semibold" {{ 'disabled' if not has_address }}>
-                    <button type="submit" class="btn btn-primary absolute right-1.5 top-1.5 h-11 min-h-11 rounded-xl" {{ 'disabled' if not has_address }}>Search</button>
+                           placeholder="{{ _('Pizza, pharmacy, koshary…') }}" data-hotkey-search
+                           class="input input-bordered w-full h-14 ps-12 pe-32 rounded-2xl text-base font-semibold" {{ 'disabled' if not has_address }}>
+                    <button type="submit" class="btn btn-primary absolute end-1.5 top-1.5 h-11 min-h-11 rounded-xl" {{ 'disabled' if not has_address }}>{{ _('Search') }}</button>
                 </div>
-                <p class="field-hint">Shows businesses that deliver to your active address. Exact matches come first. Press <kbd class="kbd kbd-xs">/</kbd> to jump here.</p>
+                <p class="field-hint">{{ _('Shows businesses that deliver to your active address. Exact matches come first. Press') }} <kbd class="kbd kbd-xs">/</kbd> {{ _('to jump here.') }}</p>
             </form>
 
             <!-- Browse by category: Nearby_Businesses_By_Category -->
             <form method="get" action="{{ url_for('customer.browse') }}" class="space-y-2" data-no-loading>
-                <label for="category" class="field-label">Or browse by product category</label>
+                <label for="category" class="field-label">{{ _('Or browse by product category') }}</label>
                 <div class="join w-full">
-                    <select id="category" name="category" required class="select select-bordered join-item w-full h-14 rounded-l-2xl font-semibold" {{ 'disabled' if not has_address }}>
-                        <option value="" disabled {{ 'selected' if not category }}>Choose a category</option>
+                    <select id="category" name="category" required class="select select-bordered join-item w-full h-14 rounded-s-2xl font-semibold" {{ 'disabled' if not has_address }}>
+                        <option value="" disabled {{ 'selected' if not category }}>{{ _('Choose a category') }}</option>
                         {% for c in categories %}
                             <option value="{{ c.category }}" {{ 'selected' if c.category == category }}>
-                                {{ c.category }} ({{ c.business_count }} business{{ 'es' if c.business_count != 1 }})
+                                {{ ngettext('%(category)s (%(num)s business)', '%(category)s (%(num)s businesses)', c.business_count, category=c.category | label) }}
                             </option>
                         {% endfor %}
                     </select>
-                    <button type="submit" class="btn btn-neutral join-item h-14 rounded-r-2xl px-6" {{ 'disabled' if not has_address }}>Browse</button>
+                    <button type="submit" class="btn btn-neutral join-item h-14 rounded-e-2xl px-6" {{ 'disabled' if not has_address }}>{{ _('Browse') }}</button>
                 </div>
-                <p class="field-hint">Businesses in your zone come first, then the fastest zones.</p>
+                <p class="field-hint">{{ _('Businesses in your zone come first, then the fastest zones.') }}</p>
             </form>
         </div>
     </section>
@@ -63,12 +63,12 @@
         <div class="flex items-center justify-between gap-3" data-reveal>
             <h2 class="section-title">
                 {% if mode == 'search' %}
-                    {{ results | length }} result{{ 's' if results | length != 1 }} for “{{ keyword }}”
+                    {{ ngettext('%(num)s result for “%(keyword)s”', '%(num)s results for “%(keyword)s”', results | length, keyword=keyword) }}
                 {% else %}
-                    {{ results | length }} business{{ 'es' if results | length != 1 }} selling {{ category }}
+                    {{ ngettext('%(num)s business selling %(category)s', '%(num)s businesses selling %(category)s', results | length, category=category) }}
                 {% endif %}
             </h2>
-            <a href="{{ url_for('customer.browse') }}" class="btn btn-ghost btn-sm border border-base-300">{{ icon('x', 'w-4 h-4') }} Clear</a>
+            <a href="{{ url_for('customer.browse') }}" class="btn btn-ghost btn-sm border border-base-300">{{ icon('x', 'w-4 h-4') }} {{ _('Clear') }}</a>
         </div>
 
         {% if results %}
@@ -78,10 +78,10 @@
                 <div class="relative">
                     <div class="cover h-36" style="--hue: {{ hues[b.business_id % hues | length] }}">
                         <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="absolute inset-0" tabindex="-1" aria-hidden="true"></a>
-                        <div class="absolute right-3 top-3">{{ ui.fav_button('Business', b.business_id, b.business_name, b.business_id in favorite_ids) }}</div>
-                        <span class="absolute right-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}~{{ b.expected_delivery_time }} min</span>
+                        <div class="absolute end-3 top-3">{{ ui.fav_button('Business', b.business_id, b.business_name, b.business_id in favorite_ids) }}</div>
+                        <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}{{ _('~%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</span>
                     </div>
-                    <span class="cover monogram monogram-lift absolute left-5 -bottom-7 w-16 h-16 rounded-2xl text-2xl" style="--hue: {{ hues[b.business_id % hues | length] }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
+                    <span class="cover monogram monogram-lift absolute start-5 -bottom-7 w-16 h-16 rounded-2xl text-2xl" style="--hue: {{ hues[b.business_id % hues | length] }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
                 </div>
 
                 <div class="p-5 pt-10 flex flex-col gap-3 flex-1">
@@ -97,17 +97,17 @@
                     <div class="flex flex-wrap gap-1.5">
                         {{ ui.open_badge(b.is_open_now, b.opening_hour, b.closing_hour) }}
                         {% if b.same_zone %}
-                            <span class="chip chip-primary">{{ icon('check', 'w-3.5 h-3.5') }}Delivers to you</span>
+                            <span class="chip chip-primary">{{ icon('check', 'w-3.5 h-3.5') }}{{ _('Delivers to you') }}</span>
                         {% else %}
-                            <span class="chip chip-warning" title="This business is in another zone, so it cannot deliver to your active address.">Outside your zone, {{ b.zone_name }}</span>
+                            <span class="chip chip-warning" title="{{ _('This business is in another zone, so it cannot deliver to your active address.') }}">{{ _('Outside your zone, %(zone_name)s', zone_name=b.zone_name | label) }}</span>
                         {% endif %}
                         {% if b.zone_avg_delivery_time is defined and b.zone_avg_delivery_time is not none %}
-                            <span class="chip" title="Average rider time from pickup to door in {{ b.zone_name }}">{{ icon('bike', 'w-3.5 h-3.5') }}Zone rides ~{{ '%.0f' | format(b.zone_avg_delivery_time | float) }} min</span>
+                            <span class="chip" title="{{ _('Average rider time from pickup to door in %(zone_name)s', zone_name=b.zone_name | label) }}">{{ icon('bike', 'w-3.5 h-3.5') }}{{ _('Zone rides ~%(value)s min', value='%.0f' | format(b.zone_avg_delivery_time | float)) }}</span>
                         {% endif %}
                     </div>
 
                     <div class="mt-auto pt-2">
-                        <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="btn btn-primary btn-sm w-full">{{ icon('utensils', 'w-4 h-4') }} View menu</a>
+                        <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="btn btn-primary btn-sm w-full">{{ icon('utensils', 'w-4 h-4') }} {{ _('View menu') }}</a>
                     </div>
                 </div>
             </article>
@@ -116,12 +116,12 @@
         {% else %}
         <div class="panel empty" data-reveal>
             <div class="empty-art">{{ icon('search', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-xl font-bold">Nothing matched</p>
+            <p class="font-display text-xl font-bold">{{ _('Nothing matched') }}</p>
             <p class="text-base-content/60 mt-1 max-w-md mx-auto">
             {% if mode == 'search' %}
-                No business in {{ profile.active_zone if profile else 'your zone' }} matches “{{ keyword }}”. Try a shorter word, or browse by category.
+                {{ _('No business in %(zone)s matches “%(keyword)s”. Try a shorter word, or browse by category.', zone=profile.active_zone | label if profile else _('your zone'), keyword=keyword) }}
             {% else %}
-                No open business sells {{ category }} right now. Try another category.
+                {{ _('No open business sells %(category)s right now. Try another category.', category=category) }}
             {% endif %}
             </p>
         </div>
@@ -129,12 +129,12 @@
 
     {% elif categories and has_address %}
         <section>
-            <h2 class="section-title mb-4" data-reveal>Popular categories</h2>
+            <h2 class="section-title mb-4" data-reveal>{{ _('Popular categories') }}</h2>
             <div class="flex flex-wrap gap-2.5" data-stagger="40">
                 {% for c in categories %}
                     <a href="{{ url_for('customer.browse', category=c.category) }}"
-                       class="group inline-flex items-center gap-2 pl-4 pr-2 py-2 rounded-full border border-base-300 bg-base-100 font-semibold hover:border-primary hover:bg-primary/10 transition-colors">
-                        {{ c.category }}
+                       class="group inline-flex items-center gap-2 ps-4 pe-2 py-2 rounded-full border border-base-300 bg-base-100 font-semibold hover:border-primary hover:bg-primary/10 transition-colors">
+                        {{ c.category | label }}
                         <span class="min-w-7 h-7 px-2 rounded-full grid place-items-center text-xs font-extrabold bg-base-200 group-hover:bg-primary group-hover:text-primary-content transition-colors">{{ c.business_count }}</span>
                     </a>
                 {% endfor %}

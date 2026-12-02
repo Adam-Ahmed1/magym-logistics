@@ -2,21 +2,21 @@
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import admin_header, initials_dot %}
 
-{% block title %}Business Approvals | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Business Approvals | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
 
-    {{ admin_header('Business approvals', 'Review pending business applications and decide whether to approve or reject them.', 'clipboard-check', 'tone-saffron') }}
+    {{ admin_header(_('Business approvals'), _('Review pending business applications and decide whether to approve or reject them.'), 'clipboard-check', 'tone-saffron') }}
 
     <!-- Applications -->
     <section class="panel panel-pad" data-reveal>
         <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
             <div>
-                <h2 class="section-title">Pending applications</h2>
-                <p class="text-sm text-base-content/60 mt-1">Businesses waiting for administrative review.</p>
+                <h2 class="section-title">{{ _('Pending applications') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Businesses waiting for administrative review.') }}</p>
             </div>
-            <span class="chip chip-warning !text-sm !py-1.5 !px-3"><span class="dot {{ 'dot-live' if businesses }}"></span><span data-count>{{ businesses|length }}</span> pending</span>
+            <span class="chip chip-warning !text-sm !py-1.5 !px-3"><span class="dot {{ 'dot-live' if businesses }}"></span><span data-count>{{ businesses|length }}</span> {{ _('pending') }}</span>
         </div>
 
         {% if businesses %}
@@ -24,12 +24,12 @@
             <table class="table-pro">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Business</th>
-                        <th>Type</th>
-                        <th>Zone</th>
-                        <th>Partner</th>
-                        <th class="text-right">Decision</th>
+                        <th>{{ _('ID') }}</th>
+                        <th>{{ _('Business') }}</th>
+                        <th>{{ _('Type') }}</th>
+                        <th>{{ _('Zone') }}</th>
+                        <th>{{ _('Partner') }}</th>
+                        <th class="text-right">{{ _('Decision') }}</th>
                     </tr>
                 </thead>
                 <tbody data-stagger="60" data-delay="200">
@@ -39,22 +39,22 @@
                         <td class="font-bold">{{ business.business_name }}</td>
                         <td>
                             <span class="chip {{ 'chip-teal' if business.business_type == 'Pharmacy' else 'chip-primary' }}">
-                                {{ icon('pill' if business.business_type == 'Pharmacy' else 'utensils', 'w-3.5 h-3.5') }}{{ business.business_type }}
+                                {{ icon('pill' if business.business_type == 'Pharmacy' else 'utensils', 'w-3.5 h-3.5') }}{{ business.business_type | label }}
                             </span>
                         </td>
-                        <td><span class="inline-flex items-center gap-1.5 text-sm">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ business.zone_name }}</span></td>
+                        <td><span class="inline-flex items-center gap-1.5 text-sm">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ business.zone_name | label }}</span></td>
                         <td class="whitespace-nowrap"><span class="inline-flex items-center gap-2">{{ initials_dot(business.partner_name) }}{{ business.partner_name }}</span></td>
                         <td>
                             <div class="flex gap-2 justify-end">
                                 <form action="{{ url_for('admin.approve_business', business_id=business.business_id) }}" method="POST"
-                                      data-confirm="{{ business.business_name }} will become Active and can start taking orders from customers in {{ business.zone_name }}."
-                                      data-confirm-title="Approve {{ business.business_name }}?" data-confirm-ok="Yes, approve" data-confirm-tone="success">
-                                    <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('check', 'w-4 h-4', 2.6) }} Approve</button>
+                                      data-confirm="{{ _('%(business_name)s will become Active and can start taking orders from customers in %(zone_name)s.', business_name=business.business_name, zone_name=business.zone_name | label) }}"
+                                      data-confirm-title="{{ _('Approve %(business_name)s?', business_name=business.business_name) }}" data-confirm-ok="{{ _('Yes, approve') }}" data-confirm-tone="success">
+                                    <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('check', 'w-4 h-4', 2.6) }} {{ _('Approve') }}</button>
                                 </form>
                                 <form action="{{ url_for('admin.reject_business', business_id=business.business_id) }}" method="POST"
-                                      data-confirm="{{ business.business_name }} will be marked Rejected. The partner will need to register the business again."
-                                      data-confirm-title="Reject {{ business.business_name }}?" data-confirm-ok="Yes, reject">
-                                    <button type="submit" class="btn btn-ghost btn-sm text-error border border-error/30 hover:bg-error/10">{{ icon('x', 'w-4 h-4', 2.6) }} Reject</button>
+                                      data-confirm="{{ _('%(business_name)s will be marked Rejected. The partner will need to register the business again.', business_name=business.business_name) }}"
+                                      data-confirm-title="{{ _('Reject %(business_name)s?', business_name=business.business_name) }}" data-confirm-ok="{{ _('Yes, reject') }}">
+                                    <button type="submit" class="btn btn-ghost btn-sm text-error border border-error/30 hover:bg-error/10">{{ icon('x', 'w-4 h-4', 2.6) }} {{ _('Reject') }}</button>
                                 </form>
                             </div>
                         </td>
@@ -66,8 +66,8 @@
         {% else %}
         <div class="empty">
             <div class="empty-art">{{ icon('clipboard-check', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-xl font-bold">No pending applications</p>
-            <p class="text-sm text-base-content/55 mt-1">New business applications will appear here.</p>
+            <p class="font-display text-xl font-bold">{{ _('No pending applications') }}</p>
+            <p class="text-sm text-base-content/55 mt-1">{{ _('New business applications will appear here.') }}</p>
         </div>
         {% endif %}
     </section>

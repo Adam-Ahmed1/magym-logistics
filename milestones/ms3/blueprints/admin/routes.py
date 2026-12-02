@@ -7,6 +7,7 @@ from . import admin_bp
 from auth import login_required, role_required
 import db
 import error_codes
+from flask_babel import gettext as _, ngettext
 
 
 # --------------------------------------------------
@@ -48,7 +49,7 @@ def home():
     except Exception as e:
         print(f"Error loading platform dashboard: {e}")
         flash(
-            "Could not load the platform dashboard. Please check the database connection.",
+            _("Could not load the platform dashboard. Please check the database connection."),
             "error"
         )
 
@@ -57,14 +58,16 @@ def home():
     if health:
         if mismatches:
             count = len(mismatches)
-            problems.append(f"{count} order{'s' if count != 1 else ''} with totals that do not match. Check them below.")
+            problems.append(ngettext('%(num)s order with totals that do not match. Check it below.',
+                                    '%(num)s orders with totals that do not match. Check them below.', count))
         if health['available_riders'] == 0:
-            problems.append("No rider is available right now, so new orders cannot be assigned.")
+            problems.append(_("No rider is available right now, so new orders cannot be assigned."))
         if health['active_businesses'] == 0:
-            problems.append("There are no active businesses, so customers have nothing to order.")
+            problems.append(_("There are no active businesses, so customers have nothing to order."))
         if health['low_ratings_today']:
             count = health['low_ratings_today']
-            problems.append(f"{count} low rating{'s' if count != 1 else ''} (2 stars or less) given today.")
+            problems.append(ngettext('%(num)s low rating (2 stars or less) given today.',
+                                    '%(num)s low ratings (2 stars or less) given today.', count))
 
     return render_template(
         'admin/home.html',
@@ -90,7 +93,7 @@ def business_approvals():
     except Exception as e:
         print(f"Error loading pending businesses: {e}")
         flash(
-            "Could not load pending businesses. Please check the database connection.",
+            _("Could not load pending businesses. Please check the database connection."),
             "error"
         )
 
@@ -112,15 +115,15 @@ def approve_business(business_id):
             [business_id, admin_id]
         )
 
-        flash_result(result, "Business approved. It is now Active and visible to customers.", {
-            -1: "This business no longer exists. Refresh the list and try again.",
-            -3: "This business is outside your zone. Only its Zone Admin or a Super Admin can approve it.",
-            -4: "This business is no longer Pending, so it cannot be approved. Refresh the list to see its current status.",
+        flash_result(result, _("Business approved. It is now Active and visible to customers."), {
+            -1: _("This business no longer exists. Refresh the list and try again."),
+            -3: _("This business is outside your zone. Only its Zone Admin or a Super Admin can approve it."),
+            -4: _("This business is no longer Pending, so it cannot be approved. Refresh the list to see its current status."),
         })
 
     except Exception as e:
         print(f"Error approving business: {e}")
-        flash("An error occurred while approving the business.", "error")
+        flash(_("An error occurred while approving the business."), "error")
 
     return redirect(url_for('admin.business_approvals'))
 
@@ -137,15 +140,15 @@ def reject_business(business_id):
             [business_id, admin_id]
         )
 
-        flash_result(result, "Business rejected. The partner can register it again with corrected details.", {
-            -1: "This business no longer exists. Refresh the list and try again.",
-            -3: "This business is outside your zone. Only its Zone Admin or a Super Admin can reject it.",
-            -4: "This business is no longer Pending, so it cannot be rejected. Refresh the list to see its current status.",
+        flash_result(result, _("Business rejected. The partner can register it again with corrected details."), {
+            -1: _("This business no longer exists. Refresh the list and try again."),
+            -3: _("This business is outside your zone. Only its Zone Admin or a Super Admin can reject it."),
+            -4: _("This business is no longer Pending, so it cannot be rejected. Refresh the list to see its current status."),
         })
 
     except Exception as e:
         print(f"Error rejecting business: {e}")
-        flash("An error occurred while rejecting the business.", "error")
+        flash(_("An error occurred while rejecting the business."), "error")
 
     return redirect(url_for('admin.business_approvals'))
 
@@ -167,7 +170,7 @@ def business_management():
     except Exception as e:
         print(f"Error loading businesses: {e}")
         flash(
-            "Could not load businesses. Please check the database connection.",
+            _("Could not load businesses. Please check the database connection."),
             "error"
         )
 
@@ -187,18 +190,18 @@ def business_management():
 def suspend_business(business_id):
 
     if not is_super_admin():
-        flash("Only Super Admins can suspend businesses.", "error")
+        flash(_("Only Super Admins can suspend businesses."), "error")
         return redirect(url_for('admin.business_management'))
 
     admin_id = session.get('user_id')
     reason = request.form.get('reason', '').strip()
 
     if not reason:
-        flash("Please provide a reason for suspension.", "error")
+        flash(_("Please provide a reason for suspension."), "error")
         return redirect(url_for('admin.business_management'))
 
     if len(reason) > 255:
-        flash("The suspension reason cannot exceed 255 characters.", "error")
+        flash(_("The suspension reason cannot exceed 255 characters."), "error")
         return redirect(url_for('admin.business_management'))
 
     try:
@@ -207,15 +210,15 @@ def suspend_business(business_id):
             [business_id, admin_id, reason]
         )
 
-        flash_result(result, "Business suspended. Its products were hidden and its open orders were cancelled and refunded.", {
-            -1: "Enter a reason for the suspension, then try again.",
-            -3: "This business is outside your zone, so you cannot suspend it.",
-            -4: "Only an Active business can be suspended. Refresh the list to see its current status.",
+        flash_result(result, _("Business suspended. Its products were hidden and its open orders were cancelled and refunded."), {
+            -1: _("Enter a reason for the suspension, then try again."),
+            -3: _("This business is outside your zone, so you cannot suspend it."),
+            -4: _("Only an Active business can be suspended. Refresh the list to see its current status."),
         })
 
     except Exception as e:
         print(f"Error suspending business: {e}")
-        flash("An error occurred while suspending the business.", "error")
+        flash(_("An error occurred while suspending the business."), "error")
 
     return redirect(url_for('admin.business_management'))
 
@@ -230,7 +233,7 @@ def suspend_business(business_id):
 def reinstate_business(business_id):
 
     if not is_super_admin():
-        flash("Only Super Admins can reinstate businesses.", "error")
+        flash(_("Only Super Admins can reinstate businesses."), "error")
         return redirect(url_for('admin.business_management'))
 
     super_admin_id = session.get('user_id')
@@ -241,15 +244,15 @@ def reinstate_business(business_id):
             [business_id, super_admin_id]
         )
 
-        flash_result(result, "Business reinstated. It is Active again; the partner must re-enable its products.", {
-            -1: "This business no longer exists. Refresh the list and try again.",
-            -3: "Only a Super Admin can reinstate a business.",
-            -4: "Only a Suspended business can be reinstated. Refresh the list to see its current status.",
+        flash_result(result, _("Business reinstated. It is Active again; the partner must re-enable its products."), {
+            -1: _("This business no longer exists. Refresh the list and try again."),
+            -3: _("Only a Super Admin can reinstate a business."),
+            -4: _("Only a Suspended business can be reinstated. Refresh the list to see its current status."),
         })
 
     except Exception as e:
         print(f"Error reinstating business: {e}")
-        flash("An error occurred while reinstating the business.", "error")
+        flash(_("An error occurred while reinstating the business."), "error")
 
     return redirect(url_for('admin.business_management'))
 
@@ -264,7 +267,7 @@ def reinstate_business(business_id):
 def admin_management():
 
     if not is_super_admin():
-        flash("Only Super Admins can access Admin Management.", "error")
+        flash(_("Only Super Admins can access Admin Management."), "error")
         return redirect(url_for('admin.home'))
 
     zones = []
@@ -301,7 +304,7 @@ def admin_management():
     except Exception as e:
         print(f"Error loading admin management data: {e}")
         flash(
-            "Could not load zones or administrators. Please check the database connection.",
+            _("Could not load zones or administrators. Please check the database connection."),
             "error"
         )
 
@@ -322,7 +325,7 @@ def admin_management():
 def create_admin():
 
     if not is_super_admin():
-        flash("Only Super Admins can create administrators.", "error")
+        flash(_("Only Super Admins can create administrators."), "error")
         return redirect(url_for('admin.home'))
 
     first_name = request.form.get('first_name', '').strip()
@@ -337,27 +340,27 @@ def create_admin():
     zone_input = request.form.get('zone_id', '').strip()
 
     if not first_name or not last_name or not username or not password:
-        flash("Please fill in all required name and login fields.", "error")
+        flash(_("Please fill in all required name and login fields."), "error")
         return redirect(url_for('admin.admin_management'))
 
     if not email or not phone or not role:
-        flash("Please fill in all required fields.", "error")
+        flash(_("Please fill in all required fields."), "error")
         return redirect(url_for('admin.admin_management'))
 
     if len(phone) != 11 or not phone.isdigit():
-        flash("Phone number must contain exactly 11 digits.", "error")
+        flash(_("Phone number must contain exactly 11 digits."), "error")
         return redirect(url_for('admin.admin_management'))
 
     if role not in ('Super Admin', 'Zone Admin'):
-        flash("Please select a valid admin role.", "error")
+        flash(_("Please select a valid admin role."), "error")
         return redirect(url_for('admin.admin_management'))
 
     if role == 'Zone Admin' and not zone_input:
-        flash("Please select a zone for the Zone Admin.", "error")
+        flash(_("Please select a zone for the Zone Admin."), "error")
         return redirect(url_for('admin.admin_management'))
 
     if role == 'Super Admin' and zone_input:
-        flash("A Super Admin cannot be assigned to a zone.", "error")
+        flash(_("A Super Admin cannot be assigned to a zone."), "error")
         return redirect(url_for('admin.admin_management'))
 
     try:
@@ -381,18 +384,17 @@ def create_admin():
             ]
         )
 
-        flash_result(result, f"Admin {username} was created as a {role}.", {
-            -1: "Some details are invalid. Fill in first name, last name, username, password and email, "
-                "use an 11-digit phone and a past birth date, and pick a zone only for a Zone Admin.",
-            -2: "This username or email is already registered. Choose another one.",
-            -3: "Only a Super Admin can create administrators.",
+        flash_result(result, _("Admin %(username)s was created as a %(role)s.", username=username, role=role), {
+            -1: _("Some details are invalid. Fill in first name, last name, username, password and email, use an 11-digit phone and a past birth date, and pick a zone only for a Zone Admin."),
+            -2: _("This username or email is already registered. Choose another one."),
+            -3: _("Only a Super Admin can create administrators."),
         })
 
     except ValueError:
-        flash("Please enter a valid date of birth or zone.", "error")
+        flash(_("Please enter a valid date of birth or zone."), "error")
     except Exception as e:
         print(f"Error creating admin: {e}")
-        flash("An error occurred while creating the admin.", "error")
+        flash(_("An error occurred while creating the admin."), "error")
 
     return redirect(url_for('admin.admin_management'))
 
@@ -407,7 +409,7 @@ def create_admin():
 def assign_admin_zone():
 
     if not is_super_admin():
-        flash("Only Super Admins can assign administrator zones.", "error")
+        flash(_("Only Super Admins can assign administrator zones."), "error")
         return redirect(url_for('admin.home'))
 
     admin_input = request.form.get('admin_id', '').strip()
@@ -426,16 +428,16 @@ def assign_admin_zone():
             ]
         )
 
-        flash_result(result, "The Zone Admin was moved to the selected zone.", {
-            -1: "Pick a Zone Admin and an existing zone. Super Admins cannot be assigned to a zone.",
-            -3: "Only a Super Admin can assign Zone Admins to zones.",
+        flash_result(result, _("The Zone Admin was moved to the selected zone."), {
+            -1: _("Pick a Zone Admin and an existing zone. Super Admins cannot be assigned to a zone."),
+            -3: _("Only a Super Admin can assign Zone Admins to zones."),
         })
 
     except ValueError:
-        flash("Please select a valid administrator and zone.", "error")
+        flash(_("Please select a valid administrator and zone."), "error")
     except Exception as e:
         print(f"Error assigning admin zone: {e}")
-        flash("An error occurred while assigning the zone.", "error")
+        flash(_("An error occurred while assigning the zone."), "error")
 
     return redirect(url_for('admin.admin_management'))
 
@@ -478,7 +480,7 @@ def voucher_management():
     except Exception as e:
         print(f"Error loading voucher management data: {e}")
         flash(
-            "Could not load customers or vouchers. Please check the database connection.",
+            _("Could not load customers or vouchers. Please check the database connection."),
             "error"
         )
 
@@ -505,15 +507,15 @@ def issue_voucher():
     expiry_input = request.form.get('expiry_date', '').strip()
 
     if not customer_input or not promo_code or not percentage_input:
-        flash("Please fill in all required voucher fields.", "error")
+        flash(_("Please fill in all required voucher fields."), "error")
         return redirect(url_for('admin.voucher_management'))
 
     if percentage_input not in ('0', '1'):
-        flash("Please select a valid discount type.", "error")
+        flash(_("Please select a valid discount type."), "error")
         return redirect(url_for('admin.voucher_management'))
 
     if len(promo_code) > 30:
-        flash("Promo code cannot exceed 30 characters.", "error")
+        flash(_("Promo code cannot exceed 30 characters."), "error")
         return redirect(url_for('admin.voucher_management'))
 
     try:
@@ -523,15 +525,15 @@ def issue_voucher():
         expiry_date = datetime.strptime(expiry_input, '%Y-%m-%d').date()
 
         if amount <= 0:
-            flash("Discount amount must be greater than zero.", "error")
+            flash(_("Discount amount must be greater than zero."), "error")
             return redirect(url_for('admin.voucher_management'))
 
         if is_percentage == 1 and (amount < 1 or amount > 100):
-            flash("Percentage discount must be between 1 and 100.", "error")
+            flash(_("Percentage discount must be between 1 and 100."), "error")
             return redirect(url_for('admin.voucher_management'))
 
         if expiry_date < datetime.today().date():
-            flash("Expiry date cannot be in the past.", "error")
+            flash(_("Expiry date cannot be in the past."), "error")
             return redirect(url_for('admin.voucher_management'))
 
         result = db.call_proc(
@@ -546,18 +548,17 @@ def issue_voucher():
             ]
         )
 
-        flash_result(result, f"The voucher {promo_code} was issued.", {
-            -1: "Some voucher details are invalid. Pick a customer, enter an amount above 0 "
-                "(1 to 100 for a percentage) and an expiry date of today or later.",
-            -2: "This promo code already exists. Choose another code.",
-            -3: "This customer is blacklisted, so they cannot receive vouchers. Lift the blacklist first.",
+        flash_result(result, _("The voucher %(promo_code)s was issued.", promo_code=promo_code), {
+            -1: _("Some voucher details are invalid. Pick a customer, enter an amount above 0 (1 to 100 for a percentage) and an expiry date of today or later."),
+            -2: _("This promo code already exists. Choose another code."),
+            -3: _("This customer is blacklisted, so they cannot receive vouchers. Lift the blacklist first."),
         })
 
     except (ValueError, InvalidOperation):
-        flash("Please enter valid customer, amount and expiry date values.", "error")
+        flash(_("Please enter valid customer, amount and expiry date values."), "error")
     except Exception as e:
         print(f"Error issuing voucher: {e}")
-        flash("An error occurred while issuing the voucher.", "error")
+        flash(_("An error occurred while issuing the voucher."), "error")
 
     return redirect(url_for('admin.voucher_management'))
 
@@ -617,7 +618,7 @@ def customer_blacklist():
 
             if zone_id is None:
                 flash(
-                    "Your account does not have an assigned zone. Please contact a Super Admin.",
+                    _("Your account does not have an assigned zone. Please contact a Super Admin."),
                     "error"
                 )
 
@@ -673,7 +674,7 @@ def customer_blacklist():
     except Exception as e:
         print(f"Error loading customer blacklist data: {e}")
         flash(
-            "Could not load customer blacklist data. Please check the database connection.",
+            _("Could not load customer blacklist data. Please check the database connection."),
             "error"
         )
 
@@ -697,11 +698,11 @@ def blacklist_customer():
     reason = request.form.get('reason', '').strip()
 
     if not customer_input or not reason:
-        flash("Please select a customer and provide a reason.", "error")
+        flash(_("Please select a customer and provide a reason."), "error")
         return redirect(url_for('admin.customer_blacklist'))
 
     if len(reason) > 255:
-        flash("The reason cannot exceed 255 characters.", "error")
+        flash(_("The reason cannot exceed 255 characters."), "error")
         return redirect(url_for('admin.customer_blacklist'))
 
     try:
@@ -716,17 +717,17 @@ def blacklist_customer():
             ]
         )
 
-        flash_result(result, "Customer blacklisted. Their open orders were cancelled and their unused vouchers removed.", {
-            -1: "Pick an existing customer and enter a reason, then try again.",
-            -3: "This customer has no address in your zone, so only a Super Admin can blacklist them.",
-            -4: "This customer is already blacklisted.",
+        flash_result(result, _("Customer blacklisted. Their open orders were cancelled and their unused vouchers removed."), {
+            -1: _("Pick an existing customer and enter a reason, then try again."),
+            -3: _("This customer has no address in your zone, so only a Super Admin can blacklist them."),
+            -4: _("This customer is already blacklisted."),
         })
 
     except ValueError:
-        flash("Please select a valid customer.", "error")
+        flash(_("Please select a valid customer."), "error")
     except Exception as e:
         print(f"Error blacklisting customer: {e}")
-        flash("An error occurred while blacklisting the customer.", "error")
+        flash(_("An error occurred while blacklisting the customer."), "error")
 
     return redirect(url_for('admin.customer_blacklist'))
 
@@ -752,14 +753,14 @@ def lift_customer_blacklist(customer_id):
             ]
         )
 
-        flash_result(result, "Blacklist lifted. The customer's account is Active again.", {
-            -3: "Only the admin who blacklisted this customer can lift it. Ask that admin to do it.",
-            -4: "This customer is not blacklisted any more. Refresh the list.",
+        flash_result(result, _("Blacklist lifted. The customer's account is Active again."), {
+            -3: _("Only the admin who blacklisted this customer can lift it. Ask that admin to do it."),
+            -4: _("This customer is not blacklisted any more. Refresh the list."),
         })
 
     except Exception as e:
         print(f"Error lifting customer blacklist: {e}")
-        flash("An error occurred while restoring the customer account.", "error")
+        flash(_("An error occurred while restoring the customer account."), "error")
 
     return redirect(url_for('admin.customer_blacklist'))
 
@@ -778,11 +779,11 @@ def read_period():
         from_date = datetime.strptime(from_input, '%Y-%m-%d').date()
         to_date = datetime.strptime(to_input, '%Y-%m-%d').date()
     except ValueError:
-        flash("Please pick a valid start and end date. Showing the last 30 days instead.", "error")
+        flash(_("Please pick a valid start and end date. Showing the last 30 days instead."), "error")
         return default
 
     if from_date > to_date:
-        flash("The start date must be on or before the end date. Showing the last 30 days instead.", "error")
+        flash(_("The start date must be on or before the end date. Showing the last 30 days instead."), "error")
         return default
 
     return from_date, to_date
@@ -791,10 +792,10 @@ def read_period():
 def period_presets():
     today = date.today()
     return [
-        ('Last 7 days', today - timedelta(days=6), today),
-        ('Last 30 days', today - timedelta(days=29), today),
-        ('This month', today.replace(day=1), today),
-        ('This year', today.replace(month=1, day=1), today),
+        (_("Last 7 days"), today - timedelta(days=6), today),
+        (_("Last 30 days"), today - timedelta(days=29), today),
+        (_("This month"), today.replace(day=1), today),
+        (_("This year"), today.replace(month=1, day=1), today),
     ]
 
 
@@ -811,7 +812,7 @@ def zones():
     except Exception as e:
         print(f"Error loading zones: {e}")
         flash(
-            "Could not load zones. Please check the database connection.",
+            _("Could not load zones. Please check the database connection."),
             "error"
         )
 
@@ -827,25 +828,25 @@ def zones():
 def create_zone():
 
     if not is_super_admin():
-        flash("Only Super Admins can create zones.", "error")
+        flash(_("Only Super Admins can create zones."), "error")
         return redirect(url_for('admin.zones'))
 
     zone_name = request.form.get('zone_name', '').strip()
     fee_input = request.form.get('delivery_fee', '').strip()
 
     if not zone_name or not fee_input:
-        flash("Please enter a zone name and a delivery fee.", "error")
+        flash(_("Please enter a zone name and a delivery fee."), "error")
         return redirect(url_for('admin.zones'))
 
     if len(zone_name) > 50:
-        flash("The zone name cannot exceed 50 characters.", "error")
+        flash(_("The zone name cannot exceed 50 characters."), "error")
         return redirect(url_for('admin.zones'))
 
     try:
         delivery_fee = Decimal(fee_input)
 
         if delivery_fee < 0:
-            flash("The delivery fee cannot be negative. Enter 0 or more.", "error")
+            flash(_("The delivery fee cannot be negative. Enter 0 or more."), "error")
             return redirect(url_for('admin.zones'))
 
         result = db.call_proc(
@@ -853,17 +854,17 @@ def create_zone():
             [zone_name, delivery_fee, session.get('user_id')]
         )
 
-        flash_result(result, f"The zone {zone_name} was created with a delivery fee of EGP {delivery_fee:.2f}.", {
-            -1: "Enter a zone name and a delivery fee of 0 or more, then try again.",
-            -2: f"A zone called {zone_name} already exists. Choose another name.",
-            -3: "Only a Super Admin can create zones.",
+        flash_result(result, _("The zone %(zone_name)s was created with a delivery fee of EGP %(delivery_fee)s.", zone_name=zone_name, delivery_fee=format(delivery_fee, '.2f')), {
+            -1: _("Enter a zone name and a delivery fee of 0 or more, then try again."),
+            -2: _("A zone called %(zone_name)s already exists. Choose another name.", zone_name=zone_name),
+            -3: _("Only a Super Admin can create zones."),
         })
 
     except InvalidOperation:
-        flash("Please enter the delivery fee as a number, for example 25 or 25.50.", "error")
+        flash(_("Please enter the delivery fee as a number, for example 25 or 25.50."), "error")
     except Exception as e:
         print(f"Error creating zone: {e}")
-        flash("An error occurred while creating the zone.", "error")
+        flash(_("An error occurred while creating the zone."), "error")
 
     return redirect(url_for('admin.zones'))
 
@@ -874,20 +875,20 @@ def create_zone():
 def update_zone_fee(zone_id):
 
     if not is_super_admin():
-        flash("Only Super Admins can change zone fees.", "error")
+        flash(_("Only Super Admins can change zone fees."), "error")
         return redirect(url_for('admin.zones'))
 
     fee_input = request.form.get('new_fee', '').strip()
 
     if not fee_input:
-        flash("Please enter the new delivery fee.", "error")
+        flash(_("Please enter the new delivery fee."), "error")
         return redirect(url_for('admin.zones'))
 
     try:
         new_fee = Decimal(fee_input)
 
         if new_fee < 0:
-            flash("The delivery fee cannot be negative. Enter 0 or more.", "error")
+            flash(_("The delivery fee cannot be negative. Enter 0 or more."), "error")
             return redirect(url_for('admin.zones'))
 
         result = db.call_proc(
@@ -895,16 +896,16 @@ def update_zone_fee(zone_id):
             [zone_id, new_fee, session.get('user_id')]
         )
 
-        flash_result(result, f"The delivery fee was changed to EGP {new_fee:.2f}. New orders in this zone will use it.", {
-            -1: "This zone no longer exists, or the fee is invalid. Refresh the list and enter a fee of 0 or more.",
-            -3: "Only a Super Admin can change zone fees.",
+        flash_result(result, _("The delivery fee was changed to EGP %(new_fee)s. New orders in this zone will use it.", new_fee=format(new_fee, '.2f')), {
+            -1: _("This zone no longer exists, or the fee is invalid. Refresh the list and enter a fee of 0 or more."),
+            -3: _("Only a Super Admin can change zone fees."),
         })
 
     except InvalidOperation:
-        flash("Please enter the delivery fee as a number, for example 25 or 25.50.", "error")
+        flash(_("Please enter the delivery fee as a number, for example 25 or 25.50."), "error")
     except Exception as e:
         print(f"Error updating zone fee: {e}")
-        flash("An error occurred while changing the zone fee.", "error")
+        flash(_("An error occurred while changing the zone fee."), "error")
 
     return redirect(url_for('admin.zones'))
 
@@ -949,7 +950,7 @@ def zone_comparison():
     except Exception as e:
         print(f"Error loading zone comparison: {e}")
         flash(
-            "Could not load the zone comparison. Please check the database connection.",
+            _("Could not load the zone comparison. Please check the database connection."),
             "error"
         )
 
@@ -984,7 +985,7 @@ def daily_revenue():
         try:
             report_date = datetime.strptime(date_input, '%Y-%m-%d').date()
         except ValueError:
-            flash("Please pick a valid date. Showing today instead.", "error")
+            flash(_("Please pick a valid date. Showing today instead."), "error")
 
     rows = []
 
@@ -994,7 +995,7 @@ def daily_revenue():
     except Exception as e:
         print(f"Error loading daily revenue: {e}")
         flash(
-            "Could not load the revenue report. Please check the database connection.",
+            _("Could not load the revenue report. Please check the database connection."),
             "error"
         )
 
@@ -1033,7 +1034,7 @@ def riders():
     except Exception as e:
         print(f"Error loading riders: {e}")
         flash(
-            "Could not load rider performance. Please check the database connection.",
+            _("Could not load rider performance. Please check the database connection."),
             "error"
         )
 
@@ -1068,7 +1069,7 @@ def market():
     except Exception as e:
         print(f"Error loading market data: {e}")
         flash(
-            "Could not load market data. Please check the database connection.",
+            _("Could not load market data. Please check the database connection."),
             "error"
         )
 

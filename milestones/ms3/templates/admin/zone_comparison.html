@@ -2,13 +2,13 @@
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import admin_header, period_picker %}
 
-{% block title %}Zone Comparison | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Zone Comparison | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
 
-    {{ admin_header('Zone comparison', 'Which zone is strongest and which needs help?', 'layers', 'tone-blue') }}
+    {{ admin_header(_('Zone comparison'), _('Which zone is strongest and which needs help?'), 'layers', 'tone-blue') }}
 
     {{ period_picker('admin.zone_comparison', from_date, to_date, presets) }}
 
@@ -17,41 +17,41 @@
         <div class="trophy-card flex items-center gap-4">
             <span class="w-12 h-12 rounded-2xl grid place-items-center bg-[#FFB703] text-[#0B2545] flex-none shadow-lg">{{ icon('crown', 'w-6 h-6') }}</span>
             <div class="min-w-0">
-                <p class="text-xs font-extrabold uppercase tracking-[.14em] opacity-70">Strongest zone</p>
-                <p class="font-display text-xl font-extrabold tracking-tight truncate">{{ strongest.zone_name }}</p>
-                <p class="text-sm font-semibold opacity-80">{{ strongest.commission | egp }} commission from {{ strongest.orders }} order{{ 's' if strongest.orders != 1 }}</p>
+                <p class="text-xs font-extrabold uppercase tracking-[.14em] opacity-70">{{ _('Strongest zone') }}</p>
+                <p class="font-display text-xl font-extrabold tracking-tight truncate">{{ strongest.zone_name | label }}</p>
+                <p class="text-sm font-semibold opacity-80">{{ ngettext('%(commission)s commission from %(num)s order', '%(commission)s commission from %(num)s orders', strongest.orders, commission=strongest.commission | egp) }}</p>
             </div>
         </div>
         <div class="panel p-5 flex items-center gap-4 bg-error/10 border border-error/40">
             <span class="w-12 h-12 rounded-2xl grid place-items-center tone-rose flex-none">{{ icon('triangle-alert', 'w-6 h-6') }}</span>
             <div class="min-w-0">
-                <p class="text-xs font-extrabold uppercase tracking-[.14em] text-base-content/60">Needs help</p>
-                <p class="font-display text-xl font-extrabold tracking-tight truncate">{{ weakest.zone_name }}</p>
+                <p class="text-xs font-extrabold uppercase tracking-[.14em] text-base-content/60">{{ _('Needs help') }}</p>
+                <p class="font-display text-xl font-extrabold tracking-tight truncate">{{ weakest.zone_name | label }}</p>
                 <p class="text-sm text-base-content/70">
-                    {{ weakest.orders }} order{{ 's' if weakest.orders != 1 }} and {{ weakest.businesses }} active business{{ 'es' if weakest.businesses != 1 }}.
-                    {% if weakest.businesses == 0 %}Bring businesses into this zone first.{% else %}More riders or vouchers here may help.{% endif %}
+                    {{ _('%(orders)s and %(businesses)s.', orders=ngettext('%(num)s order', '%(num)s orders', weakest.orders), businesses=ngettext('%(num)s active business', '%(num)s active businesses', weakest.businesses)) }}
+                    {% if weakest.businesses == 0 %}{{ _('Bring businesses into this zone first.') }}{% else %}{{ _('More riders or vouchers here may help.') }}{% endif %}
                 </p>
             </div>
         </div>
     </section>
     {% elif zones %}
-    <div class="inset-box p-4 text-sm flex items-center gap-2" data-reveal>{{ icon('info', 'w-4 h-4') }} No orders were placed in this period, so there is nothing to compare yet. Try a longer period.</div>
+    <div class="inset-box p-4 text-sm flex items-center gap-2" data-reveal>{{ icon('info', 'w-4 h-4') }} {{ _('No orders were placed in this period, so there is nothing to compare yet. Try a longer period.') }}</div>
     {% endif %}
 
     <section class="panel panel-pad" data-reveal>
-        <h2 class="section-title">Zones side by side</h2>
-        <p class="text-sm text-base-content/60 mt-1">Orders and commission are for {{ from_date.strftime('%d %b %Y') }} to {{ to_date.strftime('%d %b %Y') }}. Businesses are the ones active now, and delivery speed is over all delivered orders.</p>
+        <h2 class="section-title">{{ _('Zones side by side') }}</h2>
+        <p class="text-sm text-base-content/60 mt-1">{{ _('Orders and commission are for') }} {{ (from_date | dt('%d %b %Y')) }} {{ _('to') }} {{ (to_date | dt('%d %b %Y')) }}{{ _('. Businesses are the ones active now, and delivery speed is over all delivered orders.') }}</p>
 
         <div class="overflow-x-auto -mx-2 px-2 mt-6">
             <table class="table-pro">
                 <thead>
                     <tr>
-                        <th>Zone</th>
-                        <th>Active businesses</th>
-                        <th>Orders</th>
-                        <th>Avg order</th>
-                        <th>Avg delivery time</th>
-                        <th>Platform commission</th>
+                        <th>{{ _('Zone') }}</th>
+                        <th>{{ _('Active businesses') }}</th>
+                        <th>{{ _('Orders') }}</th>
+                        <th>{{ _('Avg order') }}</th>
+                        <th>{{ _('Avg delivery time') }}</th>
+                        <th>{{ _('Platform commission') }}</th>
                     </tr>
                 </thead>
                 <tbody data-stagger="50" data-delay="150">
@@ -59,15 +59,15 @@
                     {% set width = ((zone.commission | float) * 100 / (top_commission | float)) if top_commission else 0 %}
                     <tr>
                         <td class="font-bold whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ zone.zone_name }}</span>
-                            {% if strongest and zone.zone_id == strongest.zone_id %}<span class="chip chip-success ml-1">Strongest</span>{% endif %}
-                            {% if weakest and zone.zone_id == weakest.zone_id %}<span class="chip chip-error ml-1">Needs help</span>{% endif %}
+                            <span class="inline-flex items-center gap-1.5">{{ icon('map-pin', 'w-3.5 h-3.5 opacity-60') }}{{ zone.zone_name | label }}</span>
+                            {% if strongest and zone.zone_id == strongest.zone_id %}<span class="chip chip-success ms-1">{{ _('Strongest') }}</span>{% endif %}
+                            {% if weakest and zone.zone_id == weakest.zone_id %}<span class="chip chip-error ms-1">{{ _('Needs help') }}</span>{% endif %}
                         </td>
                         <td class="tabular">{{ zone.businesses }}</td>
                         <td class="tabular">{{ zone.orders }}</td>
                         <td class="tabular">{{ zone.avg_order | egp if zone.avg_order is not none else '—' }}</td>
                         <td class="tabular">
-                            {% if zone.avg_time is not none %}{{ '%.0f' | format(zone.avg_time | float) }} min <span class="text-xs text-base-content/55">({{ zone.deliveries }} deliveries)</span>{% else %}<span class="text-base-content/45">No deliveries</span>{% endif %}
+                            {% if zone.avg_time is not none %}{{ _('%(value)s min', value='%.0f' | format(zone.avg_time | float)) }} <span class="text-xs text-base-content/55">{{ _('(%(deliveries)s deliveries)', deliveries=zone.deliveries) }}</span>{% else %}<span class="text-base-content/45">{{ _('No deliveries') }}</span>{% endif %}
                         </td>
                         <td class="min-w-36">
                             <p class="tabular font-bold">{{ zone.commission | egp }}</p>
@@ -81,8 +81,8 @@
                         <td colspan="6">
                             <div class="empty">
                                 <div class="empty-art">{{ icon('layers', 'w-9 h-9', 1.6) }}</div>
-                                <p class="font-display text-xl font-bold">No zones found</p>
-                                <p class="text-sm text-base-content/55 mt-1">Create a zone from the Zones page first.</p>
+                                <p class="font-display text-xl font-bold">{{ _('No zones found') }}</p>
+                                <p class="text-sm text-base-content/55 mt-1">{{ _('Create a zone from the Zones page first.') }}</p>
                             </div>
                         </td>
                     </tr>

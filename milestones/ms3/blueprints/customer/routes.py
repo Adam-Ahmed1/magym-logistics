@@ -25,6 +25,8 @@ import error_codes
 from auth import login_required, role_required
 
 from . import customer_bp
+from flask_babel import gettext as _, ngettext
+from i18n import fmt_dt, join_and, label, money
 
 
 PAYMENT_METHODS = ('Cash', 'Card', 'Wallet')
@@ -58,7 +60,7 @@ def _money(value):
 
 
 def _egp(value):
-    return f"EGP {_money(value):,.2f}"
+    return money(_money(value))
 
 
 def _has_endpoint(name):
@@ -114,7 +116,7 @@ def _product_name(product_id):
         "WHERE p.product_id = ?",
         [product_id]
     )
-    return row or {'product_name': 'This product', 'business_name': 'this business'}
+    return row or {'product_name': _('This product'), 'business_name': _('this business')}
 
 
 def _group_by_business(items):
@@ -177,16 +179,20 @@ def _cart_problems(cart):
     my_zone = cart['profile'].get('active_zone') if cart['profile'] else None
     for g in cart['groups']:
         if g['has_unavailable']:
-            names = ', '.join(i['product_name'] for i in g['items'] if not i['is_available'])
-            problems.append(f"{names} from {g['business_name']} is no longer available. Remove it from your cart.")
+            names = join_and(i['product_name'] for i in g['items'] if not i['is_available'])
+            problems.append(_('%(names)s from %(business)s is no longer available. Remove it from your cart.',
+                              names=names, business=g['business_name']))
         if g.get('status') and g['status'] != 'Active':
-            problems.append(f"{g['business_name']} is not taking orders right now. Remove its products from your cart.")
+            problems.append(_('%(business)s is not taking orders right now. Remove its products from your cart.',
+                              business=g['business_name']))
         elif not g.get('is_open_now'):
-            opens = g['opening_hour'].strftime('%I:%M %p') if g.get('opening_hour') else 'later'
-            problems.append(f"{g['business_name']} is closed now (it opens at {opens}). Order later or remove its products.")
+            opens = fmt_dt(g['opening_hour'], '%I:%M %p') if g.get('opening_hour') else _('later')
+            problems.append(_('%(business)s is closed now (it opens at %(opens)s). Order later or remove its products.',
+                              business=g['business_name'], opens=opens))
         if my_zone and g.get('zone_name') and g['zone_name'] != my_zone:
-            problems.append(f"{g['business_name']} is in {g['zone_name']} and does not deliver to your active "
-                            f"address in {my_zone}. Remove its products or change your active address.")
+            problems.append(_('%(business)s is in %(zone)s and does not deliver to your active address in %(my_zone)s. '
+                              'Remove its products or change your active address.',
+                              business=g['business_name'], zone=label(g['zone_name']), my_zone=label(my_zone)))
     return problems
 
 
@@ -213,7 +219,7 @@ def home():
         vouchers_count = len(db.call_tvf('h_MyVouchers', [cid()]))
     except Exception as e:
         print(f"Error loading customer home: {e}")
-        flash("We could not load your account details right now. Please try again in a moment.", "error")
+        flash(_("We could not load your account details right now. Please try again in a moment."), "error")
 
     return render_template(
         'customer/home.html',
@@ -238,7 +244,7 @@ def addresses():
         zones = _zones()
     except Exception as e:
         print(f"Error loading addresses: {e}")
-        flash("We could not load your addresses right now. Please try again.", "error")
+        flash(_("We could not load your addresses right now. Please try again."), "error")
 
     return render_template('customer/addresses.html', addresses=my_addresses, zones=zones)
 
@@ -248,11 +254,11 @@ def _read_address_form():
     description = (request.form.get('description') or '').strip()
     zone_id = _int(request.form.get('zone_id'))
     if not description:
-        return description, zone_id, "Describe the address, for example \"Home, 12 Street 9, Maadi\"."
+        return description, zone_id, _('Describe the address, for example “Home, 12 Street 9, Maadi”.')
     if len(description) > 150:
-        return description, zone_id, "The address description can have at most 150 characters. Shorten it."
+        return description, zone_id, _('The address description can have at most 150 characters. Shorten it.')
     if zone_id is None:
-        return description, zone_id, "Pick the zone the address is in from the list."
+        return description, zone_id, _('Pick the zone the address is in from the list.')
     return description, zone_id, None
 
 
@@ -268,12 +274,11 @@ def add_address():
     rc = db.call_proc('Add_Customer_Address', [cid(), description, zone_id])
 
     if rc == 0:
-        flash(f"\"{description}\" was added and is now your active address. Your cart and the "
-              f"businesses you can order from now follow this address.", "success")
+        flash(_('"%(description)s" was added and is now your active address. Your cart and the businesses you can order from now follow this address.', description=description), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "Write a description and pick a zone from the list, then try again.",
-            -3: "Only customer accounts can add delivery addresses.",
+            -1: _("Write a description and pick a zone from the list, then try again."),
+            -3: _("Only customer accounts can add delivery addresses."),
         }), "error")
     return redirect(url_for('customer.addresses'))
 
@@ -284,7 +289,7 @@ def add_address():
 def edit_address(address_id):
     address = _my_address(address_id)
     if not address:
-        flash("We could not find that address in your account.", "error")
+        flash(_("We could not find that address in your account."), "error")
         return redirect(url_for('customer.addresses'))
 
     if request.method == 'GET':
@@ -299,14 +304,13 @@ def edit_address(address_id):
                       [cid(), address_id, description, zone_id, 'Update'])
 
     if rc == 0:
-        flash(f"Your address \"{description}\" was updated.", "success")
+        flash(_('Your address "%(description)s" was updated.', description=description), "success")
         return redirect(url_for('customer.addresses'))
 
     flash(error_codes.get_message(rc, {
-        -1: "Write a description and pick a zone from the list, then save again.",
-        -3: "That address is not in your account.",
-        -4: f"You can't change \"{address['description']}\" while an order to it is still on its way. "
-            f"Try again after it is delivered.",
+        -1: _("Write a description and pick a zone from the list, then save again."),
+        -3: _("That address is not in your account."),
+        -4: _("You can't change \"%(description)s\" while an order to it is still on its way. Try again after it is delivered.", description=address['description']),
     }), "error")
     return redirect(url_for('customer.edit_address', address_id=address_id))
 
@@ -317,27 +321,26 @@ def edit_address(address_id):
 def delete_address(address_id):
     address = _my_address(address_id)
     if not address:
-        flash("We could not find that address in your account.", "error")
+        flash(_("We could not find that address in your account."), "error")
         return redirect(url_for('customer.addresses'))
 
     rc = db.call_proc('Update_Delete_Customer_Address',
                       [cid(), address_id, None, None, 'Delete'])
 
     if rc == 0:
-        msg = f"\"{address['description']}\" was deleted."
+        msg = _('“%(name)s” was deleted.', name=address['description'])
         if address['is_active']:
             new_active = next((a for a in _my_addresses() if a['is_active']), None)
             if new_active:
-                msg += f" \"{new_active['description']}\" is now your active address."
+                msg += ' ' + _('“%(name)s” is now your active address.', name=new_active['description'])
             else:
-                msg += " Add a new address before you order again."
+                msg += ' ' + _('Add a new address before you order again.')
         flash(msg, "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "We could not find that address. Refresh the page and try again.",
-            -3: "That address is not in your account.",
-            -4: f"\"{address['description']}\" has carts or orders linked to it, so it can't be deleted. "
-                f"You can edit it instead.",
+            -1: _("We could not find that address. Refresh the page and try again."),
+            -3: _("That address is not in your account."),
+            -4: _("\"%(description)s\" has carts or orders linked to it, so it can't be deleted. You can edit it instead.", description=address['description']),
         }), "error")
     return redirect(url_for('customer.addresses'))
 
@@ -348,17 +351,16 @@ def delete_address(address_id):
 def activate_address(address_id):
     address = _my_address(address_id)
     if not address:
-        flash("We could not find that address in your account.", "error")
+        flash(_("We could not find that address in your account."), "error")
         return redirect(url_for('customer.addresses'))
 
     rc = db.call_proc('Change_Active_Address', [cid(), address_id])
 
     if rc == 0:
-        flash(f"\"{address['description']}\" ({address['zone_name']}) is now your active address. "
-              f"Your cart and the businesses you can order from now follow this address.", "success")
+        flash(_('"%(description)s" (%(zone_name)s) is now your active address. Your cart and the businesses you can order from now follow this address.', description=address['description'], zone_name=address['zone_name']), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -3: "That address is not in your account.",
+            -3: _("That address is not in your account."),
         }), "error")
     return _back('customer.addresses')
 
@@ -376,7 +378,7 @@ def cards():
         my_cards = db.call_tvf('h_MyCards', [cid()])  # last 4 digits only
     except Exception as e:
         print(f"Error loading cards: {e}")
-        flash("We could not load your cards right now. Please try again.", "error")
+        flash(_("We could not load your cards right now. Please try again."), "error")
 
     return render_template('customer/cards.html', cards=my_cards, today=date.today().isoformat())
 
@@ -390,33 +392,33 @@ def add_card():
     expiry_raw = (request.form.get('expiration_date') or '').strip()
 
     if len(card_no) != 16 or not card_no.isdigit():
-        flash("The card number must be exactly 16 digits.", "error")
+        flash(_("The card number must be exactly 16 digits."), "error")
         return redirect(url_for('customer.cards'))
     if not holder:
-        flash("Write the name printed on the card.", "error")
+        flash(_("Write the name printed on the card."), "error")
         return redirect(url_for('customer.cards'))
     if len(holder) > 100:
-        flash("The card holder's name can have at most 100 characters.", "error")
+        flash(_("The card holder's name can have at most 100 characters."), "error")
         return redirect(url_for('customer.cards'))
     try:
         expiry = date.fromisoformat(expiry_raw)
     except ValueError:
-        flash("Pick the card's expiry date.", "error")
+        flash(_("Pick the card's expiry date."), "error")
         return redirect(url_for('customer.cards'))
     if expiry < date.today():
-        flash("This card has already expired. Use a card with a later expiry date.", "error")
+        flash(_("This card has already expired. Use a card with a later expiry date."), "error")
         return redirect(url_for('customer.cards'))
 
     rc = db.call_proc('Add_Card', [cid(), card_no, holder, expiry])
     last4 = card_no[-4:]
 
     if rc == 0:
-        flash(f"Your card ending in {last4} was saved.", "success")
+        flash(_("Your card ending in %(last4)s was saved.", last4=last4), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "Check the card: 16 digits, the holder's name, and an expiry date that hasn't passed.",
-            -2: f"The card ending in {last4} is already saved on your account.",
-            -3: "Only customer accounts can save cards.",
+            -1: _("Check the card: 16 digits, the holder's name, and an expiry date that hasn't passed."),
+            -2: _("The card ending in %(last4)s is already saved on your account.", last4=last4),
+            -3: _("Only customer accounts can save cards."),
         }), "error")
     return redirect(url_for('customer.cards'))
 
@@ -434,7 +436,7 @@ def cart():
         data = _load_cart()
     except Exception as e:
         print(f"Error loading cart: {e}")
-        flash("We could not load your cart right now. Please try again.", "error")
+        flash(_("We could not load your cart right now. Please try again."), "error")
         return redirect(url_for('customer.home'))
 
     return render_template(
@@ -452,14 +454,14 @@ def create_cart():
 
     if rc == 0:
         profile = _profile()
-        where = profile['active_address'] if profile else 'your active address'
-        flash(f"Your cart for \"{where}\" is ready. Browse businesses and add products.", "success")
+        where = profile['active_address'] if profile else _('your active address')
+        flash(_('Your cart for "%(where)s" is ready. Browse businesses and add products.', where=where), "success")
     elif rc == -2:
-        flash("You already have a cart for your active address. Here it is.", "info")
+        flash(_("You already have a cart for your active address. Here it is."), "info")
     else:
         flash(error_codes.get_message(rc, {
-            -1: "Add a delivery address and make it active first, then start a cart.",
-            -3: "Your account can't place orders right now. Contact support.",
+            -1: _("Add a delivery address and make it active first, then start a cart."),
+            -3: _("Your account can't place orders right now. Contact support."),
         }), "error")
     return redirect(url_for('customer.cart'))
 
@@ -473,21 +475,21 @@ def add_to_cart():
     notes = _text(request.form.get('notes'))
 
     if product_id is None:
-        flash("Choose a product to add.", "error")
+        flash(_("Choose a product to add."), "error")
         return _back('customer.cart')
     if quantity is None or quantity < 1:
-        flash("Choose a quantity of at least 1.", "error")
+        flash(_("Choose a quantity of at least 1."), "error")
         return _back('customer.cart')
     if quantity > 10:
-        flash("You can order at most 10 of one product. Lower the quantity.", "error")
+        flash(_("You can order at most 10 of one product. Lower the quantity."), "error")
         return _back('customer.cart')
     if notes and len(notes) > 255:
-        flash("The note can have at most 255 characters. Shorten it.", "error")
+        flash(_("The note can have at most 255 characters. Shorten it."), "error")
         return _back('customer.cart')
 
     profile = _profile()
     if not profile or not profile.get('active_address_id'):
-        flash("Add a delivery address and make it active before you add products.", "error")
+        flash(_("Add a delivery address and make it active before you add products."), "error")
         return redirect(url_for('customer.addresses'))
 
     # The cart always comes from the database, never from the form.
@@ -496,8 +498,8 @@ def add_to_cart():
         rc = db.call_proc('Create_Cart', [cid()])
         if rc != 0:
             flash(error_codes.get_message(rc, {
-                -1: "Add a delivery address and make it active first, then start a cart.",
-                -3: "Your account can't place orders right now. Contact support.",
+                -1: _("Add a delivery address and make it active first, then start a cart."),
+                -3: _("Your account can't place orders right now. Contact support."),
             }), "error")
             return _back('customer.cart')
         cart_id = _active_cart_id()
@@ -510,22 +512,19 @@ def add_to_cart():
     if rc == 0:
         now_in_cart = next((i['quantity'] for i in db.call_tvf('h_CartItems', [cart_id])
                             if i['product_id'] == product_id), quantity)
-        flash(f"Added {quantity} × {product} to your cart (you now have {now_in_cart}).", "success")
+        flash(_("Added %(quantity)s × %(product)s to your cart (you now have %(now_in_cart)s).", quantity=quantity, product=product, now_in_cart=now_in_cart), "success")
     elif rc == -6:
         already = next((i['quantity'] for i in db.call_tvf('h_CartItems', [cart_id])
                         if i['product_id'] == product_id), 0)
         if already:
-            flash(f"You can have at most 10 of one product. You already have {already} × {product} "
-                  f"in your cart, so you can add up to {10 - already} more.", "error")
+            flash(_("You can have at most 10 of one product. You already have %(already)s × %(product)s in your cart, so you can add up to %(value)s more.", already=already, product=product, value=10 - already), "error")
         else:
-            flash("You can order at most 10 of one product. Lower the quantity.", "error")
+            flash(_("You can order at most 10 of one product. Lower the quantity."), "error")
     else:
         flash(error_codes.get_message(rc, {
-            -1: f"Choose a quantity of at least 1 for {product}.",
-            -4: f"{product} can't be ordered right now (it is unavailable or {names['business_name']} "
-                f"is not taking orders). Pick something else.",
-            -5: f"{names['business_name']} does not deliver to your active address "
-                f"in {profile['active_zone']}. Change your active address or choose another business.",
+            -1: _("Choose a quantity of at least 1 for %(product)s.", product=product),
+            -4: _("%(product)s can't be ordered right now (it is unavailable or %(business_name)s is not taking orders). Pick something else.", product=product, business_name=names['business_name']),
+            -5: _("%(business_name)s does not deliver to your active address in %(active_zone)s. Change your active address or choose another business.", business_name=names['business_name'], active_zone=profile['active_zone']),
         }), "error")
     return _back('customer.cart')
 
@@ -536,18 +535,18 @@ def add_to_cart():
 def remove_from_cart(product_id):
     cart_id = _active_cart_id()
     if cart_id is None:
-        flash("You don't have an open cart for your active address.", "error")
+        flash(_("You don't have an open cart for your active address."), "error")
         return redirect(url_for('customer.cart'))
 
     product = _product_name(product_id)['product_name']
     rc = db.call_proc('Remove_From_Cart', [cart_id, product_id])
 
     if rc == 0:
-        flash(f"{product} was removed from your cart.", "success")
+        flash(_("%(product)s was removed from your cart.", product=product), "success")
     else:
         flash(error_codes.get_message(rc, {
-            -1: f"{product} is no longer in your cart. Refresh the page.",
-            -4: "This cart can't be changed anymore. Refresh the page to see your current cart.",
+            -1: _("%(product)s is no longer in your cart. Refresh the page.", product=product),
+            -4: _("This cart can't be changed anymore. Refresh the page to see your current cart."),
         }), "error")
     return redirect(url_for('customer.cart'))
 
@@ -558,10 +557,11 @@ def remove_from_cart(product_id):
 
 def _voucher_label(v):
     if v['is_percentage']:
-        off = f"{_money(v['amount']).normalize():f}% off"
+        off = _('%(amount)s%% off', amount=f"{_money(v['amount']).normalize():f}")
     else:
-        off = f"{_egp(v['amount'])} off"
-    return f"{v['promo_code']} — {off} · expires {v['expiry_date'].strftime('%d %b %Y')}"
+        off = _('%(amount)s off', amount=_egp(v['amount']))
+    return _('%(code)s — %(off)s · expires %(date)s', code=v['promo_code'], off=off,
+             date=fmt_dt(v['expiry_date'], '%d %b %Y'))
 
 
 def _checkout_options():
@@ -579,21 +579,21 @@ def _read_checkout_form(my_cards, vouchers):
     voucher_id = _int(request.form.get('voucher_id'))
 
     if method not in PAYMENT_METHODS:
-        return method, None, None, "Choose how you want to pay: Cash, Card or Wallet."
+        return method, None, None, _('Choose how you want to pay: Cash, Card or Wallet.')
 
     card = None
     if method == 'Card':
         card = next((c for c in my_cards if c['card_id'] == card_id), None)
         if card is None:
             if not my_cards:
-                return method, None, None, "You have no saved card. Save one first, or pay with Cash or Wallet."
-            return method, None, None, "Choose one of your saved cards to pay with."
+                return method, None, None, _('You have no saved card. Save one first, or pay with Cash or Wallet.')
+            return method, None, None, _('Choose one of your saved cards to pay with.')
 
     voucher = None
     if request.form.get('voucher_id'):
         voucher = next((v for v in vouchers if v['voucher_id'] == voucher_id), None)
         if voucher is None:
-            return method, card, None, "That voucher can't be used anymore. Pick another one or check out without a voucher."
+            return method, card, None, _("That voucher can't be used anymore. Pick another one or check out without a voucher.")
 
     return method, card, voucher, None
 
@@ -627,10 +627,10 @@ def _breakdown(cart, voucher):
 def _checkout_guard(cart):
     """Redirect for a cart that can't go to checkout at all, else None."""
     if not cart['profile'] or not cart['profile'].get('active_address_id'):
-        flash("Add a delivery address and make it active before checking out.", "error")
+        flash(_("Add a delivery address and make it active before checking out."), "error")
         return redirect(url_for('customer.addresses'))
     if not cart['cart_id'] or not cart['items']:
-        flash("Your cart is empty. Add products before checking out.", "error")
+        flash(_("Your cart is empty. Add products before checking out."), "error")
         return redirect(url_for('customer.cart'))
     return None
 
@@ -647,7 +647,7 @@ def checkout():
         my_cards, vouchers = _checkout_options()
     except Exception as e:
         print(f"Error loading checkout: {e}")
-        flash("We could not open checkout right now. Please try again.", "error")
+        flash(_("We could not open checkout right now. Please try again."), "error")
         return redirect(url_for('customer.cart'))
 
     # Keep the customer's choices when they come back from the preview with "Change".
@@ -703,15 +703,14 @@ def checkout_preview():
 def _explain_wrong_status(cart, voucher):
     """Checkout_Cart returns -4 for several reasons; find the one that applies."""
     if not cart['cart_id']:
-        return ("This cart was already checked out or belongs to another address. "
-                "Open your cart to see what's in it now.")
+        return _("This cart was already checked out or belongs to another address. Open your cart to see what's in it now.")
     problems = _cart_problems(cart)
     if problems:
         return problems[0]
     if voucher and not any(v['voucher_id'] == voucher['voucher_id']
                            for v in db.call_tvf('h_MyVouchers', [cid()])):
-        return f"The voucher {voucher['promo_code']} was already used. Check out without it or pick another."
-    return "This cart can't be checked out right now. Refresh your cart and try again."
+        return _('The voucher %(code)s was already used. Check out without it or pick another.', code=voucher['promo_code'])
+    return _("This cart can't be checked out right now. Refresh your cart and try again.")
 
 
 @customer_bp.route('/checkout/confirm', methods=['POST'])
@@ -726,7 +725,7 @@ def checkout_confirm():
         flash(error, "error")
         return redirect(url_for('customer.checkout'))
     if not cart['cart_id']:
-        flash("You don't have an open cart for your active address. It may already be checked out.", "error")
+        flash(_("You don't have an open cart for your active address. It may already be checked out."), "error")
         return redirect(url_for('customer.cart'))
 
     expected = _breakdown(cart, voucher)['total'] if cart['items'] else ZERO
@@ -740,17 +739,18 @@ def checkout_confirm():
 
     if rc == 0:
         paid_with = {
-            'Cash': 'in cash on delivery',
-            'Card': f"with your card ending in {card['last_four_digits']}" if card else 'by card',
-            'Wallet': 'from your wallet',
+            'Cash': _('in cash on delivery'),
+            'Card': _('with your card ending in %(digits)s', digits=card['last_four_digits']) if card else _('by card'),
+            'Wallet': _('from your wallet'),
         }[method]
         order = db.query_one(
             "SELECT TOP 1 order_id, total_amount FROM dbo.My_Order_History(?) ORDER BY order_id DESC",
             [cid()]
         )
         total = order['total_amount'] if order else expected
-        flash(f"Order placed! You pay {_egp(total)} {paid_with}. Riders are on their way to the "
-              f"business{'es' if len(cart['groups']) > 1 else ''}.", "success")
+        flash(ngettext('Order placed! You pay %(total)s %(paid_with)s. Your rider is on the way to the business.',
+                       'Order placed! You pay %(total)s %(paid_with)s. Riders are on their way to the businesses.',
+                       len(cart['groups']), total=_egp(total), paid_with=paid_with), "order-placed")  # a success toast with confetti
         if order and _has_endpoint('customer.order_detail'):
             return redirect(url_for('customer.order_detail', order_id=order['order_id']))
         if _has_endpoint('customer.orders'):
@@ -768,21 +768,17 @@ def checkout_confirm():
     if rc == -7:
         if method == 'Wallet':
             wallet = _money(cart['profile']['wallet_balance'])
-            flash(f"Your wallet has {_egp(wallet)}, which is not enough for {_egp(expected)}. "
-                  f"Choose Cash or Card.", "error")
+            flash(_("Your wallet has %(wallet)s, which is not enough for %(expected)s. Choose Cash or Card.", wallet=_egp(wallet), expected=_egp(expected)), "error")
         else:
-            flash("This card can't be used: it may have expired. Choose another saved card, "
-                  "or pay with Cash or Wallet.", "error")
+            flash(_("This card can't be used: it may have expired. Choose another saved card, or pay with Cash or Wallet."), "error")
         return back_to_checkout
 
     flash(error_codes.get_message(rc, {
-        -1: "That voucher can't be used anymore (it may have expired). Pick another one or "
-            "check out without a voucher.",
-        -3: "Your account is blacklisted, so you cannot check out. Contact support.",
-        -5: "Some products come from a business that does not deliver to your active address. "
-            "Remove them or change your active address.",
-        -8: "No rider is available in your area right now. Try again in a few minutes.",
-        -9: "Your cart is empty. Add products before checking out.",
+        -1: _("That voucher can't be used anymore (it may have expired). Pick another one or check out without a voucher."),
+        -3: _("Your account is blacklisted, so you cannot check out. Contact support."),
+        -5: _("Some products come from a business that does not deliver to your active address. Remove them or change your active address."),
+        -8: _("No rider is available in your area right now. Try again in a few minutes."),
+        -9: _("Your cart is empty. Add products before checking out."),
     }), "error")
 
     if rc in (-5, -9):

@@ -12,10 +12,12 @@
     function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
     function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
     function pad(n) { return (n < 10 ? '0' : '') + n; }
+    // Text in the visitor's language (app.js defines MAGYM.t; see JS_TEXT in i18n.py)
+    var t = (window.MAGYM && window.MAGYM.t) || function (s) { return s; };
     function money(v) {
         var n = parseFloat(v);
         if (!isFinite(n)) return null;
-        return 'EGP ' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return t('EGP %(amount)s', { amount: n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') });
     }
     function parseTime(text) {
         var m = /^(\d{1,2}):(\d{2})/.exec(text || '');
@@ -24,7 +26,7 @@
     function hm(text) {
         var mins = parseTime(text);
         if (mins === null) return '';
-        var h = Math.floor(mins / 60), m = mins % 60, ap = h < 12 ? 'AM' : 'PM';
+        var h = Math.floor(mins / 60), m = mins % 60, ap = h < 12 ? t('AM') : t('PM');
         h = h % 12 || 12;
         return pad(h) + ':' + pad(m) + ' ' + ap;
     }
@@ -108,9 +110,29 @@
        Long, for sentences:   45 min · 2 h 15 min · 3 days, 4 h · 2 months, 11 days · 4 years, 2 months
        The same rules are in _elapsed_short / _elapsed_label in blueprints/rider/routes.py. */
     var MIN_DAY = 24 * 60, MIN_YEAR = 365 * MIN_DAY, MIN_MONTH = MIN_YEAR / 12;
+    /* Outside English, elapsed times use the browser's CLDR units and plurals
+       (Arabic: يوم، يومين، 3 أيام), like _elapsed_local in rider/routes.py. */
+    var LANG = doc.documentElement.lang || 'en', UNIT_FMT = {};
+    function unit(n, u, style) {
+        var key = u + style;
+        UNIT_FMT[key] = UNIT_FMT[key] || new Intl.NumberFormat(LANG + '-u-nu-latn', { style: 'unit', unit: u, unitDisplay: style });
+        return UNIT_FMT[key].format(n);
+    }
+    function localElapsed(mins, style) {
+        function two(a, ua, b, ub) {
+            if (!b) return unit(a, ua, style);
+            return style === 'long' ? t('%(a)s, %(b)s', { a: unit(a, ua, style), b: unit(b, ub, style) }) : unit(a, ua, style) + ' ' + unit(b, ub, style);
+        }
+        if (mins < 60) return unit(mins, 'minute', style);
+        if (mins < MIN_DAY) return two(Math.floor(mins / 60), 'hour', mins % 60, 'minute');
+        if (mins < MIN_MONTH) return two(Math.floor(mins / MIN_DAY), 'day', Math.floor(mins % MIN_DAY / 60), 'hour');
+        if (mins < MIN_YEAR) return two(Math.floor(mins / MIN_MONTH), 'month', Math.floor(mins % MIN_MONTH / MIN_DAY), 'day');
+        return two(Math.floor(mins / MIN_YEAR), 'year', Math.floor(mins % MIN_YEAR / MIN_MONTH), 'month');
+    }
     function shortElapsed(secs) {
         var mins = Math.floor(secs / 60);
         if (mins < 60) return mins + ':' + pad(secs % 60);
+        if (LANG !== 'en') return localElapsed(mins, 'narrow');
         if (mins < MIN_DAY) return Math.floor(mins / 60) + 'h ' + pad(mins % 60);
         if (mins < MIN_MONTH) return Math.floor(mins / MIN_DAY) + 'd ' + Math.floor(mins % MIN_DAY / 60) + 'h';
         if (mins < MIN_YEAR) return Math.floor(mins / MIN_MONTH) + 'mo ' + Math.floor(mins % MIN_MONTH / MIN_DAY) + 'd';
@@ -119,6 +141,7 @@
     function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
     function longElapsed(mins) {
         var a, b;
+        if (LANG !== 'en') return localElapsed(mins, 'long');
         if (mins < 60) return mins + ' min';
         if (mins < MIN_DAY) { b = mins % 60; return Math.floor(mins / 60) + ' h' + (b ? ' ' + b + ' min' : ''); }
         if (mins < MIN_MONTH) { a = Math.floor(mins / MIN_DAY); b = Math.floor(mins % MIN_DAY / 60); return plural(a, 'day') + (b ? ', ' + b + ' h' : ''); }
@@ -205,10 +228,10 @@
         slide.hidden = false;
         fallback.hidden = true;
 
-        var startX = 0, x = 0, max = 0, dragging = false, moved = false;
+        var startX = 0, x = 0, max = 0, dir = 1, dragging = false, moved = false;
         function setX(v) {
             x = Math.max(0, Math.min(max, v));
-            knob.style.transform = 'translateX(' + x + 'px)';
+            knob.style.transform = 'translateX(' + (dir * x) + 'px)';
             fill.style.width = (x + knob.offsetWidth + 8) + 'px';
         }
         function send(viaDrag) {
@@ -223,14 +246,16 @@
             if (slide.classList.contains('is-done')) return;
             dragging = true; moved = false;
             max = slide.clientWidth - knob.offsetWidth - 8;
-            startX = e.clientX - x;
+            dir = getComputedStyle(slide).direction === 'rtl' ? -1 : 1;   // Arabic slides right to left
+            startX = e.clientX - dir * x;
             slide.classList.add('is-dragging');
             knob.setPointerCapture(e.pointerId);
         });
         knob.addEventListener('pointermove', function (e) {
             if (!dragging) return;
-            if (Math.abs(e.clientX - startX - x) > 3) moved = true;
-            setX(e.clientX - startX);
+            var nx = dir * (e.clientX - startX);
+            if (Math.abs(nx - x) > 3) moved = true;
+            setX(nx);
         });
         function release() {
             if (!dragging) return;
@@ -260,7 +285,7 @@
         sign.classList.toggle('is-open', open);
         sign.classList.toggle('is-closed', !open);
         var st = $('[data-sign-state]', sign);
-        if (st) st.textContent = open ? 'Open' : 'Closed';
+        if (st) st.textContent = open ? t('Open') : t('Closed');
     });
     $$('[data-dial]').forEach(function (dial) {
         var hand = $('.d-hand', dial);
@@ -270,7 +295,7 @@
             var open = openState(dial);
             var label = $('[data-dial-state]', dial);
             if (label && open !== null) {
-                label.textContent = open ? 'Open now' : 'Closed now';
+                label.textContent = open ? t('Open now') : t('Closed now');
                 label.className = 'chip ' + (open ? 'chip-success' : '');
             }
             var clock = $('[data-dial-clock]', dial);
@@ -292,12 +317,12 @@
         function render(v) {
             var d = parseFloat(v);
             var ok = isFinite(d) && d >= 0 && d <= max + 1e-9;
-            num.setCustomValidity(ok ? '' : 'Enter a discount between EGP 0.00 and ' + money(max) + ' (50% of the price).');
+            num.setCustomValidity(ok ? '' : t('Enter a discount between %(min)s and %(max)s (50%% of the price).', { min: money(0), max: money(max) }));
             if (range) range.style.setProperty('--pct', (ok ? d / max * 100 : 100) + '%');
             if (out) {
-                if (!ok) out.textContent = 'At most ' + money(max) + ' (50% of the price)';
-                else if (d === 0) out.textContent = 'No discount: sells for ' + money(price);
-                else out.textContent = 'Sells for ' + money(price - d) + ' · ' + Math.round(d / price * 100) + '% off';
+                if (!ok) out.textContent = t('At most %(max)s (50%% of the price)', { max: money(max) });
+                else if (d === 0) out.textContent = t('No discount: sells for %(price)s', { price: money(price) });
+                else out.textContent = t('Sells for %(price)s · %(pct)s%% off', { price: money(price - d), pct: Math.round(d / price * 100) });
                 out.classList.toggle('text-error', !ok);
             }
         }
@@ -330,7 +355,7 @@
             if (!val) return '';
             if (how === 'egp') return money(val) || '';
             if (how === 'hm') return hm(val);
-            if (how === 'min') return '~' + val + ' min';
+            if (how === 'min') return t('~%(n)s min', { n: val });
             if (how === 'initial') return val.charAt(0).toUpperCase();
             return val;
         }
@@ -349,11 +374,11 @@
             var hours = $('[data-hours-text]', preview);
             if (hours) {
                 var o = v.opening_hour, c = v.closing_hour;
-                hours.textContent = (o && c) ? (o === c ? 'Open 24 hours' : hm(o) + ' to ' + hm(c)) : 'Set your hours';
+                hours.textContent = (o && c) ? (o === c ? t('Open 24 hours') : t('%(from)s to %(to)s', { from: hm(o), to: hm(c) })) : t('Set your hours');
                 var open = isOpen(parseTime(o), parseTime(c), nowMinutes());
                 var badge = $('[data-open-badge]', preview);
                 if (badge && open !== null) {
-                    badge.textContent = open ? 'Open now' : 'Closed now';
+                    badge.textContent = open ? t('Open now') : t('Closed now');
                     badge.className = 'chip ' + (open ? 'chip-success' : '');
                 }
             }

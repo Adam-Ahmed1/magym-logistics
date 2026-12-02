@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
-{% block title %}My cart | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('My cart | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -11,16 +11,16 @@
 
     <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-3" data-reveal>
         <div>
-            <h1 class="page-title">My cart</h1>
+            <h1 class="page-title">{{ _('My cart') }}</h1>
             {% if profile and profile.active_address %}
                 <p class="lede mt-2 flex flex-wrap items-center gap-x-2">
-                    {{ icon('map-pin', 'w-4 h-4') }} Delivering to <strong class="text-base-content">{{ profile.active_address }}</strong> ({{ profile.active_zone }})
-                    <a href="{{ url_for('customer.addresses') }}" class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4">Change</a>
+                    {{ icon('map-pin', 'w-4 h-4') }} {{ _('Delivering to') }} <strong class="text-base-content">{{ profile.active_address }}</strong> ({{ profile.active_zone | label }})
+                    <a href="{{ url_for('customer.addresses') }}" class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4">{{ _('Change') }}</a>
                 </p>
             {% endif %}
         </div>
         {% if has_endpoint('customer.browse') and cart_id %}
-            <a href="{{ url_for('customer.browse') }}" class="btn btn-ghost border border-base-300">{{ icon('search', 'w-4 h-4') }} Add more products</a>
+            <a href="{{ url_for('customer.browse') }}" class="btn btn-ghost border border-base-300">{{ icon('search', 'w-4 h-4') }} {{ _('Add more products') }}</a>
         {% endif %}
     </div>
 
@@ -28,19 +28,19 @@
         <!-- State 1: no active address -->
         <div class="panel empty" data-reveal>
             <div class="empty-art">{{ icon('map-pin', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-2xl font-bold">Add a delivery address first.</p>
-            <p class="text-base-content/60 mt-1">Every cart belongs to one of your addresses.</p>
-            <a href="{{ url_for('customer.addresses') }}" class="btn btn-primary mt-6">{{ icon('plus', 'w-4 h-4') }} Add an address</a>
+            <p class="font-display text-2xl font-bold">{{ _('Add a delivery address first.') }}</p>
+            <p class="text-base-content/60 mt-1">{{ _('Every cart belongs to one of your addresses.') }}</p>
+            <a href="{{ url_for('customer.addresses') }}" class="btn btn-primary mt-6">{{ icon('plus', 'w-4 h-4') }} {{ _('Add an address') }}</a>
         </div>
 
     {% elif not cart_id %}
         <!-- State 2: address but no cart (3.5.d Create_Cart) -->
         <div class="panel empty" data-reveal>
             <div class="empty-art">{{ icon('shopping-cart', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-2xl font-bold">You don't have a cart for "{{ profile.active_address }}" yet.</p>
-            <p class="text-base-content/60 mt-1">Start one, then add products from businesses in {{ profile.active_zone }}.</p>
+            <p class="font-display text-2xl font-bold">{{ _('You don\'t have a cart for "%(active_address)s" yet.', active_address=profile.active_address) }}</p>
+            <p class="text-base-content/60 mt-1">{{ _('Start one, then add products from businesses in %(active_zone)s.', active_zone=profile.active_zone | label) }}</p>
             <form method="post" action="{{ url_for('customer.create_cart') }}" class="mt-6">
-                <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} Start a cart</button>
+                <button type="submit" class="btn btn-primary">{{ icon('plus', 'w-4 h-4') }} {{ _('Start a cart') }}</button>
             </form>
         </div>
 
@@ -48,10 +48,10 @@
         <!-- State 3a: empty cart -->
         <div class="panel empty" data-reveal>
             <div class="empty-art">{{ icon('shopping-bag', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-2xl font-bold">Your cart is empty.</p>
-            <p class="text-base-content/60 mt-1">Browse businesses that deliver to {{ profile.active_zone }} and add products.</p>
+            <p class="font-display text-2xl font-bold">{{ _('Your cart is empty.') }}</p>
+            <p class="text-base-content/60 mt-1">{{ _('Browse businesses that deliver to %(active_zone)s and add products.', active_zone=profile.active_zone | label) }}</p>
             {% if has_endpoint('customer.browse') %}
-                <a href="{{ url_for('customer.browse') }}" class="btn btn-primary mt-6">{{ icon('search', 'w-4 h-4') }} Browse businesses</a>
+                <a href="{{ url_for('customer.browse') }}" class="btn btn-primary mt-6">{{ icon('search', 'w-4 h-4') }} {{ _('Browse businesses') }}</a>
             {% endif %}
         </div>
 
@@ -61,8 +61,8 @@
         <div role="alert" class="rounded-2xl border border-warning/50 bg-warning/10 p-5 flex gap-4" data-reveal>
             <span class="w-10 h-10 rounded-xl grid place-items-center bg-warning/25 flex-none">{{ icon('triangle-alert', 'w-5 h-5') }}</span>
             <div>
-                <p class="font-bold">Fix these before checking out:</p>
-                <ul class="list-disc ml-5 mt-1 text-sm space-y-1">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+                <p class="font-bold">{{ _('Fix these before checking out:') }}</p>
+                <ul class="list-disc ms-5 mt-1 text-sm space-y-1">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
             </div>
         </div>
         {% endif %}
@@ -88,19 +88,19 @@
                         <li class="px-6 py-4 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto_auto] items-center gap-x-5 gap-y-2 {{ 'opacity-60' if not i.is_available }}">
                             <div class="min-w-0">
                                 <p class="font-bold">{{ i.product_name }}</p>
-                                {% if i.notes %}<p class="text-xs text-base-content/60 mt-0.5">Note: {{ i.notes }}</p>{% endif %}
-                                {% if not i.is_available %}<span class="chip chip-error mt-1.5">No longer available. Remove it to check out</span>{% endif %}
+                                {% if i.notes %}<p class="text-xs text-base-content/60 mt-0.5">{{ _('Note: %(notes)s', notes=i.notes) }}</p>{% endif %}
+                                {% if not i.is_available %}<span class="chip chip-error mt-1.5">{{ _('No longer available. Remove it to check out') }}</span>{% endif %}
                             </div>
                             <p class="hidden sm:block text-sm text-base-content/60 tabular whitespace-nowrap">{{ i.unit_price | egp }} <span class="mx-1">×</span> <strong class="text-base-content">{{ i.quantity }}</strong></p>
                             <p class="font-bold tabular whitespace-nowrap text-right">{{ i.line_total | egp }}</p>
                             <form method="post" action="{{ url_for('customer.remove_from_cart', product_id=i.product_id) }}" class="col-span-2 sm:col-span-1 justify-self-end">
-                                <button type="submit" class="btn btn-ghost btn-sm text-error hover:bg-error/10" title="Remove {{ i.product_name }}">{{ icon('trash-2', 'w-4 h-4') }}<span class="sm:sr-only">Remove</span></button>
+                                <button type="submit" class="btn btn-ghost btn-sm text-error hover:bg-error/10" title="{{ _('Remove %(product_name)s', product_name=i.product_name) }}">{{ icon('trash-2', 'w-4 h-4') }}<span class="sm:sr-only">{{ _('Remove') }}</span></button>
                             </form>
                         </li>
                         {% endfor %}
                     </ul>
                     <div class="flex justify-end items-baseline gap-2 px-6 py-3 border-t border-dashed border-base-300 text-sm">
-                        <span class="text-base-content/60">{{ g.business_name }} subtotal</span>
+                        <span class="text-base-content/60">{{ _('%(business_name)s subtotal', business_name=g.business_name) }}</span>
                         <span class="font-bold tabular">{{ g.subtotal | egp }}</span>
                     </div>
                 </section>
@@ -108,19 +108,19 @@
             </div>
 
             <aside class="receipt lg:sticky lg:top-40 space-y-3" data-reveal>
-                <h2 class="font-display text-xl font-bold tracking-tight flex items-center gap-2">{{ icon('receipt', 'w-5 h-5') }} Summary</h2>
-                <div class="flex justify-between"><span>Items ({{ item_count }})</span><span class="tabular font-semibold">{{ items_subtotal | egp }}</span></div>
+                <h2 class="font-display text-xl font-bold tracking-tight flex items-center gap-2">{{ icon('receipt', 'w-5 h-5') }} {{ _('Summary') }}</h2>
+                <div class="flex justify-between"><span>{{ _('Items (%(item_count)s)', item_count=item_count) }}</span><span class="tabular font-semibold">{{ items_subtotal | egp }}</span></div>
                 <div class="flex justify-between text-base-content/70">
-                    <span>Delivery ({{ groups | length }} × {{ zone_fee | egp }})</span>
+                    <span>{{ _('Delivery (%(groups_count)s × %(zone_fee)s)', groups_count=groups | length, zone_fee=zone_fee | egp) }}</span>
                     <span class="tabular">{{ (zone_fee * (groups | length)) | egp }}</span>
                 </div>
-                <p class="text-xs text-base-content/55 leading-relaxed">Each business delivers separately, so each pays the {{ profile.active_zone }} delivery fee. Vouchers are applied at checkout.</p>
+                <p class="text-xs text-base-content/55 leading-relaxed">{{ _('Each business delivers separately, so each pays the %(active_zone)s delivery fee. Vouchers are applied at checkout.', active_zone=profile.active_zone | label) }}</p>
                 <div class="border-t-2 border-dashed border-base-300 pt-3 flex justify-between items-baseline">
-                    <span class="font-bold">Before vouchers</span>
+                    <span class="font-bold">{{ _('Before vouchers') }}</span>
                     <span class="font-display text-2xl font-extrabold tracking-tight tabular" data-count>{{ (items_subtotal + zone_fee * (groups | length)) | egp }}</span>
                 </div>
                 <a href="{{ url_for('customer.checkout') }}" class="btn btn-primary btn-lg w-full rounded-2xl {{ 'btn-disabled' if problems }}"
-                   {% if problems %}aria-disabled="true" tabindex="-1"{% endif %}>Go to checkout {{ icon('arrow-right', 'w-5 h-5') }}</a>
+                   {% if problems %}aria-disabled="true" tabindex="-1"{% endif %}>{{ _('Go to checkout') }} {{ icon('arrow-right', 'w-5 h-5 rtl:-scale-x-100') }}</a>
             </aside>
         </div>
     {% endif %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'partner/_macros.html' as pm %}
 {% from '_icons.html' import icon %}
-{% block title %}My business | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('My business | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
@@ -11,17 +11,17 @@
 
 <div class="space-y-10">
     <div data-reveal>
-        <h1 class="page-title">My business</h1>
+        <h1 class="page-title">{{ _('My business') }}</h1>
         <p class="lede mt-2">
-            {% if not b %}Register your restaurant or pharmacy. It stays hidden from customers until an admin approves it.
-            {% else %}Where {{ b.business_name }} stands, and the details customers see.{% endif %}
+            {% if not b %}{{ _('Register your restaurant or pharmacy. It stays hidden from customers until an admin approves it.') }}
+            {% else %}{{ _('Where %(business_name)s stands, and the details customers see.', business_name=b.business_name) }}{% endif %}
         </p>
     </div>
 
     {% if b %}
         {% set hue = hues[b.business_id % hues | length] %}
         <!-- 3.4.b: where it stands (h_MyBusiness.status / suspension_reason) -->
-        <section class="panel panel-pad" data-reveal aria-label="Where your business stands">
+        <section class="panel panel-pad" data-reveal aria-label="{{ _('Where your business stands') }}">
             <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-6 lg:gap-10 items-center">
                 {{ pm.status_banner(b, framed=False) }}
                 {{ pm.business_journey(b) }}
@@ -32,25 +32,25 @@
             <div class="space-y-6 {{ 'lg:col-span-3' if b.status != 'Rejected' else 'lg:col-span-5' }}">
                 <!-- 3.4.b: h_MyBusiness + h_BusinessPhones, shown the way customers see it -->
                 <section class="panel panel-pad" data-reveal aria-labelledby="front-title">
-                    <h2 id="front-title" class="section-title">Your storefront</h2>
-                    <p class="text-sm text-base-content/60 mt-1">{{ 'This is how customers see you when they browse.' if b.status == 'Active' else 'Customers will see this card once an admin approves you.' if b.status == 'Pending' else 'Customers cannot see this card right now.' }}</p>
+                    <h2 id="front-title" class="section-title">{{ _('Your storefront') }}</h2>
+                    <p class="text-sm text-base-content/60 mt-1">{{ _('This is how customers see you when they browse.') if b.status == 'Active' else 'Customers will see this card once an admin approves you.' if b.status == 'Pending' else _('Customers cannot see this card right now.') }}</p>
 
                     <div class="grid grid-cols-1 md:grid-cols-[minmax(0,17rem)_1fr] gap-6 mt-6 items-start">
                         <div class="preview-frame">
-                            <span class="pf-label">Customer view</span>
+                            <span class="pf-label">{{ _('Customer view') }}</span>
                             <article class="panel !rounded-[1.4rem] overflow-hidden {{ 'grayscale opacity-80' if b.status != 'Active' }}">
                                 <div class="relative">
                                     <div class="cover h-24" style="--hue: {{ hue }}">
-                                        <span class="absolute right-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}~{{ b.expected_delivery_time }} min</span>
+                                        <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}{{ _('~%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</span>
                                     </div>
-                                    <span class="cover monogram monogram-lift absolute left-4 -bottom-6 w-12 h-12 rounded-2xl text-xl" style="--hue: {{ hue }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
+                                    <span class="cover monogram monogram-lift absolute start-4 -bottom-6 w-12 h-12 rounded-2xl text-xl" style="--hue: {{ hue }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
                                 </div>
                                 <div class="p-4 pt-8 space-y-2.5">
                                     <h3 class="font-display text-lg font-bold tracking-tight leading-tight">{{ b.business_name }}</h3>
                                     {% if b.description %}<p class="text-xs text-base-content/65 line-clamp-2">{{ b.description }}</p>{% endif %}
                                     <div class="flex flex-wrap gap-1.5">
-                                        <span class="chip !text-[.7rem]" data-open-sign data-open="{{ b.opening_hour.strftime('%H:%M') }}" data-close="{{ b.closing_hour.strftime('%H:%M') }}">{{ icon('clock', 'w-3 h-3') }}<span data-sign-state>Hours</span></span>
-                                        <span class="chip !text-[.7rem]">{{ icon('utensils' if b.business_type == 'Restaurant' else 'pill', 'w-3 h-3') }}{{ b.cuisine_type if b.business_type == 'Restaurant' else b.pharmacy_type }}</span>
+                                        <span class="chip !text-[.7rem]" data-open-sign data-open="{{ b.opening_hour.strftime('%H:%M') }}" data-close="{{ b.closing_hour.strftime('%H:%M') }}">{{ icon('clock', 'w-3 h-3') }}<span data-sign-state>{{ _('Hours') }}</span></span>
+                                        <span class="chip !text-[.7rem]">{{ icon('utensils' if b.business_type == 'Restaurant' else 'pill', 'w-3 h-3') }}{{ b.cuisine_type | label if b.business_type == 'Restaurant' else b.pharmacy_type | label }}</span>
                                     </div>
                                 </div>
                             </article>
@@ -58,31 +58,31 @@
 
                         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div class="inset-box p-4 sm:col-span-2">
-                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('utensils' if b.business_type == 'Restaurant' else 'pill', 'w-3.5 h-3.5') }} Type</dt>
+                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('utensils' if b.business_type == 'Restaurant' else 'pill', 'w-3.5 h-3.5') }} {{ _('Type') }}</dt>
                                 <dd class="mt-1.5 flex flex-wrap gap-1.5">
-                                    <span class="chip font-bold">{{ b.business_type }}</span>
+                                    <span class="chip font-bold">{{ b.business_type | label }}</span>
                                     {% if b.business_type == 'Restaurant' %}
-                                        <span class="chip">{{ b.cuisine_type }}</span><span class="chip">{{ b.food_category }}</span>
-                                    {% else %}<span class="chip">{{ b.pharmacy_type }}</span>{% endif %}
-                                    <span class="chip">{{ icon('map', 'w-3.5 h-3.5') }}{{ b.zone_name }}</span>
+                                        <span class="chip">{{ b.cuisine_type | label }}</span><span class="chip">{{ b.food_category | label }}</span>
+                                    {% else %}<span class="chip">{{ b.pharmacy_type | label }}</span>{% endif %}
+                                    <span class="chip">{{ icon('map', 'w-3.5 h-3.5') }}{{ b.zone_name | label }}</span>
                                 </dd>
                             </div>
                             <div class="inset-box p-4">
-                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('timer', 'w-3.5 h-3.5') }} Expected delivery time</dt>
-                                <dd class="font-bold mt-1">{{ b.expected_delivery_time }} min</dd>
+                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('timer', 'w-3.5 h-3.5') }} {{ _('Expected delivery time') }}</dt>
+                                <dd class="font-bold mt-1">{{ _('%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</dd>
                             </div>
                             <div class="inset-box p-4 min-w-0">
-                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('external-link', 'w-3.5 h-3.5') }} Website</dt>
+                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('external-link', 'w-3.5 h-3.5') }} {{ _('Website') }}</dt>
                                 <dd class="font-bold mt-1 truncate">
                                     {% if b.link_website %}<a href="{{ b.link_website if '://' in b.link_website else 'https://' ~ b.link_website }}" target="_blank" rel="noopener" class="underline decoration-primary decoration-2 underline-offset-4">{{ b.link_website }}</a>
-                                    {% else %}<span class="text-base-content/50 font-medium">None yet</span>{% endif %}
+                                    {% else %}<span class="text-base-content/50 font-medium">{{ _('None yet') }}</span>{% endif %}
                                 </dd>
                             </div>
                             <div class="inset-box p-4 sm:col-span-2">
-                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('phone', 'w-3.5 h-3.5') }} Phone numbers</dt>
+                                <dt class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('phone', 'w-3.5 h-3.5') }} {{ _('Phone numbers') }}</dt>
                                 <dd class="mt-1.5 flex flex-wrap gap-1.5">
                                     {% for ph in phones %}<span class="chip font-bold tabular">{{ icon('phone', 'w-3 h-3') }}{{ ph }}</span>
-                                    {% else %}<span class="text-base-content/50 font-medium">None yet</span>{% endfor %}
+                                    {% else %}<span class="text-base-content/50 font-medium">{{ _('None yet') }}</span>{% endfor %}
                                 </dd>
                             </div>
                         </dl>
@@ -91,7 +91,7 @@
 
                 <!-- Opening hours on a 24-hour dial -->
                 <section class="panel panel-pad" data-reveal aria-labelledby="hours-title">
-                    <h2 id="hours-title" class="section-title mb-5">Opening hours</h2>
+                    <h2 id="hours-title" class="section-title mb-5">{{ _('Opening hours') }}</h2>
                     {{ pm.hours_dial(b) }}
                 </section>
 
@@ -102,30 +102,30 @@
                 {% if b.status != 'Rejected' %}
                 <section class="panel panel-pad" data-reveal aria-labelledby="update-title">
                     <h2 id="update-title" class="section-title flex items-center gap-3">
-                        <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('pencil', 'w-5 h-5') }}</span> Update details
+                        <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('pencil', 'w-5 h-5') }}</span> {{ _('Update details') }}
                     </h2>
-                    <p class="text-base-content/60 text-sm mt-2">Change your hours or website, or add another phone number. Leave a field as it is to keep it.</p>
+                    <p class="text-base-content/60 text-sm mt-2">{{ _('Change your hours or website, or add another phone number. Leave a field as it is to keep it.') }}</p>
                     <form method="post" action="{{ url_for('partner.update_business') }}" class="space-y-4 mt-6">
                         <div class="grid grid-cols-2 gap-3">
                             <label>
-                                <span class="field-label">Opens at</span>
+                                <span class="field-label">{{ _('Opens at') }}</span>
                                 <input type="time" name="opening_hour" value="{{ b.opening_hour.strftime('%H:%M') if b.opening_hour }}" required class="input input-bordered w-full h-12">
                             </label>
                             <label>
-                                <span class="field-label">Closes at</span>
+                                <span class="field-label">{{ _('Closes at') }}</span>
                                 <input type="time" name="closing_hour" value="{{ b.closing_hour.strftime('%H:%M') if b.closing_hour }}" required class="input input-bordered w-full h-12">
                             </label>
                         </div>
-                        <p class="field-hint -mt-2">A closing time earlier than the opening time means you work past midnight. Equal times mean open 24 hours.</p>
+                        <p class="field-hint -mt-2">{{ _('A closing time earlier than the opening time means you work past midnight. Equal times mean open 24 hours.') }}</p>
                         <label class="block">
-                            <span class="field-label">Website or social page</span>
-                            <input type="text" name="link_website" maxlength="255" value="{{ b.link_website or '' }}" placeholder="e.g. instagram.com/yourplace" class="input input-bordered w-full h-12">
+                            <span class="field-label">{{ _('Website or social page') }}</span>
+                            <input type="text" name="link_website" maxlength="255" value="{{ b.link_website or '' }}" placeholder="{{ _('e.g. instagram.com/yourplace') }}" class="input input-bordered w-full h-12">
                         </label>
                         <label class="block">
-                            <span class="field-label">Add a phone number <span class="font-medium opacity-70">(optional)</span></span>
-                            <input type="text" name="phone" maxlength="11" pattern="\d{11}" inputmode="numeric" title="Exactly 11 digits" placeholder="11 digits, e.g. 01012345678" class="input input-bordered w-full h-12">
+                            <span class="field-label">{{ _('Add a phone number') }} <span class="font-medium opacity-70">{{ _('(optional)') }}</span></span>
+                            <input type="text" name="phone" maxlength="11" pattern="\d{11}" inputmode="numeric" title="{{ _('Exactly 11 digits') }}" placeholder="{{ _('11 digits, e.g. 01012345678') }}" class="input input-bordered w-full h-12">
                         </label>
-                        <button type="submit" class="btn btn-primary">{{ icon('check', 'w-4 h-4') }} Save changes</button>
+                        <button type="submit" class="btn btn-primary">{{ icon('check', 'w-4 h-4') }} {{ _('Save changes') }}</button>
                     </form>
                 </section>
                 {% endif %}
@@ -139,17 +139,17 @@
     <section class="panel panel-pad" data-reveal id="register">
         <h2 class="section-title flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl grid place-items-center tone-saffron">{{ icon('store', 'w-5 h-5') }}</span>
-            {{ 'Register your business again' if b else 'Register your business' }}
+            {{ _('Register your business again') if b else _('Register your business') }}
         </h2>
         <p class="text-base-content/60 text-sm mt-2">
-            {% if b %}We filled in your previous details. Correct what the admin objected to; your old phone numbers are replaced by the one you enter here.
-            {% else %}A partner owns one business. It starts as Pending until an admin approves it. The card on the right shows what customers will see.{% endif %}
+            {% if b %}{{ _('We filled in your previous details. Correct what the admin objected to; your old phone numbers are replaced by the one you enter here.') }}
+            {% else %}{{ _('A partner owns one business. It starts as Pending until an admin approves it. The card on the right shows what customers will see.') }}{% endif %}
         </p>
 
         <div class="grid grid-cols-1 xl:grid-cols-[1fr_20rem] gap-8 mt-6 items-start">
             <form method="post" action="{{ url_for('partner.register_business') }}" class="space-y-6" data-business-form data-live-form="#biz-preview">
                 <fieldset>
-                    <legend class="field-label">What kind of business is it?</legend>
+                    <legend class="field-label">{{ _('What kind of business is it?') }}</legend>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {% for t in business_types %}
                         <label class="choice">
@@ -157,7 +157,7 @@
                             <span class="choice-icon">{{ icon('utensils' if t == 'Restaurant' else 'pill', 'w-5 h-5') }}</span>
                             <span>
                                 <span class="font-bold block">{{ t }}</span>
-                                <span class="text-sm text-base-content/60">{{ 'Prepares and sells food.' if t == 'Restaurant' else 'Sells medical and healthcare items.' }}</span>
+                                <span class="text-sm text-base-content/60">{{ _('Prepares and sells food.') if t == 'Restaurant' else _('Sells medical and healthcare items.') }}</span>
                             </span>
                             <span class="tick">{{ icon('check', 'w-3.5 h-3.5', 3) }}</span>
                         </label>
@@ -167,87 +167,87 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <label class="md:col-span-2">
-                        <span class="field-label">Business name</span>
+                        <span class="field-label">{{ _('Business name') }}</span>
                         <input type="text" name="name" maxlength="100" required value="{{ b.business_name if b else '' }}" class="input input-bordered w-full h-12" data-bind="name">
                     </label>
                     <label class="md:col-span-2">
-                        <span class="field-label">Description <span class="font-medium opacity-70">(optional)</span></span>
-                        <input type="text" name="description" maxlength="255" value="{{ b.description or '' if b else '' }}" placeholder="What customers should know about you" class="input input-bordered w-full h-12" data-bind="description">
+                        <span class="field-label">{{ _('Description') }} <span class="font-medium opacity-70">{{ _('(optional)') }}</span></span>
+                        <input type="text" name="description" maxlength="255" value="{{ b.description or '' if b else '' }}" placeholder="{{ _('What customers should know about you') }}" class="input input-bordered w-full h-12" data-bind="description">
                     </label>
 
                     <label data-type-field="Restaurant">
-                        <span class="field-label">Cuisine type</span>
-                        <input type="text" name="cuisine_type" maxlength="50" value="{{ b.cuisine_type or '' if b else '' }}" placeholder="e.g. Egyptian, Italian, Lebanese" class="input input-bordered w-full h-12" data-bind="cuisine_type">
+                        <span class="field-label">{{ _('Cuisine type') }}</span>
+                        <input type="text" name="cuisine_type" maxlength="50" value="{{ b.cuisine_type or '' if b else '' }}" placeholder="{{ _('e.g. Egyptian, Italian, Lebanese') }}" class="input input-bordered w-full h-12" data-bind="cuisine_type">
                     </label>
                     <label data-type-field="Restaurant">
-                        <span class="field-label">Food category</span>
-                        <input type="text" name="food_category" maxlength="50" value="{{ b.food_category or '' if b else '' }}" placeholder="e.g. Grills, Pizza, Desserts" class="input input-bordered w-full h-12" data-bind="food_category">
+                        <span class="field-label">{{ _('Food category') }}</span>
+                        <input type="text" name="food_category" maxlength="50" value="{{ b.food_category or '' if b else '' }}" placeholder="{{ _('e.g. Grills, Pizza, Desserts') }}" class="input input-bordered w-full h-12" data-bind="food_category">
                     </label>
                     <label data-type-field="Pharmacy" class="md:col-span-2">
-                        <span class="field-label">Pharmacy type</span>
-                        <input type="text" name="pharmacy_type" maxlength="50" value="{{ b.pharmacy_type or '' if b else '' }}" placeholder="e.g. Retail, Hospital, Online" class="input input-bordered w-full h-12" data-bind="pharmacy_type">
+                        <span class="field-label">{{ _('Pharmacy type') }}</span>
+                        <input type="text" name="pharmacy_type" maxlength="50" value="{{ b.pharmacy_type or '' if b else '' }}" placeholder="{{ _('e.g. Retail, Hospital, Online') }}" class="input input-bordered w-full h-12" data-bind="pharmacy_type">
                     </label>
 
                     <label>
-                        <span class="field-label">Zone</span>
+                        <span class="field-label">{{ _('Zone') }}</span>
                         <select name="zone_id" required class="select select-bordered w-full h-12" data-bind="zone">
-                            <option value="" disabled {{ 'selected' if not b }}>Pick the zone you operate in</option>
+                            <option value="" disabled {{ 'selected' if not b }}>{{ _('Pick the zone you operate in') }}</option>
                             {% for z in zones %}
-                                <option value="{{ z.zone_id }}" {{ 'selected' if b and b.zone_id == z.zone_id }}>{{ z.zone_name }}</option>
+                                <option value="{{ z.zone_id }}" {{ 'selected' if b and b.zone_id == z.zone_id }}>{{ z.zone_name | label }}</option>
                             {% endfor %}
                         </select>
                     </label>
                     <label>
-                        <span class="field-label">Expected delivery time (minutes)</span>
+                        <span class="field-label">{{ _('Expected delivery time (minutes)') }}</span>
                         <input type="number" name="expected_delivery_time" min="1" step="1" required value="{{ b.expected_delivery_time if b else '' }}" placeholder="e.g. 35" class="input input-bordered w-full h-12" data-bind="expected">
                     </label>
                     <label>
-                        <span class="field-label">Opens at</span>
+                        <span class="field-label">{{ _('Opens at') }}</span>
                         <input type="time" name="opening_hour" required value="{{ b.opening_hour.strftime('%H:%M') if b and b.opening_hour else '09:00' }}" class="input input-bordered w-full h-12" data-bind="opening_hour">
                     </label>
                     <label>
-                        <span class="field-label">Closes at</span>
+                        <span class="field-label">{{ _('Closes at') }}</span>
                         <input type="time" name="closing_hour" required value="{{ b.closing_hour.strftime('%H:%M') if b and b.closing_hour else '23:00' }}" class="input input-bordered w-full h-12" data-bind="closing_hour">
                     </label>
                     <label>
-                        <span class="field-label">Phone number <span class="font-medium opacity-70">(optional)</span></span>
-                        <input type="text" name="phone" maxlength="11" pattern="\d{11}" inputmode="numeric" title="Exactly 11 digits" value="{{ phones[0] if phones else '' }}" placeholder="11 digits" class="input input-bordered w-full h-12">
+                        <span class="field-label">{{ _('Phone number') }} <span class="font-medium opacity-70">{{ _('(optional)') }}</span></span>
+                        <input type="text" name="phone" maxlength="11" pattern="\d{11}" inputmode="numeric" title="{{ _('Exactly 11 digits') }}" value="{{ phones[0] if phones else '' }}" placeholder="{{ _('11 digits') }}" class="input input-bordered w-full h-12">
                     </label>
                     <label>
-                        <span class="field-label">Website or social page <span class="font-medium opacity-70">(optional)</span></span>
+                        <span class="field-label">{{ _('Website or social page') }} <span class="font-medium opacity-70">{{ _('(optional)') }}</span></span>
                         <input type="text" name="link_website" maxlength="255" value="{{ b.link_website or '' if b else '' }}" class="input input-bordered w-full h-12">
                     </label>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg">{{ icon('store', 'w-5 h-5') }} {{ 'Register again' if b else 'Register my business' }}</button>
+                <button type="submit" class="btn btn-primary btn-lg">{{ icon('store', 'w-5 h-5') }} {{ _('Register again') if b else _('Register my business') }}</button>
             </form>
 
             <!-- Live preview of the customer card -->
             <div class="xl:sticky xl:top-36" aria-hidden="true">
                 <div id="biz-preview" class="preview-frame">
-                    <span class="pf-label">What customers will see</span>
+                    <span class="pf-label">{{ _('What customers will see') }}</span>
                     <article class="panel !rounded-[1.4rem] overflow-hidden" data-pop>
                         <div class="relative">
                             <div class="cover h-24" style="--hue: {{ hues[(b.business_id if b else 0) % hues | length] }}">
-                                <span class="absolute right-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}<span data-show="expected" data-format="min" data-empty="~? min"></span></span>
+                                <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}<span data-show="expected" data-format="min" data-empty="{{ _('~? min') }}"></span></span>
                             </div>
-                            <span class="cover monogram monogram-lift absolute left-4 -bottom-6 w-12 h-12 rounded-2xl text-xl" style="--hue: {{ hues[(b.business_id if b else 0) % hues | length] }}"><span data-show="name" data-format="initial" data-empty="?"></span></span>
+                            <span class="cover monogram monogram-lift absolute start-4 -bottom-6 w-12 h-12 rounded-2xl text-xl" style="--hue: {{ hues[(b.business_id if b else 0) % hues | length] }}"><span data-show="name" data-format="initial" data-empty="?"></span></span>
                         </div>
                         <div class="p-4 pt-8 space-y-2.5">
-                            <h3 class="font-display text-lg font-bold tracking-tight leading-tight" data-show="name" data-empty="Your business name"></h3>
-                            <p class="text-xs text-base-content/65" data-show="description" data-empty="A short description customers read first"></p>
+                            <h3 class="font-display text-lg font-bold tracking-tight leading-tight" data-show="name" data-empty="{{ _('Your business name') }}"></h3>
+                            <p class="text-xs text-base-content/65" data-show="description" data-empty="{{ _('A short description customers read first') }}"></p>
                             <div class="flex flex-wrap gap-1.5">
-                                <span class="chip !text-[.7rem]" data-open-badge>Hours</span>
-                                <span class="chip !text-[.7rem]" data-if="business_type=Restaurant">{{ icon('utensils', 'w-3 h-3') }}<span data-show="cuisine_type" data-empty="Cuisine"></span></span>
-                                <span class="chip !text-[.7rem]" data-if="business_type=Restaurant"><span data-show="food_category" data-empty="Category"></span></span>
-                                <span class="chip !text-[.7rem]" data-if="business_type=Pharmacy">{{ icon('pill', 'w-3 h-3') }}<span data-show="pharmacy_type" data-empty="Pharmacy type"></span></span>
-                                <span class="chip !text-[.7rem]">{{ icon('map-pin', 'w-3 h-3') }}<span data-show="zone" data-empty="Zone"></span></span>
+                                <span class="chip !text-[.7rem]" data-open-badge>{{ _('Hours') }}</span>
+                                <span class="chip !text-[.7rem]" data-if="business_type=Restaurant">{{ icon('utensils', 'w-3 h-3') }}<span data-show="cuisine_type" data-empty="{{ _('Cuisine') }}"></span></span>
+                                <span class="chip !text-[.7rem]" data-if="business_type=Restaurant"><span data-show="food_category" data-empty="{{ _('Category') }}"></span></span>
+                                <span class="chip !text-[.7rem]" data-if="business_type=Pharmacy">{{ icon('pill', 'w-3 h-3') }}<span data-show="pharmacy_type" data-empty="{{ _('Pharmacy type') }}"></span></span>
+                                <span class="chip !text-[.7rem]">{{ icon('map-pin', 'w-3 h-3') }}<span data-show="zone" data-empty="{{ _('Zone') }}"></span></span>
                             </div>
-                            <p class="text-xs text-base-content/55 flex items-center gap-1.5">{{ icon('clock', 'w-3.5 h-3.5') }}<span data-hours-text>Set your hours</span></p>
+                            <p class="text-xs text-base-content/55 flex items-center gap-1.5">{{ icon('clock', 'w-3.5 h-3.5') }}<span data-hours-text>{{ _('Set your hours') }}</span></p>
                         </div>
                     </article>
                 </div>
-                <p class="text-xs text-base-content/55 mt-3 px-1">It updates as you type. Products and ratings appear after you go live.</p>
+                <p class="text-xs text-base-content/55 mt-3 px-1">{{ _('It updates as you type. Products and ratings appear after you go live.') }}</p>
             </div>
         </div>
     </section>

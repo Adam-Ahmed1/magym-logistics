@@ -3,6 +3,9 @@ from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
 import db
 import error_codes
+from flask_babel import gettext as _, lazy_gettext as _l
+
+from i18n import join_and
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -14,10 +17,10 @@ LOGIN_FUNCS = {
 }
 
 ROLE_LABELS = {
-    'admin': 'Admin',
-    'customer': 'Customer',
-    'partner': 'Partner',
-    'rider': 'Rider'
+    'admin': _l('Admin'),
+    'customer': _l('Customer'),
+    'partner': _l('Partner'),
+    'rider': _l('Rider')
 }
 
 # Read by base.html to put the last used role first in the Sign in menu.
@@ -29,7 +32,7 @@ def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
         if 'user_id' not in session:
-            flash("Please log in to access this page.", "error")
+            flash(_("Please log in to access this page."), "error")
             return redirect(url_for('landing'))
 
         return f(*args, **kwargs)
@@ -42,13 +45,13 @@ def role_required(*allowed_roles):
         @wraps(f)
         def decorated_function(*args, **kwargs):
             if 'user_id' not in session:
-                flash("Please log in to access this page.", "error")
+                flash(_("Please log in to access this page."), "error")
                 return redirect(url_for('landing'))
 
             user_role = session.get('role')
 
             if user_role not in allowed_roles:
-                flash("You are not authorized to view this page.", "error")
+                flash(_("You are not authorized to view this page."), "error")
 
                 if user_role in ROLE_LABELS:
                     return redirect(url_for(f'{user_role}.home'))
@@ -67,7 +70,7 @@ def login(role):
     role = role.lower()
 
     if role not in LOGIN_FUNCS:
-        flash("Invalid user role specified.", "error")
+        flash(_("Invalid user role specified."), "error")
         return redirect(url_for('landing'))
 
     role_label = ROLE_LABELS.get(role, role.capitalize())
@@ -79,7 +82,7 @@ def login(role):
         password = request.form.get('password', '')
 
         if not username or not password:
-            flash("Please provide both username and password.", "error")
+            flash(_("Please provide both username and password."), "error")
             return render_template(
                 'login.html',
                 role=role,
@@ -100,7 +103,7 @@ def login(role):
                 user_id = user_record['user_id'] if user_record else None
 
             if user_id is None:
-                flash("Unable to retrieve your account information.", "error")
+                flash(_("Unable to retrieve your account information."), "error")
                 return render_template(
                     'login.html',
                     role=role,
@@ -117,7 +120,7 @@ def login(role):
             )
 
             if not user_info:
-                flash("Unable to retrieve your account information.", "error")
+                flash(_("Unable to retrieve your account information."), "error")
                 return render_template(
                     'login.html',
                     role=role,
@@ -148,7 +151,7 @@ def login(role):
 
                 if not admin_info:
                     session.clear()
-                    flash("Admin account information could not be found.", "error")
+                    flash(_("Admin account information could not be found."), "error")
                     return render_template(
                         'login.html',
                         role=role,
@@ -159,14 +162,14 @@ def login(role):
                 session['admin_zone_id'] = admin_info['zone_id']
                 session['admin_zone_name'] = admin_info['zone_name']
 
-            flash("Signed in successfully.", "success")
+            flash(_("Signed in successfully."), "success")
             response = redirect(url_for(f'{role}.home'))
             # Remember the role on this browser so the Sign in menu lists it first next time.
             # Only the role name is stored; it is not used for access control.
             response.set_cookie(LAST_ROLE_COOKIE, role, max_age=365 * 24 * 3600, httponly=True, samesite='Lax')
             return response
 
-        flash("Wrong username or password.", "error")
+        flash(_("Wrong username or password."), "error")
 
     return render_template(
         'login.html',
@@ -180,7 +183,7 @@ def register(role):
     role = role.lower()
 
     if role not in ['customer', 'partner', 'rider']:
-        flash("Registration is not available for this role.", "error")
+        flash(_("Registration is not available for this role."), "error")
         return redirect(url_for('landing'))
 
     role_label = ROLE_LABELS.get(role, role.capitalize())
@@ -244,13 +247,13 @@ def register(role):
 
             # The rider's own vehicle details are required (MS1 3.1); never invent them.
             missing = [label for label, value in (
-                ('vehicle type', vehicle_type),
-                ('plate number', plate_no),
-                ('license number', license_no),
-                ('zone', zone_id),
+                (_('vehicle type'), vehicle_type),
+                (_('plate number'), plate_no),
+                (_('license number'), license_no),
+                (_('zone'), zone_id),
             ) if not value]
             if missing:
-                flash("Please fill in your " + ", ".join(missing) + ".", "error")
+                flash(_('Please fill in your %(fields)s.', fields=join_and(missing)), "error")
                 return render_template(
                     'register.html',
                     role=role,
@@ -259,12 +262,12 @@ def register(role):
                 )
 
             too_long = [label for label, value, size in (
-                ('Vehicle type', vehicle_type, 30),
-                ('Plate number', plate_no, 15),
-                ('License number', license_no, 20),
+                (_('Vehicle type'), vehicle_type, 30),
+                (_('Plate number'), plate_no, 15),
+                (_('License number'), license_no, 20),
             ) if len(value) > size]
             if too_long:
-                flash(f"{too_long[0]} is too long. Shorten it and try again.", "error")
+                flash(_("%(too_long)s is too long. Shorten it and try again.", too_long=too_long[0]), "error")
                 return render_template(
                     'register.html',
                     role=role,
@@ -289,18 +292,14 @@ def register(role):
 
         if rc == 0:
             flash(
-                "Account registered successfully. Please log in.",
+                _("Account registered successfully. Please log in."),
                 "success"
             )
             return redirect(url_for('auth.login', role=role))
 
         flash(error_codes.get_message(rc, {
-            -1: "Some details are missing or invalid. Fill in first name, last name, username, "
-                "password and email, use an 11-digit phone number and a birth date in the past.",
-            -2: "This username or email is already taken. Choose another one, or log in instead."
-                if role != 'rider' else
-                "This username, email, plate number or license number is already registered. "
-                "Check them and try again.",
+            -1: _("Some details are missing or invalid. Fill in first name, last name, username, password and email, use an 11-digit phone number and a birth date in the past."),
+            -2: (_("This username or email is already taken. Choose another one, or log in instead.") if role != 'rider' else _("This username, email, plate number or license number is already registered. Check them and try again.")),
         }), "error")
 
     return render_template(
@@ -314,5 +313,5 @@ def register(role):
 @auth_bp.route('/logout')
 def logout():
     session.clear()
-    flash("You have been logged out.", "info")
+    flash(_("You have been logged out."), "info")
     return redirect(url_for('landing'))

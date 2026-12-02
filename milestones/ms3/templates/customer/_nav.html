@@ -2,16 +2,16 @@
    pages appear automatically once their routes exist. #}
 {% from '_icons.html' import icon %}
 {% set nav_links = [
-    ('customer.home', 'Home', 'house'),
-    ('customer.browse', 'Browse', 'search'),
-    ('customer.favorites', 'Favorites', 'heart'),
-    ('customer.orders', 'My orders', 'package'),
-    ('customer.cart', 'Cart', 'shopping-cart'),
-    ('customer.addresses', 'Addresses', 'map-pin'),
-    ('customer.cards', 'Cards', 'credit-card'),
+    ('customer.home', _('Home'), 'house'),
+    ('customer.browse', _('Browse'), 'search'),
+    ('customer.favorites', _('Favorites'), 'heart'),
+    ('customer.orders', _('My orders'), 'package'),
+    ('customer.cart', _('Cart'), 'shopping-cart'),
+    ('customer.addresses', _('Addresses'), 'map-pin'),
+    ('customer.cards', _('Cards'), 'credit-card'),
 ] %}
 <div class="subnav-wrap">
-    <nav class="subnav" aria-label="Customer">
+    <nav class="subnav" aria-label="{{ _('Customer') }}">
         <span class="pill" aria-hidden="true"></span>
         {% for endpoint, label, ic in nav_links %}
             {% if has_endpoint(endpoint) %}

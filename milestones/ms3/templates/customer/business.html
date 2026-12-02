@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
-{% block title %}{{ b.business_name }} | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('%(business_name)s | MAGYM Logistics', business_name=b.business_name) }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -9,9 +9,9 @@
 
 <div class="space-y-8">
 
-    <nav class="text-sm breadcrumbs py-0 -mt-2 text-base-content/60" aria-label="Breadcrumb">
+    <nav class="text-sm breadcrumbs py-0 -mt-2 text-base-content/60" aria-label="{{ _('Breadcrumb') }}">
         <ul>
-            <li><a href="{{ url_for('customer.browse') }}">Browse</a></li>
+            <li><a href="{{ url_for('customer.browse') }}">{{ _('Browse') }}</a></li>
             <li class="font-semibold text-base-content">{{ b.business_name }}</li>
         </ul>
     </nav>
@@ -20,15 +20,15 @@
     <section class="panel overflow-hidden" data-reveal>
         <div class="relative">
         <div class="cover h-44 sm:h-52" style="--hue: {{ hues[b.business_id % hues | length] }}">
-            <div class="absolute right-4 top-4 flex items-center gap-2">
+            <div class="absolute end-4 top-4 flex items-center gap-2">
                 {% if b.link_website %}
                     <a href="{{ b.link_website if '://' in b.link_website else 'https://' ~ b.link_website }}" target="_blank" rel="noopener noreferrer"
-                       class="btn btn-sm h-10 min-h-10 bg-white/90 hover:bg-white border-0 text-[#0B2545]">{{ icon('external-link', 'w-4 h-4') }} Website</a>
+                       class="btn btn-sm h-10 min-h-10 bg-white/90 hover:bg-white border-0 text-[#0B2545]">{{ icon('external-link', 'w-4 h-4') }} {{ _('Website') }}</a>
                 {% endif %}
                 {{ ui.fav_button('Business', b.business_id, b.business_name, favorite_business, 'btn-md') }}
             </div>
         </div>
-            <span class="cover monogram monogram-lift absolute left-6 sm:left-9 -bottom-10 w-24 h-24 rounded-[1.6rem] text-5xl" style="--hue: {{ hues[b.business_id % hues | length] }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
+            <span class="cover monogram monogram-lift absolute start-6 sm:start-9 -bottom-10 w-24 h-24 rounded-[1.6rem] text-5xl" style="--hue: {{ hues[b.business_id % hues | length] }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>
         </div>
 
         <div class="px-6 sm:px-9 pt-14 pb-8">
@@ -36,11 +36,11 @@
             {% if b.description %}<p class="lede mt-2">{{ b.description }}</p>{% endif %}
             <div class="flex flex-wrap items-center gap-2 mt-4">
                 {{ ui.open_badge(b.is_open_now, b.opening_hour, b.closing_hour) }}
-                <span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ b.zone_name }}</span>
+                <span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ b.zone_name | label }}</span>
                 {% if delivers_to_me %}
-                    <span class="chip chip-primary">{{ icon('check', 'w-3.5 h-3.5') }}Delivers to your active address</span>
+                    <span class="chip chip-primary">{{ icon('check', 'w-3.5 h-3.5') }}{{ _('Delivers to your active address') }}</span>
                 {% elif profile and profile.active_zone %}
-                    <span class="chip chip-warning">Does not deliver to {{ profile.active_zone }}</span>
+                    <span class="chip chip-warning">{{ _('Does not deliver to %(active_zone)s', active_zone=profile.active_zone | label) }}</span>
                 {% endif %}
             </div>
 
@@ -48,27 +48,27 @@
                 <div class="inset-box p-4 flex items-center gap-4">
                     <span class="w-11 h-11 rounded-xl grid place-items-center tone-saffron">{{ icon('star', 'w-5 h-5') }}</span>
                     <div>
-                        <p class="text-xs font-semibold text-base-content/55">Rating</p>
+                        <p class="text-xs font-semibold text-base-content/55">{{ _('Rating') }}</p>
                         <p class="font-display text-2xl font-extrabold tracking-tight">
                             {% if rating.avg_rating is not none and rating.ratings_count %}<span data-count>{{ '%.1f' | format(rating.avg_rating | float) }}</span> <span class="text-warning">★</span>{% else %}—{% endif %}
                         </p>
-                        <p class="text-xs text-base-content/55">{{ rating.ratings_count or 0 }} review{{ 's' if (rating.ratings_count or 0) != 1 }}</p>
+                        <p class="text-xs text-base-content/55">{{ ngettext('%(ratings_count)s review', '%(ratings_count)s reviews', (rating.ratings_count or 0), ratings_count=rating.ratings_count or 0) }}</p>
                     </div>
                 </div>
                 <div class="inset-box p-4 flex items-center gap-4">
                     <span class="w-11 h-11 rounded-xl grid place-items-center tone-teal">{{ icon('clock', 'w-5 h-5') }}</span>
                     <div>
-                        <p class="text-xs font-semibold text-base-content/55">Opening hours</p>
+                        <p class="text-xs font-semibold text-base-content/55">{{ _('Opening hours') }}</p>
                         <p class="font-display text-xl font-extrabold tracking-tight tabular">{{ b.opening_hour | hm }} – {{ b.closing_hour | hm }}</p>
-                        <p class="text-xs text-base-content/55">{{ 'Open now' if b.is_open_now else 'Closed right now' }}</p>
+                        <p class="text-xs text-base-content/55">{{ _('Open now') if b.is_open_now else _('Closed right now') }}</p>
                     </div>
                 </div>
                 <div class="inset-box p-4 flex items-center gap-4">
                     <span class="w-11 h-11 rounded-xl grid place-items-center tone-violet">{{ icon('bike', 'w-5 h-5') }}</span>
                     <div>
-                        <p class="text-xs font-semibold text-base-content/55">Expected delivery</p>
-                        <p class="font-display text-2xl font-extrabold tracking-tight">~<span data-count>{{ b.expected_delivery_time }}</span> min</p>
-                        <p class="text-xs text-base-content/55">from order to your door</p>
+                        <p class="text-xs font-semibold text-base-content/55">{{ _('Expected delivery') }}</p>
+                        <p class="font-display text-2xl font-extrabold tracking-tight">~<span data-count>{{ b.expected_delivery_time }}</span> {{ _('min') }}</p>
+                        <p class="text-xs text-base-content/55">{{ _('from order to your door') }}</p>
                     </div>
                 </div>
             </div>
@@ -78,24 +78,24 @@
     {% if b.status != 'Active' %}
         <div role="alert" class="alert alert-warning rounded-2xl" data-reveal>
             {{ icon('triangle-alert', 'w-5 h-5') }}
-            <span>{{ b.business_name }} is not taking orders right now ({{ b.status | lower }}). You can keep it in your favorites and come back later.</span>
+            <span>{{ _('%(business_name)s is not taking orders right now (%(status)s). You can keep it in your favorites and come back later.', business_name=b.business_name, status=b.status | lower) }}</span>
         </div>
     {% elif not delivers_to_me and profile and profile.active_zone %}
         <div role="status" class="alert alert-info rounded-2xl" data-reveal>
             {{ icon('info', 'w-5 h-5') }}
-            <span>This business is in {{ b.zone_name }} and your active address is in {{ profile.active_zone }}. To order from it, change your active address to one in {{ b.zone_name }}.</span>
+            <span>{{ _('This business is in %(zone_name)s and your active address is in %(active_zone)s. To order from it, change your active address to one in %(zone_name2)s.', zone_name=b.zone_name | label, active_zone=profile.active_zone | label, zone_name2=b.zone_name | label) }}</span>
         </div>
     {% endif %}
 
     <!-- Available products: h_BusinessProducts -->
     <div class="flex items-end justify-between gap-3" data-reveal>
-        <h2 class="page-title !text-[2rem]">Menu</h2>
-        <span class="text-base-content/60 text-sm">{{ product_count }} available product{{ 's' if product_count != 1 }}</span>
+        <h2 class="page-title !text-[2rem]">{{ _('Menu') }}</h2>
+        <span class="text-base-content/60 text-sm">{{ ngettext('%(num)s available product', '%(num)s available products', product_count) }}</span>
     </div>
 
     {% if grouped %}
         {% if grouped | length > 1 %}
-        <nav class="sticky top-[8.6rem] z-20 -mx-1 px-1 py-2 flex gap-2 overflow-x-auto" style="scrollbar-width:none" data-spy aria-label="Menu sections">
+        <nav class="sticky top-[8.6rem] z-20 -mx-1 px-1 py-2 flex gap-2 overflow-x-auto" style="scrollbar-width:none" data-spy aria-label="{{ _('Menu sections') }}">
             {% for cat in grouped.keys() %}
                 <a href="#cat-{{ loop.index }}" class="chip !py-2 !px-4 !text-sm bg-base-100 hover:border-primary transition-colors">{{ cat }}</a>
             {% endfor %}
@@ -121,7 +121,7 @@
                         <span class="font-display text-2xl font-extrabold tracking-tight tabular">{{ p.final_price | egp }}</span>
                         {% if p.discount_amount and p.discount_amount > 0 %}
                             <span class="line-through text-base-content/40 text-sm tabular">{{ p.price | egp }}</span>
-                            <span class="chip chip-success">{{ icon('tag', 'w-3.5 h-3.5') }}Save {{ p.discount_amount | egp }}</span>
+                            <span class="chip chip-success">{{ icon('tag', 'w-3.5 h-3.5') }}{{ _('Save %(discount_amount)s', discount_amount=p.discount_amount | egp) }}</span>
                         {% endif %}
                     </div>
 
@@ -131,18 +131,18 @@
                         <input type="hidden" name="product_id" value="{{ p.product_id }}">
                         <input type="hidden" name="next" value="{{ request.path }}">
                         <div>
-                            <span class="block text-xs font-semibold text-base-content/55 mb-1">Qty</span>
+                            <span class="block text-xs font-semibold text-base-content/55 mb-1">{{ _('Qty') }}</span>
                             <div class="stepper" data-stepper>
-                                <button type="button" data-step="-1" aria-label="One less">{{ icon('minus', 'w-4 h-4') }}</button>
-                                <input type="number" name="quantity" min="1" max="10" value="1" required aria-label="Quantity of {{ p.product_name }}">
-                                <button type="button" data-step="1" aria-label="One more">{{ icon('plus', 'w-4 h-4') }}</button>
+                                <button type="button" data-step="-1" aria-label="{{ _('One less') }}">{{ icon('minus', 'w-4 h-4') }}</button>
+                                <input type="number" name="quantity" min="1" max="10" value="1" required aria-label="{{ _('Quantity of %(product_name)s', product_name=p.product_name) }}">
+                                <button type="button" data-step="1" aria-label="{{ _('One more') }}">{{ icon('plus', 'w-4 h-4') }}</button>
                             </div>
                         </div>
                         <label class="flex-1 min-w-36">
-                            <span class="block text-xs font-semibold text-base-content/55 mb-1">Note (optional)</span>
-                            <input type="text" name="notes" maxlength="255" placeholder="e.g. no onions" class="input input-bordered input-sm h-9 w-full rounded-[.9rem]">
+                            <span class="block text-xs font-semibold text-base-content/55 mb-1">{{ _('Note (optional)') }}</span>
+                            <input type="text" name="notes" maxlength="255" placeholder="{{ _('e.g. no onions') }}" class="input input-bordered input-sm h-9 w-full rounded-[.9rem]">
                         </label>
-                        <button type="submit" class="btn btn-primary btn-sm h-9 min-h-9">{{ icon('shopping-cart', 'w-4 h-4') }} Add to cart</button>
+                        <button type="submit" class="btn btn-primary btn-sm h-9 min-h-9">{{ icon('shopping-cart', 'w-4 h-4') }} {{ _('Add to cart') }}</button>
                     </form>
                     {% endif %}
                 </article>
@@ -153,8 +153,8 @@
     {% else %}
         <div class="panel empty" data-reveal>
             <div class="empty-art">{{ icon('utensils', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-xl font-bold">The menu is empty for now</p>
-            <p class="text-base-content/60 mt-1">No products are available from {{ b.business_name }} right now.</p>
+            <p class="font-display text-xl font-bold">{{ _('The menu is empty for now') }}</p>
+            <p class="text-base-content/60 mt-1">{{ _('No products are available from %(business_name)s right now.', business_name=b.business_name) }}</p>
         </div>
     {% endif %}
 </div>

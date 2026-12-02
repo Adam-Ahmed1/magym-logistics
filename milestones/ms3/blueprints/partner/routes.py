@@ -24,6 +24,8 @@ import error_codes
 from auth import login_required, role_required
 
 from . import partner_bp
+from flask_babel import gettext as _
+from i18n import join_and
 
 
 BUSINESS_TYPES = ('Restaurant', 'Pharmacy')
@@ -102,7 +104,7 @@ def _flash_result(rc, success_message, messages):
 
 def _need_business():
     """Redirect to the business page when the partner has no business yet."""
-    flash("Register your business first. Products and performance open once it exists.", 'info')
+    flash(_("Register your business first. Products and performance open once it exists."), 'info')
     return redirect(url_for('partner.business'))
 
 
@@ -174,24 +176,24 @@ def register_business():
 
     problems = []
     if not name:
-        problems.append("enter the business name")
+        problems.append(_("enter the business name"))
     if business_type not in BUSINESS_TYPES:
-        problems.append("choose Restaurant or Pharmacy")
+        problems.append(_("choose Restaurant or Pharmacy"))
     if zone_id is None:
-        problems.append("pick the zone the business operates in")
+        problems.append(_("pick the zone the business operates in"))
     if opening is None or closing is None:
-        problems.append("set the opening and closing hours")
+        problems.append(_("set the opening and closing hours"))
     if expected is None or expected <= 0:
-        problems.append("enter the expected delivery time in minutes (more than 0)")
+        problems.append(_("enter the expected delivery time in minutes (more than 0)"))
     if phone and (len(phone) != 11 or not phone.isdigit()):
-        problems.append("use an 11-digit phone number")
-    if business_type == 'Restaurant' and (not cuisine or not category):
-        problems.append("enter the cuisine type and food category")
-    if business_type == 'Pharmacy' and not pharmacy_type:
-        problems.append("enter the pharmacy type")
+        problems.append(_("use an 11-digit phone number"))
+    if business_type == _("Restaurant") and (not cuisine or not category):
+        problems.append(_("enter the cuisine type and food category"))
+    if business_type == _("Pharmacy") and not pharmacy_type:
+        problems.append(_("enter the pharmacy type"))
 
     if problems:
-        flash("To register your business, " + "; ".join(problems) + ".", 'error')
+        flash(_('To register your business, %(problems)s.', problems=join_and(problems)), 'error')
         return redirect(url_for('partner.business'))
 
     # Unused inputs go as NULL (4.5.a).
@@ -208,15 +210,13 @@ def register_business():
     ])
     _flash_result(
         rc,
-        (f"{name} was registered again and is back to Pending. An admin will review it."
+        (_("%(name)s was registered again and is back to Pending. An admin will review it.", name=name)
          if was_rejected else
-         f"{name} was registered. It stays Pending, hidden from customers, until an admin approves it."),
+         _("%(name)s was registered. It stays Pending, hidden from customers, until an admin approves it.", name=name)),
         {
-            -1: "Some business details are invalid. Check the hours, the delivery time, the phone "
-                "and the type details, then try again.",
-            -2: "You already have a business. A partner can own only one, and it can only be "
-                "registered again after it is Rejected.",
-            -3: "Only a partner account can register a business.",
+            -1: _("Some business details are invalid. Check the hours, the delivery time, the phone and the type details, then try again."),
+            -2: _("You already have a business. A partner can own only one, and it can only be registered again after it is Rejected."),
+            -3: _("Only a partner account can register a business."),
         },
     )
     return redirect(url_for('partner.business'))
@@ -237,24 +237,24 @@ def update_business():
     website = _text(f.get('link_website'))
 
     if (f.get('opening_hour') and opening is None) or (f.get('closing_hour') and closing is None):
-        flash("Enter the hours as a time, for example 09:00.", 'error')
+        flash(_("Enter the hours as a time, for example 09:00."), 'error')
         return redirect(url_for('partner.business'))
     if phone and (len(phone) != 11 or not phone.isdigit()):
-        flash("A phone number must be exactly 11 digits. Fix it and try again.", 'error')
+        flash(_("A phone number must be exactly 11 digits. Fix it and try again."), 'error')
         return redirect(url_for('partner.business'))
     if website and len(website) > 255:
-        flash("The website link is too long (255 characters at most).", 'error')
+        flash(_("The website link is too long (255 characters at most)."), 'error')
         return redirect(url_for('partner.business'))
     if not any([opening, closing, phone, website]):
-        flash("Nothing to update. Change the hours or the website, or add a phone number.", 'info')
+        flash(_("Nothing to update. Change the hours or the website, or add a phone number."), 'info')
         return redirect(url_for('partner.business'))
 
     rc = db.call_proc('Update_Business_Info', [
         business['business_id'], opening, closing, phone, website,
     ])
-    _flash_result(rc, "Your business details were updated.", {
-        -1: "Some details are invalid. Use an 11-digit phone number and valid hours.",
-        -2: f"The phone number {phone} is already listed for your business. Add a different one.",
+    _flash_result(rc, _("Your business details were updated."), {
+        -1: _("Some details are invalid. Use an 11-digit phone number and valid hours."),
+        -2: _("The phone number %(phone)s is already listed for your business. Add a different one.", phone=phone),
     })
     return redirect(url_for('partner.business'))
 
@@ -298,18 +298,18 @@ def save_product():
     is_available = 1 if f.get('is_available') else 0
 
     if product_id is not None and not _my_product(product_id):
-        flash("You can only edit products of your own business.", 'error')
+        flash(_("You can only edit products of your own business."), 'error')
         return redirect(url_for('partner.products'))
 
     problems = []
     if not name:
-        problems.append("enter a product name")
+        problems.append(_("enter a product name"))
     if not category:
-        problems.append("enter a category")
+        problems.append(_("enter a category"))
     if price is None or price <= 0:
-        problems.append("enter a price above 0")
+        problems.append(_("enter a price above 0"))
     if problems:
-        flash("To save the product, " + "; ".join(problems) + ".", 'error')
+        flash(_('To save the product, %(problems)s.', problems=join_and(problems)), 'error')
         return redirect(url_for('partner.products', edit=product_id) if product_id else url_for('partner.products'))
 
     rc = db.call_proc('Upsert_Product', [
@@ -318,15 +318,14 @@ def save_product():
     ])
     _flash_result(
         rc,
-        f"{name} was {'updated' if product_id else 'added to your catalog'}.",
+        (_('%(name)s was updated.', name=name) if product_id else _('%(name)s was added to your catalog.', name=name)),
         {
-            -1: ("The new price is too low for this product's current discount (a discount can be at "
-                 "most 50% of the price). Lower or remove the discount first, then change the price."
+            -1: (_("The new price is too low for this product's current discount (a discount can be at "
+                   "most %(max)s%% of the price). Lower or remove the discount first, then change the price.", max=50)
                  if product_id else
-                 "Some product details are invalid. Enter a name, a category and a price above 0."),
-            -3: "You can only edit products of your own business.",
-            -4: "Your business is suspended, so its products cannot be added or changed until a "
-                "Super Admin reinstates it.",
+                 _("Some product details are invalid. Enter a name, a category and a price above 0.")),
+            -3: _("You can only edit products of your own business."),
+            -4: _("Your business is suspended, so its products cannot be added or changed until a Super Admin reinstates it."),
         },
     )
     return redirect(url_for('partner.products'))
@@ -338,19 +337,19 @@ def save_product():
 def toggle_product(product_id):
     product = _my_product(product_id)
     if not product:
-        flash("You can only change products of your own business.", 'error')
+        flash(_("You can only change products of your own business."), 'error')
         return redirect(url_for('partner.products'))
 
     make_available = 0 if product['is_available'] else 1
     rc = db.call_proc('Toggle_Product_Status', [product_id, make_available])
     _flash_result(
         rc,
-        (f"{product['product_name']} is available again and customers can order it."
+        (_("%(product_name)s is available again and customers can order it.", product_name=product['product_name'])
          if make_available else
-         f"{product['product_name']} was deactivated. Customers no longer see it, but it stays in your sales history."),
+         _("%(product_name)s was deactivated. Customers no longer see it, but it stays in your sales history.", product_name=product['product_name'])),
         {
-            -1: "This product could not be found. Refresh the page and try again.",
-            -4: "Your business is suspended, so products cannot be reactivated until a Super Admin reinstates it.",
+            -1: _("This product could not be found. Refresh the page and try again."),
+            -4: _("Your business is suspended, so products cannot be reactivated until a Super Admin reinstates it."),
         },
     )
     return redirect(url_for('partner.products'))
@@ -362,7 +361,7 @@ def toggle_product(product_id):
 def set_promotion(product_id):
     product = _my_product(product_id)
     if not product:
-        flash("You can only change products of your own business.", 'error')
+        flash(_("You can only change products of your own business."), 'error')
         return redirect(url_for('partner.products'))
 
     remove = request.form.get('remove') == '1'
@@ -370,20 +369,17 @@ def set_promotion(product_id):
     max_discount = (product['price'] * Decimal('0.5')).quantize(Decimal('0.01'))
 
     if discount is None or discount < 0 or discount > max_discount:
-        flash(f"The discount on {product['product_name']} must be between EGP 0.00 and "
-              f"EGP {max_discount:,.2f} (50% of its price). Enter a smaller amount.", 'error')
+        flash(_("The discount on %(product_name)s must be between EGP 0.00 and EGP %(max_discount)s (50%% of its price). Enter a smaller amount.", product_name=product['product_name'], max_discount=format(max_discount, ',.2f')), 'error')
         return redirect(url_for('partner.products'))
 
     rc = db.call_proc('Set_Product_Promotion', [product_id, discount])
     _flash_result(
         rc,
-        (f"The discount on {product['product_name']} was removed."
+        (_("The discount on %(product_name)s was removed.", product_name=product['product_name'])
          if discount == 0 else
-         f"{product['product_name']} now sells for EGP {product['price'] - discount:,.2f} "
-         f"(EGP {discount:,.2f} off)."),
+         _("%(product_name)s now sells for EGP %(price)s (EGP %(discount)s off).", product_name=product['product_name'], price=format(product['price'] - discount, ',.2f'), discount=format(discount, ',.2f'))),
         {
-            -1: f"The discount must be between EGP 0.00 and EGP {max_discount:,.2f} (50% of the price). "
-                "Enter a smaller amount.",
+            -1: _("The discount must be between EGP 0.00 and EGP %(max_discount)s (50%% of the price). Enter a smaller amount.", max_discount=format(max_discount, ',.2f')),
         },
     )
     return redirect(url_for('partner.products'))
@@ -405,7 +401,7 @@ def performance():
     from_date = _date(request.args.get('from')) or (today - timedelta(days=29))
     to_date = _date(request.args.get('to')) or today
     if from_date > to_date:
-        flash("The start date must be on or before the end date. Showing the last 30 days instead.", 'error')
+        flash(_("The start date must be on or before the end date. Showing the last 30 days instead."), 'error')
         from_date, to_date = today - timedelta(days=29), today
 
     sales = db.call_tvf('BusinessSalesReport', [business['business_id'], from_date, to_date])
@@ -422,10 +418,10 @@ def performance():
     unsold = [p for p in _my_products() if p['product_id'] not in sold_ids and p['is_available']]
 
     presets = [
-        ('Last 7 days', today - timedelta(days=6), today),
-        ('Last 30 days', today - timedelta(days=29), today),
-        ('This month', today.replace(day=1), today),
-        ('This year', today.replace(month=1, day=1), today),
+        (_("Last 7 days"), today - timedelta(days=6), today),
+        (_("Last 30 days"), today - timedelta(days=29), today),
+        (_("This month"), today.replace(day=1), today),
+        (_("This year"), today.replace(month=1, day=1), today),
     ]
     return render_template(
         'partner/performance.html',

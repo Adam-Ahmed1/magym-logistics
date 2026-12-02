@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'partner/_macros.html' as pm %}
 {% from '_icons.html' import icon %}
-{% block title %}Performance | MAGYM Logistics{% endblock %}
+{% block title %}{{ _('Performance | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
@@ -9,23 +9,23 @@
 
 <div class="space-y-10">
     <div data-reveal>
-        <h1 class="page-title">How {{ business.business_name }} is doing</h1>
-        <p class="lede mt-2">Which products bring your revenue in a period, and what customers think of you.</p>
+        <h1 class="page-title">{{ _('How %(business_name)s is doing', business_name=business.business_name) }}</h1>
+        <p class="lede mt-2">{{ _('Which products bring your revenue in a period, and what customers think of you.') }}</p>
     </div>
 
     <!-- Period picker -->
     <section class="panel panel-pad" data-reveal>
         <form method="get" class="flex flex-col lg:flex-row lg:items-end gap-4">
             <label>
-                <span class="field-label">From</span>
+                <span class="field-label">{{ _('From') }}</span>
                 <input type="date" name="from" value="{{ from_date.isoformat() }}" required class="input input-bordered h-12">
             </label>
             <label>
-                <span class="field-label">To</span>
+                <span class="field-label">{{ _('To') }}</span>
                 <input type="date" name="to" value="{{ to_date.isoformat() }}" required class="input input-bordered h-12">
             </label>
-            <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} Show</button>
-            <div class="flex flex-wrap gap-2 lg:ml-auto">
+            <button type="submit" class="btn btn-primary h-12">{{ icon('refresh-cw', 'w-4 h-4') }} {{ _('Show') }}</button>
+            <div class="flex flex-wrap gap-2 lg:ms-auto">
                 {% for label, f, t in presets %}
                     {% set on = f == from_date and t == to_date %}
                     <a href="{{ url_for('partner.performance', **{'from': f.isoformat(), 'to': t.isoformat()}) }}"
@@ -38,23 +38,23 @@
     <!-- Headline numbers -->
     <section class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-stagger="70">
         <div class="panel p-6">
-            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('banknote', 'w-3.5 h-3.5') }} Revenue</p>
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('banknote', 'w-3.5 h-3.5') }} {{ _('Revenue') }}</p>
             <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ total_revenue | egp }}</p>
-            <p class="text-xs text-base-content/55 mt-1">{{ from_date.strftime('%d %b %Y') }} to {{ to_date.strftime('%d %b %Y') }}, cancelled parts excluded</p>
+            <p class="text-xs text-base-content/55 mt-1">{{ (from_date | dt('%d %b %Y')) }} {{ _('to') }} {{ (to_date | dt('%d %b %Y')) }}{{ _(', cancelled parts excluded') }}</p>
         </div>
         <div class="panel p-6">
-            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('package', 'w-3.5 h-3.5') }} Units sold</p>
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('package', 'w-3.5 h-3.5') }} {{ _('Units sold') }}</p>
             <p class="font-display text-3xl font-extrabold tabular mt-1" data-count>{{ total_units }}</p>
-            <p class="text-xs text-base-content/55 mt-1">across {{ sales | length }} product{{ 's' if sales | length != 1 }}</p>
+            <p class="text-xs text-base-content/55 mt-1">{{ ngettext('across %(num)s product', 'across %(num)s products', sales | length) }}</p>
         </div>
         <div class="panel p-6">
-            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('star', 'w-3.5 h-3.5') }} Customer rating (all time)</p>
+            <p class="text-xs font-semibold text-base-content/55 flex items-center gap-1.5">{{ icon('star', 'w-3.5 h-3.5') }} {{ _('Customer rating (all time)') }}</p>
             {% if feedback and feedback.number_of_feedbacks %}
                 <p class="font-display text-3xl font-extrabold tabular mt-1">{{ '%.2f' | format(feedback.avg_rating | float) }} <span class="text-base font-semibold text-base-content/55">/ 5</span></p>
                 <div class="mt-1">{{ pm.star_meter(feedback.avg_rating, 'w-4 h-4') }}</div>
-                <p class="text-xs text-base-content/55 mt-1">from {{ feedback.number_of_feedbacks }} review{{ 's' if feedback.number_of_feedbacks != 1 }}</p>
+                <p class="text-xs text-base-content/55 mt-1">{{ ngettext('from %(num)s review', 'from %(num)s reviews', feedback.number_of_feedbacks) }}</p>
             {% else %}
-                <p class="font-display text-xl font-bold mt-2 text-base-content/50">No reviews yet</p>
+                <p class="font-display text-xl font-bold mt-2 text-base-content/50">{{ _('No reviews yet') }}</p>
             {% endif %}
         </div>
     </section>
@@ -62,17 +62,17 @@
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <!-- 3.4.d: BusinessSalesReport -->
         <section class="panel panel-pad lg:col-span-3" data-reveal>
-            <h2 class="section-title">What brings your revenue</h2>
-            <p class="text-base-content/60 text-sm mt-1">Products ranked by revenue in the period.</p>
+            <h2 class="section-title">{{ _('What brings your revenue') }}</h2>
+            <p class="text-base-content/60 text-sm mt-1">{{ _('Products ranked by revenue in the period.') }}</p>
             {% if sales %}
             {% set best = sales[0] %}
             <div class="trophy-card mt-6 flex items-center gap-4">
                 <span class="shine" aria-hidden="true"></span>
                 <span class="w-12 h-12 rounded-2xl grid place-items-center bg-[#FFB703] text-[#0B2545] flex-none shadow-lg"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon w-6 h-6" aria-hidden="true"><path d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978" /><path d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978" /><path d="M18 9h1.5a1 1 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6 9H4.5a1 1 0 0 1 0-5H6" /></svg></span>
                 <div class="min-w-0">
-                    <p class="text-xs font-extrabold uppercase tracking-[.14em] opacity-70">Best seller</p>
+                    <p class="text-xs font-extrabold uppercase tracking-[.14em] opacity-70">{{ _('Best seller') }}</p>
                     <p class="font-display text-xl font-extrabold tracking-tight truncate">{{ best.product_name }}</p>
-                    <p class="text-sm font-semibold opacity-80">{{ best.revenue_per_product | egp }} from {{ best.units_sold }} sold, {{ '%.0f' | format((best.revenue_per_product | float) * 100 / (total_revenue | float)) if total_revenue else 0 }}% of your revenue</p>
+                    <p class="text-sm font-semibold opacity-80">{{ _('%(revenue_per_product)s from %(units_sold)s sold, %(value)s%% of your revenue', revenue_per_product=best.revenue_per_product | egp, units_sold=best.units_sold, value='%.0f' | format((best.revenue_per_product | float) * 100 / (total_revenue | float)) if total_revenue else 0) }}</p>
                 </div>
             </div>
             <ol class="mt-6 space-y-4">
@@ -86,7 +86,7 @@
                             {{ r.product_name }}
                         </p>
                         <p class="tabular text-sm"><span class="font-bold">{{ r.revenue_per_product | egp }}</span>
-                            <span class="text-base-content/55">· {{ r.units_sold }} sold · {{ '%.0f' | format(share) }}%</span></p>
+                            <span class="text-base-content/55">{{ _('· %(units_sold)s sold · %(value)s%%', units_sold=r.units_sold, value='%.0f' | format(share)) }}</span></p>
                     </div>
                     <div class="h-3 mt-2 rounded-full bg-base-200" aria-hidden="true">
                         <div class="h-full rounded-[0_4px_4px_0] viz-1 grow-bar w-var" style="--w: {{ '%.1f' | format(width) }}%; --delay: {{ loop.index0 * 70 }}ms"></div>
@@ -97,24 +97,24 @@
             {% else %}
             <div class="empty !py-10">
                 <div class="empty-art">{{ icon('receipt', 'w-8 h-8', 1.6) }}</div>
-                <p class="font-display text-xl font-bold">No sales in this period.</p>
-                <p class="text-base-content/60 mt-1">Pick a longer period, or check that your products are available.</p>
+                <p class="font-display text-xl font-bold">{{ _('No sales in this period.') }}</p>
+                <p class="text-base-content/60 mt-1">{{ _('Pick a longer period, or check that your products are available.') }}</p>
             </div>
             {% endif %}
 
             {% if unsold and sales %}
             <div class="inset-box p-4 mt-6">
-                <p class="text-sm font-bold flex items-center gap-2">{{ icon('info', 'w-4 h-4') }} Available but not sold in this period</p>
+                <p class="text-sm font-bold flex items-center gap-2">{{ icon('info', 'w-4 h-4') }} {{ _('Available but not sold in this period') }}</p>
                 <div class="flex flex-wrap gap-1.5 mt-2">{% for p in unsold %}<span class="chip">{{ p.product_name }}</span>{% endfor %}</div>
-                <p class="text-xs text-base-content/55 mt-2">A discount from <a href="{{ url_for('partner.products') }}" class="underline">My products</a> may help these sell.</p>
+                <p class="text-xs text-base-content/55 mt-2">{{ _('A discount from') }} <a href="{{ url_for('partner.products') }}" class="underline">{{ _('My products') }}</a> {{ _('may help these sell.') }}</p>
             </div>
             {% endif %}
         </section>
 
         <!-- 3.4.d: BusinessFeedbackOverview -->
         <section class="panel panel-pad lg:col-span-2" data-reveal>
-            <h2 class="section-title">What customers think</h2>
-            <p class="text-base-content/60 text-sm mt-1">All reviews of your business, by star.</p>
+            <h2 class="section-title">{{ _('What customers think') }}</h2>
+            <p class="text-base-content/60 text-sm mt-1">{{ _('All reviews of your business, by star.') }}</p>
             {% if feedback and feedback.number_of_feedbacks %}
                 {% set happy = (feedback.five_star or 0) + (feedback.four_star or 0) %}
                 {% set unhappy = (feedback.two_star or 0) + (feedback.one_star or 0) %}
@@ -122,24 +122,24 @@
                     <p class="font-display text-5xl font-extrabold tabular leading-none">{{ '%.2f' | format(feedback.avg_rating | float) }}</p>
                     <div class="pb-1">
                         {{ pm.star_meter(feedback.avg_rating, 'w-5 h-5') }}
-                        <p class="text-xs text-base-content/55 mt-0.5">from {{ feedback.number_of_feedbacks }} review{{ 's' if feedback.number_of_feedbacks != 1 }}</p>
+                        <p class="text-xs text-base-content/55 mt-0.5">{{ ngettext('from %(num)s review', 'from %(num)s reviews', feedback.number_of_feedbacks) }}</p>
                     </div>
                 </div>
                 <div class="mt-6">{{ pm.star_bars(feedback, 'number_of_feedbacks') }}</div>
                 <p class="text-sm mt-6 inset-box p-4">
                     {% if unhappy > happy %}
-                        {{ icon('triangle-alert', 'w-4 h-4 text-error') }} More customers are unhappy than happy. Look at product quality and your delivery time.
+                        {{ icon('triangle-alert', 'w-4 h-4 text-error') }} {{ _('More customers are unhappy than happy. Look at product quality and your delivery time.') }}
                     {% elif happy * 100 / feedback.number_of_feedbacks >= 70 %}
-                        {{ icon('sparkles', 'w-4 h-4 text-success') }} {{ '%.0f' | format(happy * 100 / feedback.number_of_feedbacks) }}% of reviews give you 4 or 5 stars. Customers love you.
+                        {{ icon('sparkles', 'w-4 h-4 text-success') }} {{ _('%(value)s%% of reviews give you 4 or 5 stars. Customers love you.', value='%.0f' | format(happy * 100 / feedback.number_of_feedbacks)) }}
                     {% else %}
-                        {{ icon('info', 'w-4 h-4') }} {{ '%.0f' | format(happy * 100 / feedback.number_of_feedbacks) }}% of reviews give you 4 or 5 stars.
+                        {{ icon('info', 'w-4 h-4') }} {{ _('%(value)s%% of reviews give you 4 or 5 stars.', value='%.0f' | format(happy * 100 / feedback.number_of_feedbacks)) }}
                     {% endif %}
                 </p>
             {% else %}
             <div class="empty !py-10">
                 <div class="empty-art">{{ icon('star', 'w-8 h-8', 1.6) }}</div>
-                <p class="font-display text-xl font-bold">No reviews yet.</p>
-                <p class="text-base-content/60 mt-1">Customers can review you after a delivery.</p>
+                <p class="font-display text-xl font-bold">{{ _('No reviews yet.') }}</p>
+                <p class="text-base-content/60 mt-1">{{ _('Customers can review you after a delivery.') }}</p>
             </div>
             {% endif %}
         </section>
