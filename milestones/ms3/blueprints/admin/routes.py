@@ -797,7 +797,28 @@ def period_presets():
         (_("Last 30 days"), today - timedelta(days=29), today),
         (_("This month"), today.replace(day=1), today),
         (_("This year"), today.replace(month=1, day=1), today),
-    ]
+    ] + db.all_time_preset(_("All time"), today)
+
+
+def nice_ticks(top, count=4, whole=False):
+    """Round steps for a chart axis whose largest value is `top`: (ticks, axis end).
+
+    nice_ticks(220) gives ([0, 100, 200, 300], 300). whole=True keeps the steps
+    whole numbers, for counts such as deliveries.
+    """
+    top = float(top or 0)
+    if top <= 0:
+        return [0, 1], 1
+
+    raw = top / count
+    magnitude = 10 ** math.floor(math.log10(raw))
+    steps = (1, 2, 5, 10) if whole else (1, 2, 2.5, 5, 10)
+    step = next(m * magnitude for m in steps if m * magnitude >= raw)
+    if whole:
+        step = max(1, round(step))
+
+    end = step * math.ceil(top / step)
+    return [step * i for i in range(round(end / step) + 1)], end
 
 
 @admin_bp.route('/zones')

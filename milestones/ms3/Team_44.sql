@@ -43,6 +43,18 @@ RETURN
 GO
 
 -- ============================================================
+-- Period pickers (admin, partner and rider reports)
+-- ============================================================
+
+-- h_FirstOrderDay
+-- The day of the platform's first order: where the "All time" period starts.
+CREATE OR ALTER VIEW h_FirstOrderDay
+AS
+SELECT CAST(MIN(o.order_date) AS DATE) AS first_day
+FROM Orders o;
+GO
+
+-- ============================================================
 -- Photos (all pages). The database stores no pictures, so the
 -- website picks a photo by rules from these facts (see media.py).
 -- ============================================================

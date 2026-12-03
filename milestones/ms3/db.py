@@ -87,3 +87,18 @@ def call_tvf(func_name: str, params: list = None) -> list[dict]:
     sql = f"SELECT * FROM {func_name}({placeholders})"
 
     return query_all(sql, params)
+
+def first_order_day():
+    """The day of the platform's first order (h_FirstOrderDay in Team_44.sql), where
+    the "All time" period starts. None when there are no orders yet."""
+    try:
+        row = query_one("SELECT first_day FROM dbo.h_FirstOrderDay")
+    except Exception as e:
+        print(f"Error reading the first order day: {e}")
+        return None
+    return row['first_day'] if row else None
+
+def all_time_preset(label, today):
+    """[(label, first order day, today)] for a period picker, or [] with no orders yet."""
+    first = first_order_day()
+    return [(label, first, today)] if first and first <= today else []

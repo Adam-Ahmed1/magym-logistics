@@ -422,7 +422,7 @@ def performance():
         (_("Last 30 days"), today - timedelta(days=29), today),
         (_("This month"), today.replace(day=1), today),
         (_("This year"), today.replace(month=1, day=1), today),
-    ]
+    ] + db.all_time_preset(_("All time"), today)
     return render_template(
         'partner/performance.html',
         business=business,
