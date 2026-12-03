@@ -6,3 +6,4 @@ venv/
 .vscode/
 node_modules/
 *.pot
+.claude/
