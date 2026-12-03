@@ -716,5 +716,21 @@
         });
     }
 
+    /* ------------------------------------------------------------------
+       24. Wide tables on phones (class table-stack): copy each column
+           header into its cells as data-label, so style.css can show a
+           row as a card with every value labelled
+       ------------------------------------------------------------------ */
+    $$('table.table-stack').forEach(function (table) {
+        var heads = $$('thead th', table).map(function (th) { return th.textContent.trim(); });
+        $$('tbody tr', table).forEach(function (tr) {
+            var col = 0;
+            Array.prototype.forEach.call(tr.children, function (cell) {
+                if (!cell.hasAttribute('data-label')) cell.setAttribute('data-label', cell.colSpan > 1 ? '' : (heads[col] || ''));
+                col += cell.colSpan || 1;
+            });
+        });
+    });
+
     root.classList.add('is-ready');
 })();

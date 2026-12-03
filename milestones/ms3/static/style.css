@@ -442,6 +442,28 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .table-pro tbody tr { transition: background-color .2s; }
 .table-pro tbody tr:hover { background: oklch(var(--p) / .06); }
 .table-pro tbody tr:last-child td { border-bottom: 0; }
+
+/* Phones: a wide table (class table-stack) shows each row as a card, every value
+   labelled with its column name (app.js copies the headers into data-label).
+   Without JavaScript the table keeps scrolling sideways as before. */
+@media (max-width: 639px) {
+    .js .table-stack thead { display: none; }
+    .js .table-stack, .js .table-stack tbody, .js .table-stack tr { display: block; width: 100%; }
+    .js .table-stack tbody tr { margin-bottom: .8rem; padding: .35rem 1rem; border: 1px solid oklch(var(--b3)); border-radius: 1.15rem; background: oklch(var(--b1)); box-shadow: 0 10px 24px -20px hsl(var(--shadow-color) / .6); }
+    .js .table-stack tbody tr:hover { background: oklch(var(--b1)); }
+    .js .table-stack tbody td { display: block; min-height: 2.6rem; padding: .6rem 0; border-bottom: 1px dashed oklch(var(--b3) / .8); text-align: end; overflow-wrap: anywhere; }
+    .js .table-stack tbody td::after { content: ""; display: table; clear: both; }
+    .js .table-stack tbody tr td:last-child { border-bottom: 0; }
+    /* The column name sits at the start; the value flows to the end beside it */
+    .js .table-stack tbody td::before { content: attr(data-label); float: inline-start; max-width: 45%; margin-inline-end: 1rem; font-size: .74rem; font-weight: 700; line-height: 1.9rem; color: oklch(var(--bc) / .55); text-align: start; }
+    .js .table-stack tbody td[data-label=""]::before { display: none; }
+    .js .table-stack tbody td[colspan] { text-align: center; }
+    /* A cell with a form (a reason box and a button) gets the full width under its name */
+    .js .table-stack tbody td:has(form)::before { float: none; display: block; max-width: none; margin-bottom: .4rem; }
+    .js .table-stack tbody td:has(form) form { justify-content: flex-end; flex-wrap: wrap; }
+    /* No scroll box inside the page: the cards simply continue down it */
+    .js div:has(> .table-stack) { max-height: none; overflow: visible; }
+}
 .id-pill { display: inline-flex; padding: .15rem .55rem; border-radius: .5rem; font-size: .78rem; font-weight: 700; background: oklch(var(--b2)); color: oklch(var(--bc) / .7); font-variant-numeric: tabular-nums; }
 
 /* ---------- Empty states ----------------------------------------------- */
