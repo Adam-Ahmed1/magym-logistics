@@ -99,7 +99,7 @@
 
     {% if grouped %}
         {% if grouped | length > 1 %}
-        <nav class="sticky top-[8.6rem] z-20 -mx-1 px-1 py-2 flex gap-2 overflow-x-auto" style="scrollbar-width:none" data-spy aria-label="{{ _('Menu sections') }}">
+        <nav class="sticky top-[8.6rem] z-20 -mx-1 px-1 py-2 flex gap-2 overflow-x-auto bg-base-200 section-chips" style="scrollbar-width:none" data-spy aria-label="{{ _('Product sections') if is_pharmacy else _('Menu sections') }}">
             {% for cat in grouped.keys() %}
                 <a href="#cat-{{ loop.index }}" class="chip !py-2 !px-4 !text-sm bg-base-100 hover:border-primary transition-colors">{{ cat | label }}</a>
             {% endfor %}
