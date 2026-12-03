@@ -318,6 +318,15 @@ html[data-theme="magym-night"] .subnav a.active { color: oklch(var(--pc)); }
 .subnav .pill.ghost { background: oklch(var(--bc) / .06); box-shadow: none; }
 /* The sticky row of menu sections on a business page: solid, and covering the gap up to the menu bar */
 .section-chips { box-shadow: 0 -.75rem 0 oklch(var(--b2)); }
+/* How many items the cart holds, on Cart in the customer menu (hidden when empty) */
+.subnav .cart-bubble { min-width: 1.3rem; height: 1.3rem; padding: 0 .38rem; border-radius: 999px; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; background: oklch(var(--p)); color: oklch(var(--pc)); }
+.subnav a.active .cart-bubble { background: oklch(var(--pc)); color: oklch(var(--p)); }
+.subnav .cart-bubble[hidden] { display: none; }
+.cart-bubble.is-bumping { animation: bubble-bump .5s cubic-bezier(.3,1.6,.4,1); }
+@keyframes bubble-bump { 40% { transform: scale(1.5); } }
+/* The product's photo flying into Cart after a background add (app.js) */
+.fly-photo { position: fixed; z-index: 90; pointer-events: none; object-fit: cover; border-radius: 1rem; box-shadow: 0 14px 30px -10px rgba(0,0,0,.55); }
+@media (prefers-reduced-motion: reduce) { .cart-bubble.is-bumping { animation: none; } }
 .subnav .count { min-width: 1.3rem; height: 1.3rem; padding: 0 .35rem; border-radius: 999px; display: inline-grid; place-items: center; font-size: .7rem; font-weight: 800; background: oklch(var(--pc)); color: oklch(var(--p)); }
 
 /* ---------- Order journey ---------------------------------------------- */

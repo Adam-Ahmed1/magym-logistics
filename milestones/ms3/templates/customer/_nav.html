@@ -25,6 +25,8 @@
                    {% if endpoint == 'customer.cart' %}id="nav-cart"{% endif %}
                    {% if is_active %}aria-current="page"{% endif %}>
                     {{ icon(ic, 'w-[1.05rem] h-[1.05rem]') }} {{ label }}
+                    {# Items in the cart; hidden when it's empty. app.js updates it after a background add. #}
+                    {% if endpoint == 'customer.cart' %}{% set in_cart = nav_cart_count() %}<span class="cart-bubble" data-cart-count{% if not in_cart %} hidden{% endif %}>{{ in_cart }}</span>{% endif %}
                 </a>
             {% endif %}
         {% endfor %}

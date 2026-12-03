@@ -17,8 +17,8 @@
 from datetime import date
 from decimal import Decimal
 
-from flask import (current_app, flash, redirect, render_template, request,
-                   session, url_for)
+from flask import (current_app, flash, g, get_flashed_messages, jsonify, redirect,
+                   render_template, request, session, url_for)
 
 import db
 import error_codes
@@ -107,6 +107,43 @@ def _zone_fee(zone_id):
 def _active_cart_id():
     """The Active cart of my active address (h_MyActiveCart), or None."""
     return db.call_func('h_MyActiveCart', [cid()])
+
+
+@customer_bp.app_template_global()
+def nav_cart_count():
+    """How many items (units) the signed-in customer's active cart holds, for the
+    bubble on Cart in the customer menu (h_MyActiveCart + h_CartItems). 0 for anyone
+    else, or when the cart is empty. Read once per request."""
+    if session.get('role') != 'customer' or 'user_id' not in session:
+        return 0
+    if 'nav_cart_count' not in g:
+        try:
+            cart_id = _active_cart_id()
+            g.nav_cart_count = sum(i['quantity'] or 0 for i in db.call_tvf('h_CartItems', [cart_id])) if cart_id else 0
+        except Exception as e:
+            print(f"Error counting the cart: {e}")
+            g.nav_cart_count = 0
+    return g.nav_cart_count
+
+
+def _wants_json():
+    """True when app.js sent the form in the background, so the page doesn't reload."""
+    return request.headers.get('X-Requested-With') == 'fetch'
+
+
+def _cart_reply(response, go=None):
+    """A background add (app.js) gets the messages this request flashed and the new
+    cart count as JSON instead of the redirect; anything else gets the redirect."""
+    if not _wants_json():
+        return response
+    messages = [{'category': c, 'text': m} for c, m in get_flashed_messages(with_categories=True)]
+    g.pop('nav_cart_count', None)
+    return jsonify(
+        ok=any(m['category'] == 'success' for m in messages),
+        messages=messages,
+        cart_count=nav_cart_count(),
+        go=go,
+    )
 
 
 def _product_name(product_id):
@@ -476,21 +513,21 @@ def add_to_cart():
 
     if product_id is None:
         flash(_("Choose a product to add."), "error")
-        return _back('customer.cart')
+        return _cart_reply(_back('customer.cart'))
     if quantity is None or quantity < 1:
         flash(_("Choose a quantity of at least 1."), "error")
-        return _back('customer.cart')
+        return _cart_reply(_back('customer.cart'))
     if quantity > 10:
         flash(_("You can order at most 10 of one product. Lower the quantity."), "error")
-        return _back('customer.cart')
+        return _cart_reply(_back('customer.cart'))
     if notes and len(notes) > 255:
         flash(_("The note can have at most 255 characters. Shorten it."), "error")
-        return _back('customer.cart')
+        return _cart_reply(_back('customer.cart'))
 
     profile = _profile()
     if not profile or not profile.get('active_address_id'):
         flash(_("Add a delivery address and make it active before you add products."), "error")
-        return redirect(url_for('customer.addresses'))
+        return _cart_reply(redirect(url_for('customer.addresses')), go=url_for('customer.addresses'))
 
     # The cart always comes from the database, never from the form.
     cart_id = _active_cart_id()
@@ -501,7 +538,7 @@ def add_to_cart():
                 -1: _("Add a delivery address and make it active first, then start a cart."),
                 -3: _("Your account can't place orders right now. Contact support."),
             }), "error")
-            return _back('customer.cart')
+            return _cart_reply(_back('customer.cart'))
         cart_id = _active_cart_id()
 
     names = _product_name(product_id)
@@ -526,7 +563,7 @@ def add_to_cart():
             -4: _("%(product)s can't be ordered right now (it is unavailable or %(business_name)s is not taking orders). Pick something else.", product=product, business_name=names['business_name']),
             -5: _("%(business_name)s does not deliver to your active address in %(active_zone)s. Change your active address or choose another business.", business_name=names['business_name'], active_zone=profile['active_zone']),
         }), "error")
-    return _back('customer.cart')
+    return _cart_reply(_back('customer.cart'))
 
 
 @customer_bp.route('/cart/remove/<int:product_id>', methods=['POST'])

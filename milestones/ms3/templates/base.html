@@ -181,6 +181,22 @@
         {% endif %}
     {% endwith %}
 
+    {# Toasts that app.js shows without a page load (MAGYM.toast), one per kind,
+       with the titles and icons in the visitor's language #}
+    {% for kind, ic, title in [('success', 'circle-check', _('Done')), ('error', 'circle-alert', _('That didn’t go through')), ('info', 'info', _('Good to know'))] %}
+    <template data-toast="{{ kind }}">
+        <div class="toast-card toast-{{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}" data-life="{{ 11000 if kind == 'error' else 6500 }}">
+            <span class="toast-icon">{{ icon(ic, 'w-5 h-5') }}</span>
+            <div class="min-w-0">
+                <p class="toast-title">{{ title }}</p>
+                <p class="toast-msg"></p>
+            </div>
+            <button type="button" class="toast-close" aria-label="{{ _('Dismiss message') }}">{{ icon('x', 'w-4 h-4') }}</button>
+            <span class="toast-timer"></span>
+        </div>
+    </template>
+    {% endfor %}
+
     <!-- Page content -->
     <main id="main" class="{% block main_class %}w-full mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16{% endblock %}">
         {% block content %}{% endblock %}

@@ -235,7 +235,8 @@
         t.classList.add('is-leaving');
         setTimeout(function () { t.remove(); }, 420);
     }
-    $$('.toast-card').forEach(function (t, i) {
+    $$('.toast-card').forEach(bindToast);
+    function bindToast(t, i) {
         var life = parseInt(t.getAttribute('data-life'), 10) || 6500;
         var timer = $('.toast-timer', t);
         var remaining = life, started = Date.now(), handle = null;
@@ -257,7 +258,26 @@
         if (close) close.addEventListener('click', function () { dismissToast(t); });
         run();
         if (t.hasAttribute('data-confetti')) setTimeout(confetti, 350);
-    });
+    }
+    // A toast without a page load: kind is 'success', 'error' or 'info'; the title
+    // and icon come from the <template data-toast> blocks base.html wrote.
+    function showToast(kind, text) {
+        kind = kind === 'success' || kind === 'error' ? kind : 'info';
+        var tpl = $('template[data-toast="' + kind + '"]');
+        if (!tpl) return;
+        var stack = $('.toast-stack');
+        if (!stack) {
+            stack = doc.createElement('div');
+            stack.className = 'toast-stack';
+            stack.setAttribute('aria-live', 'polite');
+            doc.body.appendChild(stack);
+        }
+        var t = tpl.content.firstElementChild.cloneNode(true);
+        $('.toast-msg', t).textContent = text;
+        stack.appendChild(t);
+        bindToast(t, 0);
+    }
+    window.MAGYM.toast = showToast;
 
     /* ------------------------------------------------------------------
        7. Route loader: a scooter rides the top bar while the next page loads
@@ -364,18 +384,84 @@
             return;
         }
 
-        if (form.classList.contains('add-cart-form') && !reduceMotion) {
-            var cart = $('#nav-cart');
-            var from = submitter || $('button[type="submit"]', form);
-            if (cart && from && cart.getBoundingClientRect().width) {
-                e.preventDefault();
-                flyTo(from, cart, function () { reallySubmit(form, submitter); });
-                return;
-            }
+        if (form.classList.contains('add-cart-form') && window.fetch && window.FormData) {
+            e.preventDefault();
+            addInBackground(form, submitter);
+            return;
         }
 
         setLoading(form, submitter);
     });
+
+    /* Add to cart without leaving the page. customer.add_to_cart answers a background
+       request with its messages and the new cart count (JSON); the product's photo
+       flies into Cart in the menu and the bubble there updates. If the request fails,
+       the form is sent the normal way, so the product is still added. */
+    function addInBackground(form, submitter) {
+        var btn = submitter || $('button[type="submit"]', form);
+        if (btn) { btn.classList.add('is-loading'); btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+        function done() { if (btn) { btn.classList.remove('is-loading'); btn.removeAttribute('aria-busy'); btn.disabled = false; } }
+        fetch(form.action, {
+            method: 'POST', body: new FormData(form), credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'fetch', 'Accept': 'application/json' }
+        }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        }).then(function (data) {
+            done();
+            if (data.go) { location.href = data.go; return; }
+            function report() {
+                (data.messages || []).forEach(function (m) { showToast(m.category, m.text); });
+                setCartCount(data.cart_count);
+            }
+            if (!data.ok) { report(); return; }
+            var qty = $('input[name="quantity"]', form), note = $('input[name="notes"]', form);
+            if (qty) qty.value = 1;
+            if (note) note.value = '';
+            var cart = $('#nav-cart');
+            var card = form.closest('article');
+            var photo = card && $('.prod-photo', card);
+            if (reduceMotion || !cart || !cart.getBoundingClientRect().width) { report(); return; }
+            if (photo) flyPhoto(photo, cart, report); else flyTo(btn || form, cart, report);
+        }).catch(function () {
+            done();
+            reallySubmit(form, submitter);   // the normal post, as without JavaScript
+        });
+    }
+
+    // The bubble on Cart in the menu: the number, hidden at 0, with a little bump
+    function setCartCount(n) {
+        if (typeof n !== 'number') return;
+        $$('[data-cart-count]').forEach(function (b) {
+            var changed = b.textContent !== String(n);
+            b.textContent = n;
+            b.hidden = n < 1;
+            if (changed && n > 0 && !reduceMotion) { b.classList.remove('is-bumping'); void b.offsetWidth; b.classList.add('is-bumping'); }
+        });
+    }
+
+    // A copy of the product's photo arcs up and shrinks into the Cart link
+    function flyPhoto(img, toEl, done) {
+        var a = img.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+        var fly = img.cloneNode(false);
+        fly.className = 'fly-photo';
+        fly.removeAttribute('loading');
+        fly.style.left = a.left + 'px'; fly.style.top = a.top + 'px';
+        fly.style.width = a.width + 'px'; fly.style.height = a.height + 'px';
+        doc.body.appendChild(fly);
+        var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+        var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+        var anim = fly.animate([
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: 'translate(' + dx * 0.45 + 'px,' + (dy * 0.45 - 90) + 'px) scale(.75) rotate(' + (-8 * (dx < 0 ? -1 : 1)) + 'deg)', opacity: 1, offset: 0.45 },
+            { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12)', opacity: 0.4 }
+        ], { duration: 750, easing: 'cubic-bezier(.45,0,.25,1)' });
+        anim.onfinish = function () {
+            fly.remove();
+            toEl.classList.remove('cart-shake'); void toEl.offsetWidth; toEl.classList.add('cart-shake');
+            done();
+        };
+    }
 
     function flyTo(fromEl, toEl, done) {
         var a = fromEl.getBoundingClientRect();
@@ -395,7 +481,7 @@
         anim.onfinish = function () {
             dot.remove();
             toEl.classList.remove('cart-shake'); void toEl.offsetWidth; toEl.classList.add('cart-shake');
-            setTimeout(done, 180);
+            done();
         };
     }
 
