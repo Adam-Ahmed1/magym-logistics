@@ -1,0 +1,39 @@
+{# Page not found (404) and unexpected errors (500), from the error handlers in app.py.
+   Links lead back to the home page of whoever is signed in. #}
+{% extends "base.html" %}
+{% from '_icons.html' import icon %}
+{% set role = session.get('role') %}
+{% set home = url_for(role ~ '.home') if role in ['admin', 'customer', 'partner', 'rider'] else url_for('landing') %}
+{% set came_from = request.referrer if request.referrer and request.referrer.startswith(request.host_url) and request.referrer != request.url else none %}
+
+{% block title %}{{ _('Page not found | MAGYM Logistics') if code == 404 else _('Something went wrong | MAGYM Logistics') }}{% endblock %}
+
+{% block content %}
+<section class="panel panel-pad error-panel max-w-2xl mx-auto text-center" data-reveal>
+    <p class="error-code" aria-hidden="true">
+        {% if code == 404 %}4<span class="error-o">{{ icon('bike', '') }}</span>4{% else %}5<span class="error-o is-alert">{{ icon('circle-alert', '') }}</span>0{% endif %}
+    </p>
+    <span class="error-road" aria-hidden="true"></span>
+
+    {% if code == 404 %}
+        <h1 class="page-title mt-8">{{ _('This page took a wrong turn') }}</h1>
+        <p class="lede mt-3 max-w-lg mx-auto">{{ _('There is no page at this address. The link may be old, or the address may have a typo.') }}</p>
+        <p class="mt-3"><code class="id-pill" dir="ltr">{{ request.path }}</code></p>
+    {% else %}
+        <h1 class="page-title mt-8">{{ _('Something went wrong on our side') }}</h1>
+        <p class="lede mt-3 max-w-lg mx-auto">{{ _('It was not something you did. Try again in a moment, and if it keeps happening, let the platform team know.') }}</p>
+    {% endif %}
+
+    <div class="flex flex-wrap justify-center gap-3 mt-8">
+        <a href="{{ home }}" class="btn btn-primary">{{ icon('house', 'w-4 h-4') }} {{ _('Go to my home page') if role else _('Go to the home page') }}</a>
+        {% if code == 404 and role == 'customer' %}
+            <a href="{{ url_for('customer.browse') }}" class="btn btn-ghost border border-base-300">{{ icon('search', 'w-4 h-4') }} {{ _('Browse businesses') }}</a>
+        {% elif code != 404 %}
+            <a href="{{ request.url }}" class="btn btn-ghost border border-base-300">{{ icon('refresh-cw', 'w-4 h-4') }} {{ _('Try again') }}</a>
+        {% endif %}
+        {% if came_from %}
+            <a href="{{ came_from }}" class="btn btn-ghost border border-base-300">{{ icon('arrow-left', 'w-4 h-4 rtl:-scale-x-100') }} {{ _('Back to the last page') }}</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

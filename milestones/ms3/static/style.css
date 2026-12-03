@@ -344,6 +344,19 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 /* More than 2 hours past its estimate (DELAYED_AFTER_MINUTES): the moving road stops */
 .eta-banner.is-delayed { background: oklch(var(--er) / .1); border-color: oklch(var(--er) / .55); }
 .eta-banner.is-delayed .eta-road { display: none; }
+
+/* Not-found and error pages (templates/error.html): the 0 is a rider badge on a dashed road */
+.error-panel { padding-block: clamp(2.5rem, 7vw, 4rem); }
+.error-code { display: inline-flex; align-items: center; gap: .08em; margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(5rem, 18vw, 9rem); line-height: 1; letter-spacing: -.04em; color: oklch(var(--bc)); }
+.error-code .error-o { width: .84em; height: .84em; border-radius: 999px; display: grid; place-items: center; background: oklch(var(--p)); color: oklch(var(--pc)); box-shadow: 0 18px 40px -18px oklch(var(--p)); animation: error-bob 2.4s ease-in-out infinite; }
+.error-code .error-o.is-alert { background: oklch(var(--er)); color: oklch(var(--erc)); box-shadow: 0 18px 40px -18px oklch(var(--er)); }
+.error-code .error-o svg { width: .48em; height: .48em; }
+.error-road { display: block; height: 4px; width: min(20rem, 80%); margin: 1.1rem auto 0; border-radius: 4px; opacity: .7;
+    background: repeating-linear-gradient(90deg, oklch(var(--p)) 0 14px, transparent 14px 26px); background-size: 52px 4px; animation: error-road 1.6s linear infinite; }
+[dir="rtl"] .error-road { animation-direction: reverse; }
+@keyframes error-bob { 50% { transform: translateY(-6px) rotate(calc(-5deg * var(--flip))); } }
+@keyframes error-road { to { background-position: 52px 0; } }
+@media (prefers-reduced-motion: reduce) { .error-code .error-o, .error-road { animation: none; } }
 .eta-banner .eta-road { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, oklch(var(--p)) 0 10px, transparent 10px 18px); background-size: 36px 3px; animation: dash-slide 1s linear infinite; opacity: .8; }
 
 /* ---------- Receipt & ticket surfaces ---------------------------------- */

@@ -1,4 +1,5 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
+from werkzeug.exceptions import HTTPException
 from config import Config
 from i18n import init_i18n
 from landing_data import landing_data
@@ -36,9 +37,22 @@ def create_app():
     def landing():
         return render_template('landing.html', **landing_data())
 
+    # Error pages (templates/error.html): a page that doesn't exist gets a 404 with
+    # links back home; an unexpected error gets a friendly page instead of a raw
+    # traceback (3.1.a). The full traceback still goes to the terminal.
     @app.errorhandler(404)
     def page_not_found(e):
-        return render_template('landing.html', **landing_data()), 404
+        return render_template('error.html', code=404), 404
+
+    @app.errorhandler(Exception)
+    def unexpected_error(e):
+        if isinstance(e, HTTPException):
+            return e    # 405 and the like keep Flask's own response
+        app.logger.exception('Unexpected error on %s', request.path)
+        try:
+            return render_template('error.html', code=500), 500
+        except Exception:
+            return 'Something went wrong. Please try again.', 500
 
     return app
 
