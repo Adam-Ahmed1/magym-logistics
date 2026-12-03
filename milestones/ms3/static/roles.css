@@ -114,7 +114,9 @@ html[data-theme="magym-night"] .slide .slide-knob { background: #FFC233; color: 
 .mission.is-onway { border-color: oklch(var(--p) / .65); box-shadow: 0 1px 0 hsl(var(--shadow-color) / .03), 0 24px 50px -30px oklch(var(--p) / .9); }
 .mission .stage-tag { display: inline-flex; align-items: center; gap: .45rem; font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .stop-line { position: relative; padding-inline-start: 1.9rem; }
-.stop-line::before { content: ""; position: absolute; inset-inline-start: .62rem; top: 1.7rem; bottom: 1.7rem; border-inline-start: 2px dashed oklch(var(--b3)); }
+/* Each gap gets its own dashed piece that runs from the bottom of one dot to the top of the next
+   (dot: .15rem down, 1.35rem tall; space-y-4 puts 1rem between stops) */
+.stop-line > .stop:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: calc(-1.9rem + .675rem - 1px); top: 1.5rem; bottom: -1.15rem; border-inline-start: 2px dashed oklch(var(--b3)); }
 .stop { position: relative; }
 .stop .stop-dot { position: absolute; inset-inline-start: -1.9rem; top: .15rem; width: 1.35rem; height: 1.35rem; border-radius: 999px; display: grid; place-items: center; background: oklch(var(--b1)); border: 2px solid oklch(var(--b3)); color: oklch(var(--bc) / .55); }
 .stop.is-done .stop-dot { background: oklch(var(--p)); border-color: oklch(var(--p)); color: oklch(var(--pc)); }

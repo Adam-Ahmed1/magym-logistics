@@ -198,6 +198,8 @@ html[data-theme="magym-night"] .ink-panel { background: #071321; border: 1px sol
     background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
     background-size: 28px 28px; mask-image: linear-gradient(120deg, transparent 25%, #000 90%); -webkit-mask-image: linear-gradient(120deg, transparent 25%, #000 90%); }
 .ink-panel .route-deco { position: absolute; inset-inline-end: -2rem; bottom: -1rem; width: 60%; max-width: 420px; z-index: -1; opacity: .9; }
+/* The road rises out of the bottom edge and leaves through the end edge, so neither end shows */
+[dir="rtl"] .ink-panel .route-deco { transform: scaleX(-1); }
 .route-deco path.road { stroke: rgba(255,255,255,.08); }
 .route-deco path.trail { stroke: #FFB703; stroke-dasharray: 6 8; animation: dash-flow 2.2s linear infinite; }
 
@@ -345,7 +347,8 @@ html[data-theme="magym-night"] .journey-rider { background: #FFC233; color: #0A1
 .jstep { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .45rem; font-size: .78rem; padding: 0 .15rem; }
 .jnode { width: 2.3rem; height: 2.3rem; border-radius: 999px; display: grid; place-items: center; background: oklch(var(--b1)); border: 2px solid oklch(var(--b3)); color: oklch(var(--bc) / .4); position: relative; z-index: 1; transition: background-color .4s, border-color .4s, color .4s, transform .4s cubic-bezier(.2,.8,.2,1.5); }
 .jstep.done .jnode { background: oklch(var(--p)); border-color: oklch(var(--p)); color: oklch(var(--pc)); }
-.jstep.current .jnode { border-color: oklch(var(--p)); color: oklch(var(--pc)); background: oklch(var(--p) / .25); transform: scale(1.08); }
+/* The tint is layered over the page colour so the node stays opaque and the track ends at its rim */
+.jstep.current .jnode { border-color: oklch(var(--p)); color: oklch(var(--pc)); background: linear-gradient(oklch(var(--p) / .25), oklch(var(--p) / .25)), oklch(var(--b1)); transform: scale(1.08); }
 html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .jstep.current .jnode::after { content: ""; position: absolute; inset: -6px; border-radius: inherit; border: 2px solid oklch(var(--p) / .5); animation: ping 2s cubic-bezier(0,0,.2,1) infinite; }
 .jlabel { font-weight: 700; color: oklch(var(--bc) / .5); line-height: 1.25; }
