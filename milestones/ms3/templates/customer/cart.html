@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
+{% import '_photos.html' as ph %}
 {% from '_icons.html' import icon %}
 {% block title %}{{ _('My cart | MAGYM Logistics') }}{% endblock %}
 
@@ -73,7 +74,7 @@
                 <section class="panel overflow-hidden">
                     <header class="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-base-300 bg-base-200/50">
                         <div class="flex items-center gap-3">
-                            <span class="cover monogram w-10 h-10 rounded-xl text-lg" style="--hue: {{ hues[g.business_id % hues | length] }}">{{ g.business_name[:1] | upper }}</span>
+                            {{ ph.tile(business_photo(g.business_id), g.business_name, hues[g.business_id % hues | length], 'w-10 h-10 rounded-xl text-lg') }}
                             <h2 class="font-display text-lg font-bold tracking-tight">
                                 {% if has_endpoint('customer.business_page') %}
                                     <a href="{{ url_for('customer.business_page', business_id=g.business_id) }}" class="hover:underline decoration-primary decoration-2 underline-offset-4">{{ g.business_name }}</a>
@@ -86,10 +87,13 @@
                     <ul class="divide-y divide-base-300/70">
                         {% for i in g['items'] %}
                         <li class="px-6 py-4 grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_auto_auto_auto] items-center gap-x-5 gap-y-2 {{ 'opacity-60' if not i.is_available }}">
-                            <div class="min-w-0">
-                                <p class="font-bold">{{ i.product_name }}</p>
-                                {% if i.notes %}<p class="text-xs text-base-content/60 mt-0.5">{{ _('Note: %(notes)s', notes=i.notes) }}</p>{% endif %}
-                                {% if not i.is_available %}<span class="chip chip-error mt-1.5">{{ _('No longer available. Remove it to check out') }}</span>{% endif %}
+                            <div class="flex items-center gap-3 min-w-0">
+                                {{ ph.tile(product_photo(i.product_id), i.product_name, hues[i.product_id % hues | length]) }}
+                                <div class="min-w-0">
+                                    <p class="font-bold">{{ i.product_name }}</p>
+                                    {% if i.notes %}<p class="text-xs text-base-content/60 mt-0.5">{{ _('Note: %(notes)s', notes=i.notes) }}</p>{% endif %}
+                                    {% if not i.is_available %}<span class="chip chip-error mt-1.5">{{ _('No longer available. Remove it to check out') }}</span>{% endif %}
+                                </div>
                             </div>
                             <p class="hidden sm:block text-sm text-base-content/60 tabular whitespace-nowrap">{{ i.unit_price | egp }} <span class="mx-1">×</span> <strong class="text-base-content">{{ i.quantity }}</strong></p>
                             <p class="font-bold tabular whitespace-nowrap text-right">{{ i.line_total | egp }}</p>

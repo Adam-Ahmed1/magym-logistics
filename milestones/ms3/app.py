@@ -2,6 +2,7 @@ from flask import Flask, render_template
 from config import Config
 from i18n import init_i18n
 from landing_data import landing_data
+from media import init_media
 
 from auth import auth_bp
 from blueprints.admin import admin_bp
@@ -16,6 +17,9 @@ def create_app():
 
     # English / Egyptian Arabic: _() in templates, /lang/<code>, <html dir> (see i18n.py)
     init_i18n(app)
+
+    # Photos for businesses and products, chosen by rules (see media.py)
+    init_media(app)
 
     # Register authentication blueprint at root level (/login, /register, /logout)
     app.register_blueprint(auth_bp)

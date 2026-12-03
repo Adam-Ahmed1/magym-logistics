@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
+{% import '_photos.html' as ph %}
 {% from '_icons.html' import icon %}
 {% block title %}{{ _('MAGYM Logistics — Many shops, One basket') }}{% endblock %}
 {% block main_class %}w-full{% endblock %}
@@ -183,7 +184,7 @@
             <ol class="space-y-3">
                 {% for part in ex.parts %}
                 <li class="inset-box p-4 flex items-start gap-4">
-                    <span class="cover monogram w-11 h-11 rounded-xl text-lg flex-none" style="--hue: {{ hues[part.shop.business_id % hues | length] }}" aria-hidden="true">{{ part.shop.business_name[:1] | upper }}</span>
+                    {{ ph.tile(business_photo(part.shop.business_id), part.shop.business_name, hues[part.shop.business_id % hues | length]) }}
                     <div class="min-w-0 flex-1">
                         <p class="text-xs font-bold uppercase tracking-wider text-base-content/55">{{ _('Part %(index)s of %(parts_count)s', index=loop.index, parts_count=ex.parts | length) }}</p>
                         <p class="font-display text-lg font-bold tracking-tight leading-tight">{{ part.shop.business_name }}</p>
@@ -229,7 +230,9 @@
         {% for b in shops[:8] %}
         <article class="panel !rounded-[1.6rem] overflow-hidden flex flex-col">
             <div class="relative">
-                <div class="cover h-28" style="--hue: {{ hues[b.business_id % hues | length] }}">
+                {% set photo = business_photo(b.business_id) %}
+                <div class="cover h-28{{ ' has-photo' if photo }}" style="--hue: {{ hues[b.business_id % hues | length] }}">
+                    {{ ph.cover_img(photo) }}
                     <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}{{ _('~%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</span>
                 </div>
                 <span class="cover monogram monogram-lift absolute start-5 -bottom-6 w-14 h-14 rounded-2xl text-xl" style="--hue: {{ hues[b.business_id % hues | length] }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>

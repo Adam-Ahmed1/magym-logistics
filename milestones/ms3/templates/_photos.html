@@ -1,0 +1,15 @@
+{# Photos picked by media.py from what the database already knows (business_photo,
+   product_photo). With no photo, the coloured letter tile stays. The photos are
+   decorative (alt=""), because the name is always shown next to them. #}
+
+{# Inside a .cover: add ' has-photo' to the cover's classes when there is a photo #}
+{% macro cover_img(url) -%}
+{% if url %}<img src="{{ url }}" alt="" class="cover-photo" loading="lazy" decoding="async">{% endif %}
+{%- endmacro %}
+
+{# A small square tile: the photo, or the first letter of the name on its colour #}
+{% macro tile(url, name, hue, classes='w-11 h-11 rounded-xl text-lg') -%}
+<span class="cover monogram flex-none {{ classes }}{{ ' has-photo' if url }}" style="--hue: {{ hue }}" aria-hidden="true">
+    {%- if url %}<img src="{{ url }}" alt="" class="cover-photo" loading="lazy" decoding="async">{% else %}{{ (name or '?')[:1] | upper }}{% endif -%}
+</span>
+{%- endmacro %}

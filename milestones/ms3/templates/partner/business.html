@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import 'partner/_macros.html' as pm %}
+{% import '_photos.html' as ph %}
 {% from '_icons.html' import icon %}
 {% block title %}{{ _('My business | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
@@ -40,7 +41,9 @@
                             <span class="pf-label">{{ _('Customer view') }}</span>
                             <article class="panel !rounded-[1.4rem] overflow-hidden {{ 'grayscale opacity-80' if b.status != 'Active' }}">
                                 <div class="relative">
-                                    <div class="cover h-24" style="--hue: {{ hue }}">
+                                    {% set photo = business_photo(b.business_id) %}
+                                    <div class="cover h-24{{ ' has-photo' if photo }}" style="--hue: {{ hue }}">
+                                        {{ ph.cover_img(photo) }}
                                         <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}{{ _('~%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</span>
                                     </div>
                                     <span class="cover monogram monogram-lift absolute start-4 -bottom-6 w-12 h-12 rounded-2xl text-xl" style="--hue: {{ hue }}" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>

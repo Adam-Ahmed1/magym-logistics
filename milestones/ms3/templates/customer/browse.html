@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
+{% import '_photos.html' as ph %}
 {% from '_icons.html' import icon %}
 {% block title %}{{ _('Browse | MAGYM Logistics') }}{% endblock %}
 
@@ -76,7 +77,9 @@
             {% for b in results %}
             <article class="biz-card group panel !rounded-[1.6rem] overflow-hidden flex flex-col">
                 <div class="relative">
-                    <div class="cover h-36" style="--hue: {{ hues[b.business_id % hues | length] }}">
+                    {% set photo = business_photo(b.business_id) %}
+                    <div class="cover h-36{{ ' has-photo' if photo }}" style="--hue: {{ hues[b.business_id % hues | length] }}">
+                        {{ ph.cover_img(photo) }}
                         <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="absolute inset-0" tabindex="-1" aria-hidden="true"></a>
                         <div class="absolute end-3 top-3">{{ ui.fav_button('Business', b.business_id, b.business_name, b.business_id in favorite_ids) }}</div>
                         <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}{{ _('~%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</span>

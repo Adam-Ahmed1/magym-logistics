@@ -1,0 +1,21 @@
+Food and pharmacy photos
+
+All photos are from Unsplash (https://unsplash.com) under the Unsplash License:
+free to use, including commercially, and credit is not required. We credit the
+photographers anyway. Each was downloaded at 960x600 (WebP) on 3 December 2026.
+
+koshary.webp          Spoonful of koshary by Alexandra Tran - https://unsplash.com/photos/jj563epOwdw
+egyptian-meal.webp    Platter of meats, rice and pita by X F - https://unsplash.com/photos/2j17J8psiTw
+pizza.webp            Margherita pizza by Brelyn Bashrum - https://unsplash.com/photos/OHKYsQUnLwQ
+sushi.webp            Salmon sushi rolls by Vinicius Benedit - https://unsplash.com/photos/-1GEAA8q3wk
+grill.webp            Meats on a barbecue grill by Óscar Salgado - https://unsplash.com/photos/1ImzFtfE2HE
+sandwich.webp         Sandwich cut in half by Eiliv Aceron - https://unsplash.com/photos/Z7X1PPL_r2k
+soup.webp             Miso soup by note thanun - https://unsplash.com/photos/HQNhc58_6mI
+oriental-sweets.webp  Pastry with pistachios by Shoeib Abolhassani - https://unsplash.com/photos/NzNFM69MMnI
+rice-pudding.webp     Rice pudding by Adil Murshed - https://unsplash.com/photos/9Gm-wNAaWzg
+tiramisu.webp         Tiramisu in a glass dish by mediha ekici - https://unsplash.com/photos/v5m_Dm7BQ_c
+ice-cream.webp        Green tea ice cream by Marie G. - https://unsplash.com/photos/6Q-h1PQCvDo
+pharmacy.webp         Assorted tablets and capsules by freestocks - https://unsplash.com/photos/nss2eRzQwgw
+pills.webp            White pills by James Yarema - https://unsplash.com/photos/kdgiNc0sDeI
+vitamins.webp         Citrus and supplements by Madara - https://unsplash.com/photos/6IfOjsRKtCg
+hygiene.webp          Hand sanitizer gel by Neil Bates - https://unsplash.com/photos/tAZElyZEm40

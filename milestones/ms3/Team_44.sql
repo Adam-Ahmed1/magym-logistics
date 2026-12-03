@@ -41,3 +41,39 @@ RETURN
     WHERE fb.customer_id = @customer_id
 );
 GO
+
+-- ============================================================
+-- Photos (all pages). The database stores no pictures, so the
+-- website picks a photo by rules from these facts (see media.py).
+-- ============================================================
+
+-- h_BusinessPictureKeys
+-- For each business: its name, type, cuisine and food category, and the
+-- category most of its products are in (ties go to the first alphabetically).
+CREATE OR ALTER VIEW h_BusinessPictureKeys
+AS
+SELECT b.business_id,
+       b.name AS business_name,
+       CASE WHEN ph.business_id IS NOT NULL THEN 'Pharmacy'
+            WHEN r.business_id IS NOT NULL THEN 'Restaurant' END AS business_type,
+       r.cuisine_type,
+       r.food_category,
+       (SELECT TOP 1 p.category
+        FROM Product p
+        WHERE p.business_id = b.business_id
+        GROUP BY p.category
+        ORDER BY COUNT(*) DESC, p.category) AS main_category
+FROM Business b
+LEFT JOIN Restaurant r ON r.business_id = b.business_id
+LEFT JOIN Pharmacy ph ON ph.business_id = b.business_id;
+GO
+
+-- h_ProductPictureKeys
+-- For each product: its name and category.
+CREATE OR ALTER VIEW h_ProductPictureKeys
+AS
+SELECT p.product_id,
+       p.name AS product_name,
+       p.category
+FROM Product p;
+GO

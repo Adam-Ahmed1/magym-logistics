@@ -385,6 +385,18 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .monogram.cover::before { display: none; }
 .monogram-lift { box-shadow: 0 0 0 4px oklch(var(--b1)), 0 14px 28px -12px rgba(0,0,0,.45); }
 
+/* Photos on covers and tiles (picked by media.py; see templates/_photos.html). The
+   photo sits under the cover's chips and buttons, and a soft shade at the bottom
+   keeps a chip on it readable. Without a photo the coloured pattern stays. */
+.cover-photo { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.2,.8,.2,1); }
+.cover.has-photo::before { display: none; }
+.cover.has-photo:not(.monogram)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8,20,36,0) 45%, rgba(8,20,36,.42)); }
+.group:hover .cover-photo { transform: scale(1.06); }
+.prod-photo { width: 5.25rem; height: 5.25rem; flex: none; border-radius: 1rem; object-fit: cover; box-shadow: 0 10px 20px -12px rgba(0,0,0,.5); }
+.rec-photo { width: 100%; height: 7.5rem; border-radius: .95rem; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .cover-photo { transition: none; } }
+
 .biz-card { transition: transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s; }
 .biz-card:hover { transform: translateY(-6px); box-shadow: 0 30px 50px -30px hsl(var(--shadow-color) / .55); }
 
