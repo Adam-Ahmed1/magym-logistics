@@ -341,6 +341,9 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .jtime { display: block; font-weight: 600; color: oklch(var(--bc) / .5); font-variant-numeric: tabular-nums; }
 
 .eta-banner { position: relative; overflow: hidden; border-radius: 1.1rem; padding: 1rem 1.2rem; background: oklch(var(--p) / .14); border: 1px dashed oklch(var(--p) / .7); }
+/* More than 2 hours past its estimate (DELAYED_AFTER_MINUTES): the moving road stops */
+.eta-banner.is-delayed { background: oklch(var(--er) / .1); border-color: oklch(var(--er) / .55); }
+.eta-banner.is-delayed .eta-road { display: none; }
 .eta-banner .eta-road { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: repeating-linear-gradient(90deg, oklch(var(--p)) 0 10px, transparent 10px 18px); background-size: 36px 3px; animation: dash-slide 1s linear infinite; opacity: .8; }
 
 /* ---------- Receipt & ticket surfaces ---------------------------------- */

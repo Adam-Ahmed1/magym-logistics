@@ -27,10 +27,16 @@
 
     <div class="px-6 sm:px-7 py-6 space-y-4">
         {% if live and o.eta %}
-            <div class="eta-banner flex items-center gap-4">
-                <span class="w-12 h-12 rounded-2xl grid place-items-center bg-primary text-primary-content flex-none">{{ icon('bike', 'w-6 h-6') }}</span>
+            <div class="eta-banner {{ 'is-delayed' if o.is_delayed }} flex items-center gap-4">
+                <span class="w-12 h-12 rounded-2xl grid place-items-center {{ 'tone-rose' if o.is_delayed else 'bg-primary text-primary-content' }} flex-none">{{ icon('triangle-alert' if o.is_delayed else 'bike', 'w-6 h-6') }}</span>
                 <div>
-                {% if o.eta_minutes is not none and o.eta_minutes > 0 %}
+                {% if o.is_delayed %}
+                    <p class="font-display text-lg sm:text-xl font-bold tracking-tight">{{ _('Delayed by %(late)s', late=o.late_minutes | elapsed) }}</p>
+                    <p class="text-sm text-base-content/70">
+                        {{ _('It was expected %(eta)s.', eta=o.eta_text) }}
+                        {% if o.can_cancel %}{{ _('No part has been picked up yet, so you can still cancel it from Details and get %(refund)s back.', refund=o.refund_if_cancelled | egp) }}{% endif %}
+                    </p>
+                {% elif o.eta_minutes is not none and o.eta_minutes > 0 %}
                     <p class="font-display text-lg sm:text-xl font-bold tracking-tight">{{ _('Everything should arrive in about') }} <span data-count>{{ o.eta_minutes }}</span> {{ _('min') }}</p>
                     <p class="text-sm text-base-content/70">{{ _('Estimated arrival around %(eta)s', eta=o.eta | dt('%I:%M %p')) }}</p>
                 {% else %}

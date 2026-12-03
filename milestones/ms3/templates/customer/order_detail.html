@@ -51,7 +51,10 @@
                 <span class="w-11 h-11 rounded-xl grid place-items-center tone-violet">{{ icon('timer' if o.eta else 'layers', 'w-5 h-5') }}</span>
                 <div>
                     <p class="text-xs font-semibold text-base-content/55">{{ _('Estimated arrival') if o.eta else _('Parts') }}</p>
-                    {% if o.eta %}
+                    {% if o.eta and o.is_delayed %}
+                        <p class="font-display text-2xl font-extrabold tracking-tight text-error">{{ _('Delayed') }}</p>
+                        <p class="text-xs text-base-content/55">{{ _('%(late)s late', late=o.late_minutes | elapsed) }}</p>
+                    {% elif o.eta %}
                         <p class="font-display text-2xl font-extrabold tracking-tight tabular">{{ o.eta | dt('%I:%M %p') }}</p>
                         <p class="text-xs text-base-content/55">{% if o.eta_minutes is not none and o.eta_minutes > 0 %}{{ _('in about %(eta_minutes)s min', eta_minutes=o.eta_minutes) }}{% else %}{{ _('any minute now') }}{% endif %}</p>
                     {% else %}

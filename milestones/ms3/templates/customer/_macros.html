@@ -104,9 +104,12 @@
 {% macro eta_line(part) -%}
     {% if part.is_active and part.eta %}
         <div class="flex items-start gap-3">
-            <span class="w-9 h-9 rounded-xl grid place-items-center tone-saffron flex-none">{{ icon('timer', 'w-5 h-5') }}</span>
+            <span class="w-9 h-9 rounded-xl grid place-items-center {{ 'tone-rose' if part.is_delayed else 'tone-saffron' }} flex-none">{{ icon('triangle-alert' if part.is_delayed else 'timer', 'w-5 h-5') }}</span>
             <div>
-                {% if part.eta_minutes is not none and part.eta_minutes > 0 %}
+                {% if part.is_delayed %}
+                    <p><span class="font-bold text-error">{{ _('Delayed') }}</span>
+                    <span class="text-base-content/60 text-sm">{{ _('(expected %(eta)s, %(late)s late)', eta=part.eta_text, late=part.late_minutes | elapsed) }}</span></p>
+                {% elif part.eta_minutes is not none and part.eta_minutes > 0 %}
                     <p><span class="font-bold">{{ _('Arrives in about') }} <span data-count>{{ part.eta_minutes }}</span> {{ _('min') }}</span>
                     <span class="text-base-content/60 text-sm">{{ _('(around %(eta)s)', eta=part.eta | dt('%I:%M %p')) }}</span></p>
                 {% else %}
@@ -118,6 +121,6 @@
         </div>
     {% elif part.status == 'Delivered' %}
         <p class="text-sm text-success font-semibold flex items-center gap-2">{{ icon('circle-check', 'w-4 h-4') }}
-            {{ _('Delivered %(delivered_at)s', delivered_at=part.delivered_at | dt) }}{% if part.actual_minutes is not none %}{{ _(', took %(actual_minutes)s min', actual_minutes=part.actual_minutes) }}{% endif %}</p>
+            {{ _('Delivered %(delivered_at)s', delivered_at=part.delivered_at | dt) }}{% if part.actual_minutes is not none %}{{ _(', took %(time)s', time=part.actual_minutes | elapsed) }}{% endif %}</p>
     {% endif %}
 {%- endmacro %}

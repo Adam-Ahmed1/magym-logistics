@@ -45,6 +45,10 @@ STEP_LABELS = {
 # Used when a zone has no finished deliveries yet to learn from.
 MIN_PREP_MINUTES = 5
 
+# More than this many minutes past its estimate, a part shows as Delayed instead of
+# "arriving any minute now".
+DELAYED_AFTER_MINUTES = 120
+
 
 def _cid():
     return session.get('user_id')
@@ -230,6 +234,13 @@ def _annotate_part(part, order, zone_row, now):
     if p['eta'] is not None:
         p['eta_minutes'] = math.ceil((p['eta'] - now).total_seconds() / 60)
 
+    # How late it is, and the estimate with its day when that isn't today
+    p['late_minutes'] = max(0, -p['eta_minutes']) if p['eta_minutes'] is not None else 0
+    p['is_delayed'] = p['late_minutes'] > DELAYED_AFTER_MINUTES
+    p['eta_text'] = None
+    if p['eta'] is not None:
+        p['eta_text'] = fmt_dt(p['eta'], '%I:%M %p' if p['eta'].date() == now.date() else '%d %b, %I:%M %p')
+
     return p
 
 
@@ -246,6 +257,10 @@ def _summarise_order(order, parts):
     active = [p for p in parts if p['is_active'] and p['eta'] is not None]
     o['eta'] = max((p['eta'] for p in active), default=None)
     o['eta_minutes'] = max((p['eta_minutes'] for p in active), default=None)
+    o['eta_text'] = next((p['eta_text'] for p in active if p['eta'] == o['eta']), None)
+    # The whole order is Delayed only when every part still on its way is
+    o['late_minutes'] = max(0, -o['eta_minutes']) if o['eta_minutes'] is not None else 0
+    o['is_delayed'] = o['late_minutes'] > DELAYED_AFTER_MINUTES
     o['can_cancel'] = (
         o.get('status') != 'Cancelled'
         and not any(p['status'] in ('Picked Up', 'Delivered') for p in parts)

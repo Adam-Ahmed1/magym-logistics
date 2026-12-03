@@ -103,6 +103,79 @@ def duration(n, unit, length='long'):
     return _babel_unit(n, f'duration-{unit}', length=length, locale=get_locale())
 
 
+# Elapsed times, for a rider's timers and a customer's order. A month is a twelfth of
+# a year (30.4 days), so 12 months always make exactly 1 year. static/roles.js
+# (shortElapsed / longElapsed) follows the same rules for the live timer.
+_DAY = 24 * 60
+_YEAR = 365 * _DAY
+_MONTH = _YEAR / 12
+
+
+def _plural(n, word):
+    return f"{n} {word}{'' if n == 1 else 's'}"
+
+
+def elapsed(minutes):
+    """45 -> '45 min', 135 -> '2 h 15 min', 3000 -> '2 days, 2 h', 103613 -> '2 months, 11 days'.
+    Template filter: {{ part.actual_minutes | elapsed }}."""
+    if minutes is None:
+        return None
+    minutes = int(minutes)
+    if current_lang() != 'en':
+        return _elapsed_local(minutes, 'long')
+    if minutes < 60:
+        return f"{minutes} min"
+    if minutes < _DAY:
+        h, m = divmod(minutes, 60)
+        return f"{h} h {m} min" if m else f"{h} h"
+    if minutes < _MONTH:
+        d, h = minutes // _DAY, minutes % _DAY // 60
+        return _plural(d, 'day') + (f", {h} h" if h else "")
+    if minutes < _YEAR:
+        mo, d = int(minutes // _MONTH), int(minutes % _MONTH // _DAY)
+        return _plural(mo, 'month') + (f", {_plural(d, 'day')}" if d else "")
+    y, mo = minutes // _YEAR, int(minutes % _YEAR // _MONTH)
+    return _plural(y, 'year') + (f", {_plural(mo, 'month')}" if mo else "")
+
+
+def elapsed_short(minutes):
+    """The compact form that fits in the timer ring: '18:00', '5h 07', '3d 4h', '2mo 11d', '4y 2mo'."""
+    if minutes is None:
+        return None
+    minutes = int(minutes)
+    if minutes < 60:
+        return f"{minutes}:00"
+    if current_lang() != 'en':
+        return _elapsed_local(minutes, 'narrow')
+    if minutes < _DAY:
+        return f"{minutes // 60}h {minutes % 60:02d}"
+    if minutes < _MONTH:
+        return f"{minutes // _DAY}d {minutes % _DAY // 60}h"
+    if minutes < _YEAR:
+        return f"{int(minutes // _MONTH)}mo {int(minutes % _MONTH // _DAY)}d"
+    return f"{minutes // _YEAR}y {int(minutes % _YEAR // _MONTH)}mo"
+
+
+def _elapsed_local(minutes, length):
+    """The same steps as above in the visitor's language, with CLDR's units and plurals
+    (Arabic: يوم، يومين، 3 أيام). length 'long' for labels, 'narrow' for the ring."""
+    def two(a, unit_a, b, unit_b):
+        first = duration(a, unit_a, length)
+        if not b:
+            return first
+        second = duration(b, unit_b, length)
+        return gettext('%(a)s, %(b)s', a=first, b=second) if length == 'long' else f"{first} {second}"
+    if minutes < 60:
+        return duration(minutes, 'minute', length)
+    if minutes < _DAY:
+        return two(int(minutes // 60), 'hour', int(minutes % 60), 'minute')
+    if minutes < _MONTH:
+        return two(int(minutes // _DAY), 'day', int(minutes % _DAY // 60), 'hour')
+    if minutes < _YEAR:
+        return two(int(minutes // _MONTH), 'month', int(minutes % _MONTH // _DAY), 'day')
+    return two(int(minutes // _YEAR), 'year', int(minutes % _YEAR // _MONTH), 'month')
+
+
 def join_and(items):
     """'A, B and C' in English, 'A، B وC' in Arabic."""
     items = [str(i) for i in items if i not in (None, '')]
@@ -221,3 +294,4 @@ def init_i18n(app):
     app.context_processor(_language_context)
     app.add_template_filter(label, 'label')
     app.add_template_filter(join_and, 'join_and')
+    app.add_template_filter(elapsed, 'elapsed')
