@@ -90,9 +90,10 @@
         </div>
     {% endif %}
 
-    <!-- Available products: h_BusinessProducts -->
+    <!-- Available products: h_BusinessProducts. A pharmacy has products, not a menu. -->
+    {% set is_pharmacy = business_type(b.business_id) == 'Pharmacy' %}
     <div class="flex items-end justify-between gap-3" data-reveal>
-        <h2 class="page-title !text-[2rem]">{{ _('Menu') }}</h2>
+        <h2 class="page-title !text-[2rem]">{{ _('Products') if is_pharmacy else _('Menu') }}</h2>
         <span class="text-base-content/60 text-sm">{{ ngettext('%(num)s available product', '%(num)s available products', product_count) }}</span>
     </div>
 
@@ -100,7 +101,7 @@
         {% if grouped | length > 1 %}
         <nav class="sticky top-[8.6rem] z-20 -mx-1 px-1 py-2 flex gap-2 overflow-x-auto" style="scrollbar-width:none" data-spy aria-label="{{ _('Menu sections') }}">
             {% for cat in grouped.keys() %}
-                <a href="#cat-{{ loop.index }}" class="chip !py-2 !px-4 !text-sm bg-base-100 hover:border-primary transition-colors">{{ cat }}</a>
+                <a href="#cat-{{ loop.index }}" class="chip !py-2 !px-4 !text-sm bg-base-100 hover:border-primary transition-colors">{{ cat | label }}</a>
             {% endfor %}
         </nav>
         {% endif %}
@@ -108,7 +109,7 @@
         {% for cat, items in grouped.items() %}
         <section id="cat-{{ loop.index }}" class="space-y-4 scroll-mt-48">
             <h3 class="font-display text-xl font-bold tracking-tight flex items-center gap-3" data-reveal>
-                {{ cat }} <span class="h-px flex-1 bg-base-300"></span>
+                {{ cat | label }} <span class="h-px flex-1 bg-base-300"></span>
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4" data-stagger="70">
                 {% for p in items %}
@@ -118,7 +119,7 @@
                         {% if photo %}<img src="{{ photo }}" alt="" class="prod-photo" loading="lazy" decoding="async">{% endif %}
                         <div class="min-w-0 flex-1">
                             <h4 class="font-bold text-lg leading-snug">{{ p.product_name }}</h4>
-                            {% if p.description %}<p class="text-sm text-base-content/60 mt-0.5">{{ p.description }}</p>{% endif %}
+                            {% if p.description %}<p class="text-sm text-base-content/60 mt-0.5"><bdi>{{ p.description }}</bdi></p>{% endif %}
                         </div>
                         {{ ui.fav_button('Product', p.product_id, p.product_name, p.product_id in favorite_products) }}
                     </div>
@@ -157,8 +158,8 @@
         {% endfor %}
     {% else %}
         <div class="panel empty" data-reveal>
-            <div class="empty-art">{{ icon('utensils', 'w-9 h-9', 1.6) }}</div>
-            <p class="font-display text-xl font-bold">{{ _('The menu is empty for now') }}</p>
+            <div class="empty-art">{{ icon('pill' if is_pharmacy else 'utensils', 'w-9 h-9', 1.6) }}</div>
+            <p class="font-display text-xl font-bold">{{ _('No products for now') if is_pharmacy else _('The menu is empty for now') }}</p>
             <p class="text-base-content/60 mt-1">{{ _('No products are available from %(business_name)s right now.', business_name=b.business_name) }}</p>
         </div>
     {% endif %}

@@ -110,7 +110,11 @@
                     </div>
 
                     <div class="mt-auto pt-2">
-                        <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="btn btn-primary btn-sm w-full">{{ icon('utensils', 'w-4 h-4') }} {{ _('View menu') }}</a>
+                        {% if business_type(b.business_id) == 'Pharmacy' %}
+                            <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="btn btn-primary btn-sm w-full">{{ icon('pill', 'w-4 h-4') }} {{ _('Show products') }}</a>
+                        {% else %}
+                            <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="btn btn-primary btn-sm w-full">{{ icon('utensils', 'w-4 h-4') }} {{ _('View menu') }}</a>
+                        {% endif %}
                     </div>
                 </div>
             </article>
