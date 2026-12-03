@@ -315,3 +315,48 @@ def logout():
     session.clear()
     flash(_("You have been logged out."), "info")
     return redirect(url_for('landing'))
+
+
+# --------------------------------------------------
+# CHANGE PASSWORD (every role): Change_Password (4.3.h)
+# Reached from the account menu in the header. The procedure returns -1 for every
+# problem, so the form checks the obvious ones first and names them; a -1 after
+# that means the current password was wrong.
+# --------------------------------------------------
+
+@auth_bp.route('/account/password', methods=['GET', 'POST'])
+@login_required
+def change_password():
+    if request.method == 'POST':
+        # Not stripped: spaces may be part of a password
+        current = request.form.get('current_password', '')
+        new = request.form.get('new_password', '')
+        repeat = request.form.get('repeat_password', '')
+
+        problem = None
+        if not current or not new or not repeat:
+            problem = _("Fill in your current password, then the new one twice.")
+        elif len(new) > 30:
+            problem = _("The new password can be at most 30 characters. Choose a shorter one.")
+        elif new != repeat:
+            problem = _("The two new passwords are not the same. Type the new password again in both boxes.")
+        elif new == current:
+            problem = _("The new password is the same as your current one. Choose a different password.")
+
+        if problem:
+            flash(problem, "error")
+            return redirect(url_for('auth.change_password'))
+
+        result = db.call_proc('Change_Password', [session['user_id'], current, new, repeat, 0])
+
+        if result == 0:
+            flash(_("Your password was changed. Use the new one the next time you log in."), "success")
+            role = session.get('role')
+            return redirect(url_for(f'{role}.home') if role in ROLE_LABELS else url_for('landing'))
+
+        flash(error_codes.get_message(result, {
+            -1: _("Your current password is not right. Type it again, exactly as you use it to log in."),
+        }), "error")
+        return redirect(url_for('auth.change_password'))
+
+    return render_template('change_password.html')

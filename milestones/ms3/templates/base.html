@@ -66,15 +66,26 @@
                 {% set first = session.get('first_name', 'User') or 'User' %}
                 {% set last = session.get('last_name', '') or '' %}
                 {% set role_names = {'customer': _('Customer'), 'partner': _('Partner'), 'rider': _('Rider')} %}
-                <div class="user-chip" title="{{ _('Signed in as %(name)s', name=session.get('username', first)) }}">
-                    <span class="avatar-dot" data-role="{{ me_role }}">{{ first[:1] | upper }}{{ last[:1] | upper }}</span>
-                    <span class="hidden md:flex flex-col leading-tight">
-                        <span class="text-sm font-bold">{{ first }}</span>
-                        <span class="text-[.7rem] font-semibold text-base-content/55">
-                            {% if me_role == 'admin' %}{{ session.get('admin_role') | label if session.get('admin_role') else _('Admin') }}{% else %}{{ role_names.get(me_role, me_role | capitalize) }}{% endif %}
+                {# Account menu: the chip opens it (app.js closes it on a click outside or Escape) #}
+                <details class="relative" data-menu>
+                    <summary class="user-chip cursor-pointer list-none [&::-webkit-details-marker]:hidden" title="{{ _('Signed in as %(name)s', name=session.get('username', first)) }}" aria-haspopup="true">
+                        <span class="avatar-dot" data-role="{{ me_role }}">{{ first[:1] | upper }}{{ last[:1] | upper }}</span>
+                        <span class="hidden md:flex flex-col leading-tight">
+                            <span class="text-sm font-bold">{{ first }}</span>
+                            <span class="text-[.7rem] font-semibold text-base-content/55">
+                                {% if me_role == 'admin' %}{{ session.get('admin_role') | label if session.get('admin_role') else _('Admin') }}{% else %}{{ role_names.get(me_role, me_role | capitalize) }}{% endif %}
+                            </span>
                         </span>
-                    </span>
-                </div>
+                        {{ icon('chevron-right', 'w-3.5 h-3.5 rotate-90 opacity-60 hidden sm:block rtl:-scale-x-100') }}
+                    </summary>
+                    <div class="absolute end-0 mt-2 w-[17.5rem] max-w-[calc(100vw-2rem)] panel !rounded-2xl p-2 shadow-xl z-50" role="menu" aria-label="{{ _('Account') }}">
+                        <p class="px-3 pt-1.5 pb-2 text-xs text-base-content/55 truncate">{{ _('Signed in as %(name)s', name=session.get('username', first)) }}</p>
+                        <a href="{{ url_for('auth.change_password') }}" role="menuitem" class="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-base-200">
+                            <span class="w-9 h-9 rounded-xl grid place-items-center flex-none tone-saffron">{{ icon('lock', 'w-[1.1rem] h-[1.1rem]') }}</span>
+                            <span class="text-sm font-bold">{{ _('Change password') }}</span>
+                        </a>
+                    </div>
+                </details>
             {% endif %}
 
             {# Language switch: shows the other language's name, in that language.
