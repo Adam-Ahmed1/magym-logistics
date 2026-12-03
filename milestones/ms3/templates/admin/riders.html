@@ -3,6 +3,7 @@
 {% from '_ui.html' import admin_header, period_picker, initials_dot %}
 
 {% block title %}{{ _('Riders | MAGYM Logistics') }}{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
 {% block content %}
 <div class="space-y-8">
@@ -22,7 +23,10 @@
                 <li class="flex items-center gap-3 inset-box p-3">
                     <span class="w-8 h-8 rounded-xl grid place-items-center text-sm font-extrabold flex-none {{ 'bg-[#FFB703] text-[#0B2545]' if r.rider_rank == 1 else 'bg-base-100 border border-base-300' }}">{{ r.rider_rank }}</span>
                     {{ initials_dot(r.rider_name) }}
-                    <p class="font-bold flex-1 truncate">{{ r.rider_name }}</p>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold truncate">{{ r.rider_name }}</p>
+                        <div class="mini-meter" aria-hidden="true"><span class="grow-bar w-var" style="--w: {{ '%.1f' | format((r.completed_delivery_count or 0) * 100 / top_count) if top_count else 0 }}%; --delay: {{ 200 + loop.index0 * 70 }}ms"></span></div>
+                    </div>
                     <span class="chip chip-success">{{ ngettext('%(num)s delivery', '%(num)s deliveries', r.completed_delivery_count) }}</span>
                 </li>
                 {% endfor %}
@@ -66,6 +70,50 @@
             {% endif %}
         </section>
     </div>
+
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="section-title">{{ _('Deliveries and ratings') }}</h2>
+        <p class="text-sm text-base-content/60 mt-1">{{ _('Each rated rider by completed deliveries and average rating, over all time. Higher and further along is better.') }}</p>
+
+        {% if scatter %}
+        <div class="scatter mt-6">
+            <div class="scatter-y" aria-hidden="true">
+                {% for s in range(1, 6) %}<span style="--at: {{ (s - 1) / 4 }}">{{ s }}{{ icon('star', 'w-3 h-3') }}</span>{% endfor %}
+            </div>
+            <div class="scatter-plot" role="group" aria-label="{{ _('Completed deliveries and average rating of each rider') }}">
+                <span class="scatter-band" style="--at: .5"><b>{{ icon('triangle-alert', 'w-3.5 h-3.5') }}{{ _('Falling behind: below 3 stars') }}</b></span>
+                {% for s in range(2, 6) %}<span class="hline" style="--at: {{ (s - 1) / 4 }}"></span>{% endfor %}
+                {% for t in x_ticks[1:] %}<span class="vline" style="--at: {{ t / x_top }}"></span>{% endfor %}
+                {% for p in scatter %}
+                {% set names = p.riders | map(attribute='rider_name') | join_and %}
+                {% set place = (' · ' ~ (p.riders[0].zone_name | label)) if p.riders | length == 1 else '' %}
+                {% set deliveries = ngettext('%(num)s delivery', '%(num)s deliveries', p.deliveries) %}
+                {% set rating = '%.2f' | format(p.rating) %}
+                <span class="viz-dot{{ ' lbl-before' if p.x > 0.6 }}" tabindex="0" style="--x: {{ '%.4f' | format(p.x) }}; --y: {{ '%.4f' | format(p.y) }}; --delay: {{ 250 + loop.index0 * 80 }}ms"
+                      data-tip="{{ names }}{{ place }}&#10;{{ deliveries }} · ★ {{ rating }}"
+                      aria-label="{{ names }}: {{ deliveries }}, {{ _('average rating %(rating)s', rating=rating) }}">
+                    <span class="lbl" aria-hidden="true">{{ names }}</span>
+                </span>
+                {% endfor %}
+            </div>
+            <div class="scatter-x" aria-hidden="true">{% for t in x_ticks %}<span style="--at: {{ t / x_top }}">{{ t }}</span>{% endfor %}</div>
+            <p class="scatter-title" aria-hidden="true">{{ _('Completed deliveries') }}</p>
+        </div>
+        {% else %}
+        <div class="empty !py-10">
+            <div class="empty-art">{{ icon('star', 'w-8 h-8', 1.6) }}</div>
+            <p class="font-display text-xl font-bold">{{ _('No rider has a rating yet') }}</p>
+            <p class="text-sm text-base-content/55 mt-1">{{ _('Riders appear here after customers rate their deliveries.') }}</p>
+        </div>
+        {% endif %}
+
+        {% if unrated %}
+        <div class="flex flex-wrap items-center gap-2 mt-5 text-sm">
+            <span class="font-bold inline-flex items-center gap-2 me-1">{{ icon('info', 'w-4 h-4') }} {{ _('Not rated yet') }}</span>
+            {% for r in unrated %}<span class="chip">{{ r.rider_name }}</span>{% endfor %}
+        </div>
+        {% endif %}
+    </section>
 
     <section class="panel panel-pad" data-reveal>
         <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-6">
@@ -125,3 +173,4 @@
     </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='roles.js') }}"></script>{% endblock %}

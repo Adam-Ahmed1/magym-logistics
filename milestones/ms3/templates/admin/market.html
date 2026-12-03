@@ -48,6 +48,46 @@
         {% endif %}
     </section>
 
+    {% if rated %}
+    <section class="panel panel-pad" data-reveal>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+                <h2 class="section-title">{{ _('How customers rate each business') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Average rating out of 5 stars, best first.') }}</p>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1">
+                <span class="viz-key"><i class="is-love"></i>{{ icon('heart', 'w-3.5 h-3.5') }}{{ _('Loved: 4 stars or more') }}</span>
+                <span class="viz-key"><i class="is-avoid"></i>{{ icon('triangle-alert', 'w-3.5 h-3.5') }}{{ _('Avoided: below 3 stars') }}</span>
+            </div>
+        </div>
+
+        <div class="rateplot mt-6" style="--rows: {{ rated | length }}">
+            <div class="rp-bg" aria-hidden="true">
+                <span class="rp-band is-avoid"></span><span class="rp-band is-love"></span>
+                {% for s in range(1, 6) %}<span class="rp-v" style="--at: {{ (s - 1) / 4 }}"></span>{% endfor %}
+            </div>
+            {% for b in rated %}
+            {% set x = ((b.avg_rating | float) - 1) / 4 %}
+            {% set rating = '%.2f' | format(b.avg_rating | float) %}
+            {% set count = ngettext('%(num)s rating', '%(num)s ratings', b.ratings_count) %}
+            <div class="rp-name">
+                <p class="text-sm font-bold">{{ b.business_name }}</p>
+                <p class="text-xs text-base-content/55">{{ count }}</p>
+            </div>
+            <div class="rp-track" style="--x: {{ '%.4f' | format(x) }}">
+                <span class="rp-stem grow-bar" style="--delay: {{ loop.index0 * 70 }}ms"></span>
+                <span class="viz-dot" tabindex="0" style="--delay: {{ 400 + loop.index0 * 70 }}ms"
+                      data-tip="{{ b.business_name }}&#10;★ {{ rating }} · {{ count }}"
+                      aria-label="{{ b.business_name }}: {{ _('average rating %(rating)s', rating=rating) }}, {{ count }}"></span>
+                <b class="rp-val" aria-hidden="true">{{ rating }}</b>
+            </div>
+            {% endfor %}
+            <span></span>
+            <div class="rp-axis" aria-hidden="true">{% for s in range(1, 6) %}<span style="--at: {{ (s - 1) / 4 }}">{{ s }}{{ icon('star', 'w-3 h-3') }}</span>{% endfor %}</div>
+        </div>
+    </section>
+    {% endif %}
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section class="panel panel-pad" data-reveal>
             <h2 class="section-title flex items-center gap-2">{{ icon('heart', 'w-5 h-5 text-success') }} {{ _('Customers love') }}</h2>
@@ -144,3 +184,4 @@
     </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='roles.js') }}"></script>{% endblock %}

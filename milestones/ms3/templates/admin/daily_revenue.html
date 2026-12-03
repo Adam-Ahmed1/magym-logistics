@@ -50,6 +50,47 @@
         </div>
     </section>
 
+    {% if trend %}
+    {% set has_sales = (trend | selectattr('gross') | list | length) > 0 %}
+    <section class="panel panel-pad" data-reveal>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+                <h2 class="section-title">{{ _('The two weeks up to this day') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Gross sales per day, in EGP. Pick a day to open its report.') }}</p>
+            </div>
+            <div class="flex flex-wrap gap-x-4 gap-y-1">
+                <span class="viz-key"><i></i>{{ _('This day') }}</span>
+                <span class="viz-key"><i class="is-muted"></i>{{ _('Other days') }}</span>
+            </div>
+        </div>
+
+        <div class="daychart mt-6">
+            <div class="daychart-y" aria-hidden="true">
+                {% if has_sales %}{% for t in trend_ticks %}<span style="--at: {{ t / trend_top }}">{{ '{:,.0f}'.format(t) }}</span>{% endfor %}{% endif %}
+            </div>
+            <div class="daychart-plot">
+                {% if has_sales %}{% for t in trend_ticks[1:] %}<span class="gridline" style="--at: {{ t / trend_top }}"></span>{% endfor %}{% endif %}
+                <ol class="daychart-cols" aria-label="{{ _('Gross sales per day') }}">
+                    {% for d in trend %}
+                    {% set summary = ngettext('%(amount)s from %(num)s order part', '%(amount)s from %(num)s order parts', d.parts, amount=d.gross | egp) if d.gross else _('No sales') %}
+                    <li>
+                        <a href="{{ url_for('admin.daily_revenue', date=d.day.isoformat()) }}" class="{{ 'is-current' if loop.last }}" style="--h: {{ '%.4f' | format((d.gross | float) / (trend_top | float)) }}"
+                           data-tip="{{ d.day | dt('%a %d %b') }}&#10;{{ summary }}" aria-label="{{ d.day | dt('%A, %d %b %Y') }}: {{ summary }}"{% if loop.last %} aria-current="date"{% endif %}>
+                            <span class="bar" style="--delay: {{ loop.index0 * 35 }}ms"></span>
+                            {% if loop.last and d.gross %}<i class="cap not-italic">{{ d.gross | egp }}</i>{% endif %}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% if not has_sales %}<p class="daychart-empty">{{ _('No sales in the two weeks up to this day. Pick an earlier day above.') }}</p>{% endif %}
+            </div>
+            <div class="daychart-x" aria-hidden="true">
+                {% for d in trend %}<span class="{{ 'is-current' if loop.last }}">{{ d.day.day }}{% if loop.first or d.day.day == 1 %}<small>{{ d.day | dt('%b') }}</small>{% endif %}</span>{% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
     <section class="panel panel-pad" data-reveal>
         <h2 class="section-title">{{ _('Where the money came from') }}</h2>
         <p class="text-sm text-base-content/60 mt-1">{{ _('Sales on') }} {{ (report_date | dt('%A, %d %b %Y')) }} {{ _('by zone and business type, largest first.') }}</p>
@@ -90,3 +131,4 @@
     </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='roles.js') }}"></script>{% endblock %}

@@ -88,6 +88,26 @@
     doc.addEventListener('focusout', function () { tip.classList.remove('on'); });
     window.addEventListener('scroll', function () { tip.classList.remove('on'); }, true);
 
+    /* Linked charts: point at a [data-link] item and every item with the same
+       key in its [data-link-group] lights up, the rest fade (zone comparison). */
+    function linkTarget(node) { return node && node.closest ? node.closest('[data-link]') : null; }
+    function setLink(group, key) {
+        group.classList.toggle('has-link', key !== null);
+        $$('[data-link]', group).forEach(function (el) {
+            el.classList.toggle('is-linked', key !== null && el.getAttribute('data-link') === key);
+        });
+    }
+    doc.addEventListener('mouseover', function (e) {
+        var el = linkTarget(e.target), group = el && el.closest('[data-link-group]');
+        if (group) setLink(group, el.getAttribute('data-link'));
+    });
+    doc.addEventListener('mouseout', function (e) {
+        var el = linkTarget(e.target);
+        if (!el || el.contains(e.relatedTarget)) return;
+        var group = el.closest('[data-link-group]');
+        if (group && !(linkTarget(e.relatedTarget) && group.contains(e.relatedTarget))) setLink(group, null);
+    });
+
     /* ------------------------------------------------------------------
        2. Switches flip straight away while the form is sent
        ------------------------------------------------------------------ */

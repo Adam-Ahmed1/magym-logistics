@@ -1,4 +1,5 @@
 
+import math
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
@@ -962,11 +963,19 @@ def zone_comparison():
         strongest = ranked[-1]
         weakest = ranked[0]
 
+    # The longest bar of each small chart (one chart per measure)
+    tops = {
+        'orders': max((r['orders'] for r in rows), default=0),
+        'businesses': max((r['businesses'] for r in rows), default=0),
+        'avg_time': max((r['avg_time'] for r in rows if r['avg_time'] is not None), default=0),
+    }
+
     return render_template(
         'zone_comparison.html',
         zones=rows,
         strongest=strongest,
         weakest=weakest,
+        tops=tops,
         top_commission=max((r['commission'] for r in rows), default=0),
         from_date=from_date,
         to_date=to_date,
@@ -1006,10 +1015,31 @@ def daily_revenue():
         'commission': sum(r['platform_commission'] or 0 for r in rows),
     }
 
+    # The two weeks up to this day, one Daily_Revenue_Report call per day, so
+    # the chart shows how this day compares and leads to the days with sales.
+    trend = []
+    try:
+        for back in range(13, -1, -1):
+            day = report_date - timedelta(days=back)
+            day_rows = rows if back == 0 else db.call_tvf('Daily_Revenue_Report', [day])
+            trend.append({
+                'day': day,
+                'gross': sum(r['gross_sales'] or 0 for r in day_rows),
+                'parts': sum(r['number_of_suborders'] or 0 for r in day_rows),
+            })
+    except Exception as e:
+        print(f"Error loading the revenue of the two weeks: {e}")
+        trend = []
+
+    trend_ticks, trend_top = nice_ticks(max((d['gross'] for d in trend), default=0))
+
     return render_template(
         'daily_revenue.html',
         rows=rows,
         totals=totals,
+        trend=trend,
+        trend_ticks=trend_ticks,
+        trend_top=trend_top,
         report_date=report_date,
         previous_day=report_date - timedelta(days=1),
         next_day=report_date + timedelta(days=1),
@@ -1043,11 +1073,36 @@ def riders():
         if not r['completed_deliveries'] or (r['avg_rating'] is not None and r['avg_rating'] < 3)
     ]
 
+    # Deliveries against rating, for the chart. Riders with no rating yet are
+    # listed under it; riders on the same spot share one dot.
+    spots = {}
+    for r in all_riders:
+        if r['avg_rating'] is not None:
+            key = (r['completed_deliveries'] or 0, float(r['avg_rating']))
+            spots.setdefault(key, []).append(r)
+
+    x_ticks, x_top = nice_ticks(max((k[0] for k in spots), default=0), whole=True)
+    scatter = [
+        {
+            'deliveries': deliveries,
+            'rating': rating,
+            'riders': group,
+            'x': deliveries / x_top,
+            'y': min(1, max(0, (rating - 1) / 4)),
+        }
+        for (deliveries, rating), group in sorted(spots.items())
+    ]
+
     return render_template(
         'riders.html',
         top_riders=top_riders,
+        top_count=max((r['completed_delivery_count'] or 0 for r in top_riders), default=0),
         all_riders=all_riders,
         behind=behind,
+        scatter=scatter,
+        x_ticks=x_ticks,
+        x_top=x_top,
+        unrated=[r for r in all_riders if r['avg_rating'] is None],
         from_date=from_date,
         to_date=to_date,
         presets=period_presets()

@@ -169,6 +169,107 @@ html[data-theme="magym-night"] .slide .slide-knob { background: #FFC233; color: 
     box-shadow: 0 12px 28px -12px rgba(0,0,0,.5); opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; }
 .viz-tip.on { opacity: 1; transform: none; }
 
+/* ---------- Admin report charts (3.3) -------------------------------------
+   Plain HTML placed with inline-start / inline-end, so Arabic mirrors every
+   chart by itself. Positions arrive as fractions from 0 to 1 (--x, --y, --at,
+   --h). --viz-muted is for bars that are context for the one that matters;
+   it and --viz-1 keep 3:1 contrast on the panel in both themes. */
+html[data-theme="magym"]       { --viz-muted: oklch(var(--bc) / .5);  --viz-grid: oklch(var(--bc) / .08); --viz-axis: oklch(var(--bc) / .22); }
+html[data-theme="magym-night"] { --viz-muted: oklch(var(--bc) / .4);  --viz-grid: oklch(var(--bc) / .1);  --viz-axis: oklch(var(--bc) / .26); }
+.viz-key { display: inline-flex; align-items: center; gap: .4rem; font-size: .75rem; font-weight: 600; color: oklch(var(--bc) / .7); white-space: nowrap; }
+.viz-key > i { width: .75rem; height: .75rem; border-radius: 3px; background: var(--viz-1); flex: none; }
+.viz-key > i.is-muted { background: var(--viz-muted); }
+.viz-key > i.is-love { background: oklch(var(--su) / .35); }
+.viz-key > i.is-avoid { background: oklch(var(--er) / .3); }
+
+/* Dots: a 12px mark in a 28px hit area, ringed in the panel colour */
+.viz-dot { position: absolute; width: 28px; height: 28px; margin-inline-start: -14px; display: grid; place-items: center; border-radius: 50%; z-index: 2; cursor: default; }
+.viz-dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--viz-1); box-shadow: 0 0 0 2px oklch(var(--b1));
+    transition: transform .55s cubic-bezier(.3,1.4,.4,1) var(--delay, .2s), box-shadow .15s; }
+.viz-dot:hover::before, .viz-dot:focus-visible::before { box-shadow: 0 0 0 2px oklch(var(--b1)), 0 0 0 6px oklch(var(--bc) / .14); }
+.viz-dot:focus-visible { outline: 2px solid oklch(var(--p)); outline-offset: -2px; }
+.js [data-reveal]:not(.is-in) .viz-dot::before { transform: scale(0); }
+
+/* A thin meter under a name (top riders) */
+.mini-meter { height: 6px; margin-top: .45rem; border-radius: 999px; background: oklch(var(--bc) / .08); }
+.mini-meter > span { display: block; height: 100%; border-radius: 999px; background: var(--viz-1); }
+
+/* Revenue: the two weeks up to the chosen day, one column per day */
+.daychart { display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; }
+.daychart-y, .daychart-plot { position: relative; height: 12rem; }
+.daychart-y { min-width: 1.75rem; }
+.daychart-y span { position: absolute; inset-inline-end: 0; bottom: calc(var(--at) * 100%); transform: translateY(50%); font-size: .68rem; color: oklch(var(--bc) / .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.daychart-plot { border-bottom: 1px solid var(--viz-axis); }
+.daychart-plot .gridline { position: absolute; inset-inline: 0; bottom: calc(var(--at) * 100%); border-top: 1px solid var(--viz-grid); pointer-events: none; }
+.daychart-cols { position: absolute; inset: 0; display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.daychart-cols li { flex: 1 1 0; min-width: 0; }
+.daychart-cols a { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; border-radius: .55rem .55rem 0 0; transition: background-color .15s; }
+.daychart-cols a:hover, .daychart-cols a:focus-visible { background: oklch(var(--bc) / .06); }
+.daychart-cols a:focus-visible { outline: 2px solid oklch(var(--p)); outline-offset: 1px; }
+.daychart-cols .bar { display: block; width: 100%; max-width: 24px; height: max(2px, calc(var(--h) * 100%)); border-radius: 4px 4px 0 0; background: var(--viz-muted);
+    transform-origin: bottom; transition: transform .9s cubic-bezier(.2,.8,.2,1) var(--delay, 0s), filter .15s; }
+.daychart-cols .is-current .bar { background: var(--viz-1); }
+.daychart-cols a:hover .bar, .daychart-cols a:focus-visible .bar { filter: brightness(1.15); }
+.daychart-cols .cap { position: absolute; inset-inline-end: 0; bottom: calc(max(2px, var(--h) * 100%) + 6px); font-size: .7rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; color: oklch(var(--bc)); }
+.daychart-x { grid-column: 2; display: flex; gap: 2px; margin-top: .4rem; }
+.daychart-x span { flex: 1 1 0; min-width: 0; text-align: center; font-size: .66rem; line-height: 1.25; color: oklch(var(--bc) / .5); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.daychart-x span.is-current { color: oklch(var(--bc)); font-weight: 800; }
+.daychart-x small { display: block; font-size: .6rem; }
+.daychart-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; font-size: .85rem; color: oklch(var(--bc) / .6); pointer-events: none; }
+.js [data-reveal]:not(.is-in) .daychart-cols .bar { transform: scaleY(0); }
+
+/* Zones: one small bar chart per measure, the zones in the same order in each */
+.multiples { display: grid; gap: 2rem 2.75rem; }
+@media (min-width: 768px) { .multiples { grid-template-columns: 1fr 1fr; } }
+/* The rows share one grid (subgrid), so every bar track has the same length */
+.mbars { display: grid; grid-template-columns: fit-content(8rem) 1fr max-content; column-gap: .65rem; row-gap: .2rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.mbars li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; padding: .3rem .45rem; border-radius: .6rem; transition: opacity .15s, background-color .15s; }
+@supports not (grid-template-columns: subgrid) { .mbars li { grid-template-columns: 7rem 1fr 6rem; column-gap: .65rem; } }
+.mbars .name { font-size: .82rem; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mbars .track { display: flex; align-items: center; height: 1.25rem; border-inline-start: 1px solid var(--viz-axis); }
+.mbars .bar { height: 12px; border-start-end-radius: 4px; border-end-end-radius: 4px; background: var(--viz-1); }
+.mbars .val { font-size: .8rem; font-weight: 750; text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mbars .val.is-none { font-weight: 500; color: oklch(var(--bc) / .45); }
+.has-link .mbars li:not(.is-linked) { opacity: .35; }
+.mbars li.is-linked { background: oklch(var(--bc) / .06); }
+
+/* Riders: completed deliveries (across) against average rating (up) */
+.scatter { --pad-t: 16px; --pad-b: 16px; --pad-s: 16px; --pad-e: 22px; display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; }
+.scatter-y, .scatter-plot { position: relative; height: 16rem; }
+.scatter-y { min-width: 1.75rem; }
+.scatter-y span { position: absolute; inset-inline-end: 0; bottom: calc(var(--pad-b) + (100% - var(--pad-t) - var(--pad-b)) * var(--at)); transform: translateY(50%);
+    display: inline-flex; align-items: center; gap: .15rem; font-size: .68rem; color: oklch(var(--bc) / .55); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scatter-plot { border-inline-start: 1px solid var(--viz-axis); border-bottom: 1px solid var(--viz-axis); }
+.scatter-plot .hline { position: absolute; inset-inline: 0; bottom: calc(var(--pad-b) + (100% - var(--pad-t) - var(--pad-b)) * var(--at)); border-top: 1px solid var(--viz-grid); }
+.scatter-plot .vline { position: absolute; inset-block: 0; inset-inline-start: calc(var(--pad-s) + (100% - var(--pad-s) - var(--pad-e)) * var(--at)); border-inline-start: 1px solid var(--viz-grid); }
+.scatter-band { position: absolute; inset-inline: 0; bottom: 0; height: calc(var(--pad-b) + (100% - var(--pad-t) - var(--pad-b)) * var(--at)); background: oklch(var(--er) / .08); border-top: 1px solid oklch(var(--er) / .4); }
+/* The label sits low in the band: riders on exactly 3 stars sit on its top edge */
+.scatter-band b { position: absolute; inset-inline-end: .5rem; bottom: .4rem; display: inline-flex; align-items: center; gap: .3rem; font-size: .7rem; font-weight: 750; color: oklch(var(--er)); }
+.scatter .viz-dot { inset-inline-start: calc(var(--pad-s) + (100% - var(--pad-s) - var(--pad-e)) * var(--x)); bottom: calc(var(--pad-b) + (100% - var(--pad-t) - var(--pad-b)) * var(--y)); margin-bottom: -14px; }
+.scatter .viz-dot .lbl { position: absolute; inset-inline-start: 100%; top: 50%; transform: translateY(-50%); padding-inline: .1rem; font-size: .74rem; font-weight: 700; line-height: 1.2; white-space: nowrap; color: oklch(var(--bc)); }
+.scatter .viz-dot.lbl-before .lbl { inset-inline-start: auto; inset-inline-end: 100%; }
+.scatter-x { grid-column: 2; position: relative; height: 1.1rem; margin-top: .35rem; }
+.scatter-x span { position: absolute; inset-inline-start: calc(var(--pad-s) + (100% - var(--pad-s) - var(--pad-e)) * var(--at)); transform: translateX(calc(-50% * var(--flip))); font-size: .68rem; color: oklch(var(--bc) / .55); font-variant-numeric: tabular-nums; }
+.scatter-title { grid-column: 2; margin-top: .3rem; text-align: center; font-size: .72rem; font-weight: 700; color: oklch(var(--bc) / .6); }
+
+/* Market: each business on the 1 to 5 star scale, best first. The scale runs from
+   --pad-s to --pad-e short of the end, which leaves room for a 5.00 after its dot. */
+.rateplot { position: relative; display: grid; grid-template-columns: minmax(6rem, 12rem) 1fr; column-gap: 1rem; --pad-s: 12px; --pad-e: 44px; --span: calc(100% - var(--pad-s) - var(--pad-e)); }
+.rateplot .rp-bg { position: absolute; inset: 0; grid-column: 2; grid-row: 1 / span var(--rows); pointer-events: none; }
+.rateplot .rp-band { position: absolute; inset-block: 0; }
+.rateplot .rp-band.is-avoid { inset-inline-start: 0; width: calc(var(--pad-s) + var(--span) * .5); background: oklch(var(--er) / .07); }
+.rateplot .rp-band.is-love { inset-inline-end: 0; width: calc(var(--pad-e) + var(--span) * .25); background: oklch(var(--su) / .1); }
+.rateplot .rp-v { position: absolute; inset-block: 0; inset-inline-start: calc(var(--pad-s) + var(--span) * var(--at)); border-inline-start: 1px solid var(--viz-grid); }
+.rateplot .rp-name { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding-block: .5rem; border-bottom: 1px solid var(--viz-grid); }
+.rateplot .rp-name p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rateplot .rp-track { position: relative; min-height: 2.9rem; border-bottom: 1px solid var(--viz-grid); }
+.rateplot .rp-stem { position: absolute; top: calc(50% - 1px); height: 2px; inset-inline-start: var(--pad-s); width: calc(var(--span) * var(--x)); background: var(--viz-1); opacity: .6; }
+.rateplot .viz-dot { top: 50%; margin-top: -14px; inset-inline-start: calc(var(--pad-s) + var(--span) * var(--x)); }
+.rateplot .rp-val { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-start: calc(var(--pad-s) + var(--span) * var(--x) + 11px); font-size: .76rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.rateplot .rp-axis { grid-column: 2; position: relative; height: 1.4rem; margin-top: .35rem; }
+.rateplot .rp-axis span { position: absolute; inset-inline-start: calc(var(--pad-s) + var(--span) * var(--at)); transform: translateX(calc(-50% * var(--flip)));
+    display: inline-flex; align-items: center; gap: .15rem; font-size: .68rem; color: oklch(var(--bc) / .55); font-variant-numeric: tabular-nums; }
+
 /* ---------- Partner: hanging shop sign ----------------------------------- */
 .shop-sign { position: relative; width: 15.5rem; padding-top: 2.6rem; transform-origin: 50% 0; animation: sign-swing 2.6s cubic-bezier(.3,.6,.3,1) .3s both; }
 .shop-sign::before, .shop-sign::after { content: ""; position: absolute; top: 0; left: 50%; height: 4.95rem; width: 2px; margin-left: -1px; background: rgba(255,255,255,.6); transform-origin: top; }

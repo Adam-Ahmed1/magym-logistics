@@ -38,6 +38,46 @@
     <div class="inset-box p-4 text-sm flex items-center gap-2" data-reveal>{{ icon('info', 'w-4 h-4') }} {{ _('No orders were placed in this period, so there is nothing to compare yet. Try a longer period.') }}</div>
     {% endif %}
 
+    {% if zones %}
+    {% set measures = [
+        ('orders', _('Orders'), _('in this period'), tops.orders),
+        ('commission', _('Platform commission'), _('in this period'), top_commission),
+        ('businesses', _('Active businesses'), _('now'), tops.businesses),
+        ('avg_time', _('Avg delivery time'), _('shorter is faster'), tops.avg_time),
+    ] %}
+    <section class="panel panel-pad" data-reveal>
+        <h2 class="section-title">{{ _('Each zone, four ways') }}</h2>
+        <p class="text-sm text-base-content/60 mt-1">{{ _('One chart per measure, with the zones in the same order. Point at a zone to find it in all four.') }}</p>
+
+        <div class="multiples mt-6" data-link-group>
+            {% for key, title, note, top in measures %}
+            <figure>
+                <figcaption class="flex flex-wrap items-baseline justify-between gap-x-4">
+                    <span class="font-bold">{{ title }}</span>
+                    <span class="text-xs text-base-content/55">{{ note }}</span>
+                </figcaption>
+                <ul class="mbars">
+                    {% for zone in zones %}
+                    {% set value = zone[key] %}
+                    <li data-link="{{ zone.zone_id }}">
+                        <span class="name">{{ zone.zone_name | label }}</span>
+                        <span class="track" aria-hidden="true">{% if value and top %}<span class="bar grow-bar w-var" style="--w: {{ '%.1f' | format((value | float) * 100 / (top | float)) }}%; --delay: {{ loop.index0 * 70 }}ms"></span>{% endif %}</span>
+                        {% if key == 'avg_time' %}
+                            {% if value is not none %}<span class="val">{{ _('%(value)s min', value='%.0f' | format(value | float)) }}</span>{% else %}<span class="val is-none">{{ _('No deliveries') }}</span>{% endif %}
+                        {% elif key == 'commission' %}
+                            <span class="val">{{ value | egp }}</span>
+                        {% else %}
+                            <span class="val">{{ value }}</span>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </figure>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     <section class="panel panel-pad" data-reveal>
         <h2 class="section-title">{{ _('Zones side by side') }}</h2>
         <p class="text-sm text-base-content/60 mt-1">{{ _('Orders and commission are for') }} {{ (from_date | dt('%d %b %Y')) }} {{ _('to') }} {{ (to_date | dt('%d %b %Y')) }}{{ _('. Businesses are the ones active now, and delivery speed is over all delivered orders.') }}</p>
@@ -93,3 +133,4 @@
     </section>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='roles.js') }}"></script>{% endblock %}
