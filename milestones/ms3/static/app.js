@@ -718,7 +718,10 @@
         var dpr = window.devicePixelRatio || 1;
         c.width = innerWidth * dpr; c.height = innerHeight * dpr;
         ctx.scale(dpr, dpr);
-        var colors = ['#FFB703', '#0B2545', '#14B8A6', '#6D4DFF', '#F43F5E', '#FFD166'];
+        // PALETTE PREVIEW: pistachio and burgundy confetti with the cream palette
+        var colors = root.getAttribute('data-palette') === 'cream'
+            ? ['#B5D38C', '#6B1D33', '#14B8A6', '#6D4DFF', '#C0536B', '#8DB35E']
+            : ['#FFB703', '#0B2545', '#14B8A6', '#6D4DFF', '#F43F5E', '#FFD166'];
         var parts = [];
         for (var i = 0; i < 160; i++) {
             var fromLeft = i % 2 === 0;

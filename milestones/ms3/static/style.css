@@ -139,16 +139,20 @@ body.app-body { min-height: 100vh; display: flex; flex-direction: column; backgr
     view-transition-name: topbar;
 }
 .brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; }
-.brand-mark { width: 2.4rem; height: 2.4rem; flex: none; border-radius: .85rem; background: #0B2545; display: grid; place-items: center; box-shadow: 0 6px 18px -6px rgba(11,37,69,.55), inset 0 0 0 1px rgba(255,255,255,.08); }
-html[data-theme="magym-night"] .brand-mark { background: #FFC233; }
-.brand-mark svg { width: 1.6rem; height: 1.6rem; overflow: visible; }
-.brand-mark .route { stroke: #FFB703; stroke-dasharray: 3.2 2.6; animation: dash-flow 1.6s linear infinite paused; }
-html[data-theme="magym-night"] .brand-mark .route { stroke: #0A1626; }
-.brand-mark .stop { fill: #FFFFFF; }
-html[data-theme="magym-night"] .brand-mark .stop { fill: #0A1626; }
-.brand:hover .brand-mark .route { animation-play-state: running; }
-.brand-word { font-family: var(--font-display); font-weight: 800; font-size: 1.28rem; letter-spacing: -0.04em; line-height: 1; }
-.brand-sub { display: block; font-size: .68rem; font-weight: 600; letter-spacing: .02em; color: oklch(var(--bc) / .55); margin-top: .2rem; }
+/* Logo: the "One basket" bag signed with an M, then "Magym" in Fraunces (base.html).
+   Its colours per theme; palette-cream.css sets them for the cream palette. */
+html[data-theme="magym"]       { --logo-bag: #0B2545; --logo-m: #FFB703; --logo-word: #0B2545; --logo-sub: oklch(var(--bc) / .6); }
+html[data-theme="magym-night"] { --logo-bag: #FFC233; --logo-m: #0A1626; --logo-word: #E4ECF7; --logo-sub: oklch(var(--bc) / .6); }
+.brand-mark { width: 2.6rem; height: 2.6rem; flex: none; display: grid; place-items: center; }
+.brand-mark svg { width: 100%; height: 100%; overflow: visible; transition: transform .45s cubic-bezier(.2,.8,.2,1.5); transform-origin: 50% 90%; }
+.brand-mark .bag { fill: var(--logo-bag); }
+.brand-mark .handle { stroke: var(--logo-bag); }
+.brand-mark .m { stroke: var(--logo-m); }
+.brand:hover .brand-mark svg { transform: translateY(-2px) rotate(calc(-6deg * var(--flip))); }
+.brand-word { display: block; font-family: "Fraunces", Georgia, serif; font-optical-sizing: auto; font-weight: 600; font-size: 1.55rem; letter-spacing: -0.02em; line-height: 1; color: var(--logo-word); }
+.brand-sub { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--logo-sub); margin-top: .3rem; }
+/* Arabic letters join up, so no spacing between them */
+[lang|="ar"] .brand-sub { font-size: .68rem; letter-spacing: 0; text-transform: none; }
 
 .user-chip { display: inline-flex; align-items: center; gap: .6rem; padding: .3rem .85rem .3rem .3rem; border-radius: 999px; background: oklch(var(--b2)); border: 1px solid oklch(var(--b3)); }
 .avatar-dot { width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: #0B2545; background: linear-gradient(135deg, #FFD166, #FFB703); }

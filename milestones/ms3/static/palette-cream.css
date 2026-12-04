@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Palette preview: cream, pistachio and burgundy, by day and by night
+   --------------------------------------------------------------------------
+   A layer over the "magym" (day) and "magym-night" themes in style.css and
+   roles.css. It is on while <html> has data-palette="cream", which base.html
+   sets before the first paint; data-palette="classic" brings back the
+   navy-and-saffron look exactly as it was, in both modes.
+
+   Day:   cream cards on a beige page, burgundy ink, pistachio for actions.
+   Night: deep burgundy-black page, cream text, pistachio for actions, and
+          burgundy for the big feature panels.
+   One rule everywhere:  saffron -> pistachio,  navy -> burgundy.
+
+   Compare: the palette pill at the bottom of every page, or add
+   ?palette=classic / ?palette=cream to any address (the choice is remembered).
+   Remove the preview: delete the lines marked PALETTE PREVIEW in base.html
+   and app.js, and this file.
+   ========================================================================== */
+
+/* ---------- Day colours ------------------------------------------------- */
+html[data-theme="magym"][data-palette="cream"] {
+    /* Cream cards (#FFFBF3) on a beige page (#F5ECDD), borders #E6D8C1,
+       burgundy-brown text (#3A1A22, 13:1 on the page) */
+    --b1: 98.90% 0.0114 84.58;  --b2: 94.61% 0.0222 80.69;
+    --b3: 88.74% 0.0344 80.29;  --bc: 26.64% 0.0513 5.26;
+    /* Primary: pistachio (#A9CB85) with deep burgundy (#4A1626) on it, 8:1 */
+    --p: 80.02% 0.1008 129.50;  --pc: 28.93% 0.0804 4.62;
+    /* Neutral: burgundy (#6B1D33) with cream (#FBF3E6) on it, 10:1 */
+    --n: 36.31% 0.1111 7.66;    --nc: 96.69% 0.0192 80.12;
+
+    --shadow-color: 345 45% 16%;
+    --grid-line: rgba(91, 26, 44, 0.05);
+    --glass: rgba(255, 251, 243, 0.74);
+
+    /* The logo: burgundy bag, pistachio M (4.7:1 on the bag) */
+    --logo-bag: #6B1D33; --logo-m: #8DB35E; --logo-word: #6B1D33; --logo-sub: #557A2F;
+    /* Charts (roles.css): bars in deep pistachio, "mine" in burgundy, the reference in warm grey */
+    --viz-1: #5F8536; --viz-2: #8C2F45; --viz-ref: #6F5E57;
+
+    /* Hand-drawn parts below */
+    --c-panel: linear-gradient(150deg, #4A1222, #6B1D33);
+    --c-panel-border: transparent;
+    --c-map: #5B1A2C;
+    --c-mark-bg: #6B1D33;      /* rider dot, slider knob */
+    --c-mark-fg: #B5D38C;
+}
+
+/* ---------- Night colours ----------------------------------------------- */
+html[data-theme="magym-night"][data-palette="cream"] {
+    /* Burgundy-black page (#1B1114), cards #251719, borders #3D262C,
+       cream text (#F2E8DA, 15:1 on the page) */
+    --b1: 22.37% 0.0229 9.64;   --b2: 19.21% 0.0176 359.18;
+    --b3: 29.93% 0.0359 2.44;   --bc: 93.51% 0.0216 76.53;
+    /* Primary: pistachio (#B5D38C) with near-black burgundy (#2E0F1A) on it, 10:1 */
+    --p: 82.76% 0.0996 127.07;  --pc: 22.21% 0.0528 0.03;
+    /* Neutral: cream (#EADFCB) with burgundy-black (#2A1419) on it, 13:1 */
+    --n: 90.71% 0.0293 82.59;   --nc: 22.45% 0.0368 5.84;
+
+    --shadow-color: 340 60% 3%;
+    --grid-line: rgba(242, 232, 218, 0.035);
+    --glass: rgba(37, 23, 25, 0.76);
+
+    /* The logo: cream bag, pistachio M */
+    --logo-bag: #F2E8DA; --logo-m: #6E9A3E; --logo-word: #F2E8DA; --logo-sub: #A9CB85;
+    --viz-1: #A9CB85; --viz-2: #E58FA3; --viz-ref: #B9A79E;
+
+    --c-panel: linear-gradient(150deg, #3D0F1D, #5A1A2D);
+    --c-panel-border: #6B2A3D;
+    --c-map: #3A1220;
+    --c-mark-bg: #B5D38C;
+    --c-mark-fg: #2E0F1A;
+}
+
+/* Pistachio is too light to outline things on cream, so by day focus rings
+   and focused fields use burgundy and deep pistachio (at night pistachio works). */
+html[data-theme="magym"][data-palette="cream"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: #6B1D33; }
+html[data-theme="magym"][data-palette="cream"] .input:focus, html[data-theme="magym"][data-palette="cream"] .input:focus-within, html[data-theme="magym"][data-palette="cream"] .select:focus, html[data-theme="magym"][data-palette="cream"] .textarea:focus { border-color: #5F8536; box-shadow: 0 0 0 4px oklch(var(--p) / .35); }
+html[data-theme="magym"][data-palette="cream"] .journey-fill { background: #8DB35E; }
+
+/* ---------- Top bar ----------------------------------------------------- */
+html[data-palette="cream"][data-theme] .avatar-dot:not([data-role="partner"], [data-role="rider"], [data-role="admin"]) { color: #4A1626; background: linear-gradient(135deg, #D7EABD, #A3C47C); }
+html[data-palette="cream"][data-theme] .avatar-dot[data-role="admin"] { color: #fff; background: linear-gradient(135deg, #8E3A4F, #5B1A2C); }
+
+/* ---------- Feature blocks ---------------------------------------------- */
+html[data-palette="cream"][data-theme] .ink-panel { background: var(--c-panel); border: 1px solid var(--c-panel-border); color: #FBF3E6; }
+html[data-palette="cream"][data-theme] .ink-panel .muted { color: rgba(251, 243, 230, .72); }
+html[data-palette="cream"][data-theme] .route-deco path.trail { stroke: #B5D38C; }
+
+html[data-palette="cream"][data-theme] .wallet-panel { color: #4A1626; background: linear-gradient(150deg, #D7EABD 0%, #B5D38C 55%, #97BD6B 100%); box-shadow: 0 30px 60px -36px rgba(95, 133, 54, .9); }
+html[data-palette="cream"][data-theme] .wallet-panel::before { background: repeating-radial-gradient(circle at 115% -15%, rgba(74, 22, 38, .08) 0 2px, transparent 2px 24px); }
+
+html[data-palette="cream"][data-theme] .ticket-hero { color: #4A1626; background: linear-gradient(135deg, #C3DC9F, #A3C47C); }
+html[data-palette="cream"][data-theme] .ticket-hero .ticket-stub { border-inline-end-color: rgba(74, 22, 38, .25); }
+
+html[data-palette="cream"][data-theme] .journey-rider { background: var(--c-mark-bg); color: var(--c-mark-fg); box-shadow: 0 6px 14px -4px rgba(30, 8, 15, .5); }
+
+html[data-palette="cream"][data-theme] .monogram:not(.cover) { background: rgba(74, 22, 38, .3); }
+html[data-palette="cream"][data-theme] .cover.has-photo:not(.monogram)::after { background: linear-gradient(180deg, rgba(40, 12, 20, 0) 45%, rgba(40, 12, 20, .42)); }
+
+/* ---------- Landing map ------------------------------------------------- */
+html[data-palette="cream"][data-theme] .hero-map { background: var(--c-map); border: 1px solid var(--c-panel-border); box-shadow: 0 50px 80px -50px rgba(40, 10, 20, .9); }
+html[data-palette="cream"][data-theme] .hero-map .zone { fill: rgba(181, 211, 140, .08); stroke: rgba(181, 211, 140, .4); }
+html[data-palette="cream"][data-theme] .hero-map .route-base { stroke: rgba(181, 211, 140, .22); }
+html[data-palette="cream"][data-theme] .hero-map .route-draw { stroke: #B5D38C; }
+html[data-palette="cream"][data-theme] .hero-map circle[fill="#FFB703"] { fill: #B5D38C; }
+html[data-palette="cream"][data-theme] .hero-map circle[fill="#FFFFFF"] { fill: #FFFBF3; }
+html[data-palette="cream"][data-theme] .hero-map [stroke="#0B2545"] { stroke: #4A1626; }
+html[data-theme="magym"][data-palette="cream"] .map-card { background: rgba(255, 251, 243, .97); color: #3A1A22; }
+html[data-theme="magym-night"][data-palette="cream"] .map-card { background: #251719; color: #F2E8DA; border: 1px solid #3D262C; }
+
+/* ---------- Sign-in pages ----------------------------------------------- */
+html[data-palette="cream"][data-theme] .auth-art[data-role="customer"] { background: linear-gradient(150deg, #4A1222 0%, #6B1D33 60%, #85293F 100%); }
+html[data-palette="cream"][data-theme] .auth-art[data-role="admin"] { background: linear-gradient(150deg, #2A1016 0%, #3D1820 60%, #5A2632 100%); }
+html[data-palette="cream"][data-theme] .auth-art:not([data-role="partner"], [data-role="rider"], [data-role="admin"]) .big-icon { background: #B5D38C; color: #4A1626; box-shadow: 0 30px 60px -20px rgba(181, 211, 140, .55); }
+html[data-palette="cream"][data-theme] .auth-art[data-role="admin"] .big-icon { background: #F5ECDD; color: #2A1016; box-shadow: 0 30px 60px -20px rgba(245, 236, 221, .35); }
+
+/* ---------- Rider and partner pages (roles.css) ------------------------- */
+html[data-palette="cream"][data-theme] .route-map .done, html[data-palette="cream"][data-theme] .route-map .ahead, html[data-palette="cream"][data-theme] .route-map .pin-ring.is-target, html[data-palette="cream"][data-theme] .route-map .pin-pulse { stroke: #8DB35E; }
+html[data-palette="cream"][data-theme] .route-map .bike-dot { fill: var(--c-mark-bg); }
+html[data-palette="cream"][data-theme] .route-map .bike-glyph { stroke: var(--c-mark-fg); }
+html[data-palette="cream"][data-theme] .slide .slide-fill { background: #B5D38C; }
+html[data-palette="cream"][data-theme] .slide .slide-knob { background: var(--c-mark-bg); color: var(--c-mark-fg); box-shadow: 0 8px 16px -6px rgba(30, 8, 15, .6); }
+html[data-palette="cream"][data-theme] .slide.is-done .slide-text, html[data-palette="cream"][data-theme] .slide.is-done .slide-text .shimmer { color: #4A1626; }
+html[data-theme="magym"][data-palette="cream"] .stop.is-next .stop-dot { border-color: #5F8536; }
+html[data-theme="magym-night"][data-palette="cream"] .stop.is-next .stop-dot { border-color: #B5D38C; }
+html[data-palette="cream"][data-theme] .shift-switch:focus-visible { outline-color: #B5D38C; }
+html[data-palette="cream"][data-theme] .shop-sign .hook { background: #B5D38C; box-shadow: 0 0 0 3px rgba(181, 211, 140, .3); }
+html[data-palette="cream"][data-theme] .shop-sign .board { color: #4A1626; background: linear-gradient(180deg, #FFFBF3, #F3E7D0); border-color: #6B1D33; box-shadow: 0 24px 40px -20px rgba(0, 0, 0, .6), inset 0 -4px 0 rgba(74, 22, 38, .06); }
+html[data-palette="cream"][data-theme] .shop-sign .board::before, html[data-palette="cream"][data-theme] .shop-sign .board::after { background: #6B1D33; }
+html[data-palette="cream"][data-theme] .shop-sign .sign-state { background: #5B1A2C; color: #C9AEB4; }
+html[data-palette="cream"][data-theme] .shop-sign .sign-hours { color: rgba(74, 22, 38, .65); }
+html[data-theme="magym"][data-palette="cream"] .trophy-card { color: #4A1626; }
+
+/* ---------- Colours written straight into templates --------------------- */
+/* (Tailwind classes like bg-[#FFB703]: badges, rank #1, the wallet icon) */
+html[data-palette="cream"][data-theme] .bg-\[\#FFB703\], html[data-palette="cream"][data-theme] .\!bg-\[\#FFB703\] { background-color: #B5D38C !important; }
+html[data-palette="cream"][data-theme] .hover\:bg-\[\#FFC233\]:hover { background-color: #C6DEA4 !important; }
+html[data-palette="cream"][data-theme] .bg-\[\#0B2545\] { background-color: #6B1D33 !important; }
+html[data-palette="cream"][data-theme] .text-\[\#0B2545\], html[data-palette="cream"][data-theme] .\!text-\[\#0B2545\] { color: #4A1626 !important; }
+html[data-palette="cream"][data-theme] .text-\[\#0B2545\]\/55 { color: rgba(74, 22, 38, .55) !important; }
+html[data-palette="cream"][data-theme] .text-\[\#FFB703\] { color: #B5D38C !important; }
+html[data-palette="cream"][data-theme] .stroke-\[\#FFB703\] { stroke: #B5D38C !important; }
+
+/* ---------- Palette pill (preview only) --------------------------------- */
+.palette-pill {
+    position: fixed; z-index: 55; bottom: 1rem; inset-inline-start: 1rem;
+    display: inline-flex; align-items: center; gap: .6rem; padding: .45rem .85rem .45rem .5rem;
+    border-radius: 999px; font-size: .78rem; font-weight: 700; line-height: 1.2;
+    background: oklch(var(--b1)); color: oklch(var(--bc)); border: 1px solid oklch(var(--b3));
+    box-shadow: 0 14px 30px -14px hsl(var(--shadow-color) / .55);
+    transition: transform .2s cubic-bezier(.2,.8,.2,1);
+}
+.palette-pill:hover { transform: translateY(-2px); }
+.palette-pill:active { transform: scale(.96); }
+.palette-pill .sw { display: inline-flex; }
+.palette-pill .sw i { width: 1.05rem; height: 1.05rem; border-radius: 999px; border: 2px solid oklch(var(--b1)); box-shadow: 0 0 0 1px oklch(var(--bc) / .12); }
+.palette-pill .sw i + i { margin-inline-start: -.4rem; }
+.palette-pill .sw i:nth-child(1) { background: #FFFFFF; }
+.palette-pill .sw i:nth-child(2) { background: #FFB703; }
+.palette-pill .sw i:nth-child(3) { background: #0B2545; }
+html[data-palette="cream"] .palette-pill .sw i:nth-child(1) { background: #F5ECDD; }
+html[data-palette="cream"] .palette-pill .sw i:nth-child(2) { background: #B5D38C; }
+html[data-palette="cream"] .palette-pill .sw i:nth-child(3) { background: #6B1D33; }
+.palette-pill .other { font-weight: 600; color: oklch(var(--bc) / .6); }
+/* Room under the footer, so the pill never covers its text at the end of a page */
+.site-footer { padding-bottom: 3.75rem; }
+html:not([data-palette="cream"]) .palette-pill .when-cream, html[data-palette="cream"] .palette-pill .when-classic { display: none; }
+@media print { .palette-pill { display: none !important; } }

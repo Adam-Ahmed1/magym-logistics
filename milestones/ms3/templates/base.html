@@ -18,19 +18,54 @@
                 if (t === 'magym' || t === 'magym-night') d.setAttribute('data-theme', t);
             } catch (e) {}
         })();
+
+        /* PALETTE PREVIEW (static/palette-cream.css): cream, pistachio and burgundy by day
+           and by night ("cream", the default here) or the navy-and-saffron look ("classic").
+           ?palette=classic or ?palette=cream in the address switches it and remembers it,
+           and so does the pill at the bottom of the page. */
+        (function () {
+            var d = document.documentElement, p = 'cream';
+            try {
+                var q = new URLSearchParams(location.search).get('palette');
+                if (q === 'cream' || q === 'classic') localStorage.setItem('magym-palette', q);
+                var saved = localStorage.getItem('magym-palette');
+                if (saved === 'cream' || saved === 'classic') p = saved;
+            } catch (e) {}
+            d.setAttribute('data-palette', p);
+            function paintFavicon() {
+                var link = document.getElementById('favicon');
+                if (link) link.href = link.getAttribute('data-' + d.getAttribute('data-palette'));
+            }
+            document.addEventListener('DOMContentLoaded', paintFavicon);
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest || !e.target.closest('[data-palette-toggle]')) return;
+                var next = d.getAttribute('data-palette') === 'cream' ? 'classic' : 'cream';
+                d.classList.add('theme-instant');  /* colours change in one step, as for the theme switch */
+                d.setAttribute('data-palette', next);
+                try { localStorage.setItem('magym-palette', next); } catch (err) {}
+                paintFavicon();
+                requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.remove('theme-instant'); }); });
+            });
+        })();
     </script>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B2545'/%3E%3Cpath d='M8 23V10l8 8 8-8v13' fill='none' stroke='%23FFB703' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%236B1D33'/%3E%3Cg transform='translate(4.5 4.5) scale(.8125)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 17 H38.5 L36.2 39.6 C36 41.5 34.6 43 32.6 43 H15.4 C13.4 43 12 41.5 11.8 39.6 Z' fill='%23FBF3E6'/%3E%3Cpath d='M17.5 17 V14 C17.5 10.4 20.4 7.5 24 7.5 C27.6 7.5 30.5 10.4 30.5 14 V17' fill='none' stroke='%23FBF3E6' stroke-width='3.4'/%3E%3Cpath d='M18.5 36 V26 L24 31.5 L29.5 26 V36' fill='none' stroke='%23B5D38C' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E"
+          data-classic="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%230B2545'/%3E%3Cg transform='translate(4.5 4.5) scale(.8125)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 17 H38.5 L36.2 39.6 C36 41.5 34.6 43 32.6 43 H15.4 C13.4 43 12 41.5 11.8 39.6 Z' fill='%23FFB703'/%3E%3Cpath d='M17.5 17 V14 C17.5 10.4 20.4 7.5 24 7.5 C27.6 7.5 30.5 10.4 30.5 14 V17' fill='none' stroke='%23FFB703' stroke-width='3.4'/%3E%3Cpath d='M18.5 36 V26 L24 31.5 L29.5 26 V36' fill='none' stroke='%230B2545' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E"
+          data-cream="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%236B1D33'/%3E%3Cg transform='translate(4.5 4.5) scale(.8125)' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 17 H38.5 L36.2 39.6 C36 41.5 34.6 43 32.6 43 H15.4 C13.4 43 12 41.5 11.8 39.6 Z' fill='%23FBF3E6'/%3E%3Cpath d='M17.5 17 V14 C17.5 10.4 20.4 7.5 24 7.5 C27.6 7.5 30.5 10.4 30.5 14 V17' fill='none' stroke='%23FBF3E6' stroke-width='3.4'/%3E%3Cpath d='M18.5 36 V26 L24 31.5 L29.5 26 V36' fill='none' stroke='%23B5D38C' stroke-width='3.2'/%3E%3C/g%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Latin fonts, then the Arabic ones (Alexandria for headings, Cairo for text).
          Each font downloads only the letters a page uses, so English pages skip most of the Arabic. -->
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Plus+Jakarta+Sans:wght@400..800&family=Alexandria:wght@400..800&family=Cairo:wght@400..800&display=swap" rel="stylesheet">
+    <!-- The logo's wordmark (Fraunces), only the letters of "Magym" -->
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&text=Magym&display=swap" rel="stylesheet">
     <!-- Styles, in this order: DaisyUI components, our own styles (which restyle some
          components), then Tailwind utilities last so they win. The two build/ files are
          generated with `npm run build:css` (see the README). -->
     <link href="{{ url_for('static', filename='build/daisy.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet" />
     {% block head %}{% endblock %}
+    <!-- PALETTE PREVIEW: cream, pistachio and burgundy over the day theme (see the script above) -->
+    <link href="{{ url_for('static', filename='palette-cream.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='build/tailwind.css') }}" rel="stylesheet" />
 </head>
 <body class="app-body font-sans text-base-content {% block body_class %}{% endblock %}">
@@ -51,13 +86,15 @@
             {% endif %}
             <a href="{{ home_url }}" class="brand me-auto" aria-label="{{ _('MAGYM Logistics home') }}">
                 <span class="brand-mark">
-                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path class="route" d="M5 19V6l7 7 7-7v13" />
-                        <circle class="stop" cx="19" cy="19" r="2.2" />
+                    <!-- Logo: the "One basket" bag signed with an M. Colours: --logo-* in style.css -->
+                    <svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path class="bag" d="M9.5 17 H38.5 L36.2 39.6 C36 41.5 34.6 43 32.6 43 H15.4 C13.4 43 12 41.5 11.8 39.6 Z" />
+                        <path class="handle" d="M17.5 17 V14 C17.5 10.4 20.4 7.5 24 7.5 C27.6 7.5 30.5 10.4 30.5 14 V17" stroke-width="3.4" />
+                        <path class="m" d="M18.5 36 V26 L24 31.5 L29.5 26 V36" stroke-width="3.2" />
                     </svg>
                 </span>
                 <span class="hidden sm:block">
-                    <span class="brand-word">MAGYM</span>
+                    <span class="brand-word">Magym</span>
                     <span class="brand-sub">{{ _('Logistics, Cairo') }}</span>
                 </span>
             </a>
@@ -232,6 +269,13 @@
 
     {# Translations for the text app.js and roles.js write into the page (JS_TEXT in i18n.py).
        A JSON data block, not code, so editors don't check the {{ }} inside it as JavaScript. #}
+    <!-- PALETTE PREVIEW: switches the colours (a preview, so not translated) -->
+    <button type="button" class="palette-pill" data-palette-toggle title="Preview: switch the colour palette">
+        <span class="sw" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="when-cream">Cream palette <span class="other">&middot; show classic</span></span>
+        <span class="when-classic">Classic palette <span class="other">&middot; show cream</span></span>
+    </button>
+
     {% set js_strings = js_text() %}
     {% if js_strings %}<script type="application/json" id="magym-text">{{ js_strings | tojson }}</script>{% endif %}
     <script src="{{ url_for('static', filename='app.js') }}"></script>
