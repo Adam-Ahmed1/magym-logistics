@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 from werkzeug.exceptions import HTTPException
 from config import Config
 from i18n import init_i18n
@@ -9,7 +9,7 @@ from command_palette import init_palette
 from tour import init_tour
 from pwa import init_pwa
 
-from auth import auth_bp
+from auth import auth_bp, signed_in_home
 from blueprints.admin import admin_bp
 from blueprints.partner import partner_bp
 from blueprints.rider import rider_bp
@@ -49,8 +49,12 @@ def create_app():
 
     # The landing page shows live, read-only facts (zones, shops, a real basket).
     # landing_data() never raises: without a database the page still renders.
+    # Someone already signed in goes straight to their own home page instead.
     @app.route('/')
     def landing():
+        home = signed_in_home()
+        if home:
+            return redirect(home)
         return render_template('landing.html', **landing_data())
 
     # Error pages (templates/error.html): a page that doesn't exist gets a 404 with

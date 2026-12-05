@@ -62,6 +62,16 @@ def _account_problem(first_name, middle_name, last_name, username, password, ema
     return None
 
 
+def signed_in_home():
+    """The home page of whoever is signed in on this browser, or None. The landing,
+    sign-in and sign-up pages send a signed-in user there, so the top bar and the
+    page never disagree about who is signed in (log out first to switch accounts)."""
+    role = session.get('role')
+    if 'user_id' in session and role in ROLE_LABELS:
+        return url_for(f'{role}.home')
+    return None
+
+
 # Access control decorators
 def login_required(f):
     @wraps(f)
@@ -102,6 +112,10 @@ def role_required(*allowed_roles):
 
 @auth_bp.route('/login/<role>', methods=['GET', 'POST'])
 def login(role):
+    home = signed_in_home()
+    if home:
+        return redirect(home)
+
     role = role.lower()
 
     if role not in LOGIN_FUNCS:
@@ -215,6 +229,10 @@ def login(role):
 
 @auth_bp.route('/register/<role>', methods=['GET', 'POST'])
 def register(role):
+    home = signed_in_home()
+    if home:
+        return redirect(home)
+
     role = role.lower()
 
     if role not in ['customer', 'partner', 'rider']:
