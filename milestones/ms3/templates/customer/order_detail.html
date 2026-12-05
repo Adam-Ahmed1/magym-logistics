@@ -30,6 +30,8 @@
             </div>
         </div>
 
+        {% if o.eta and o.is_delayed %}<div class="mt-6">{{ ui.delay_banner(o, True) }}</div>{% endif %}
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-7" data-stagger="80">
             <div class="inset-box p-4 flex items-center gap-4">
                 <span class="w-11 h-11 rounded-xl grid place-items-center tone-saffron">{{ icon('receipt', 'w-5 h-5') }}</span>

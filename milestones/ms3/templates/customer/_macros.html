@@ -100,6 +100,31 @@
     {% endif %}
 {%- endmacro %}
 
+{# A very late order (DELAYED_AFTER_MINUTES or more past its estimate): say sorry,
+   say plainly what can still be done, and offer to pass a report on. The button opens
+   the help assistant (static/assistant.js shows it), which asks for the details. #}
+{% macro delay_banner(o, on_detail=False) -%}
+<div class="eta-banner is-delayed flex flex-col sm:flex-row sm:items-center gap-4">
+    <span class="w-12 h-12 rounded-2xl grid place-items-center tone-rose flex-none">{{ icon('clock', 'w-6 h-6') }}</span>
+    <div class="flex-1 min-w-0">
+        <p class="font-display text-lg sm:text-xl font-bold tracking-tight">{{ _('We’re sorry, this order is very late') }}</p>
+        <p class="text-sm text-base-content/75 mt-1">{{ _('It was due %(eta)s and is now %(late)s late. That is much longer than any order should take.', eta=o.eta_text, late=o.late_minutes | elapsed) }}</p>
+        <p class="text-sm text-base-content/75 mt-1">
+        {%- if o.can_cancel -%}
+            {%- if o.payment_method == 'Cash' %}{{ _('Nothing has been picked up yet, so you can still cancel it and you will not pay anything.') }}
+            {%- else %}{{ _('Nothing has been picked up yet, so you can still cancel it and get %(refund)s back in your wallet.', refund=o.refund_if_cancelled | egp) }}{% endif %}
+            {%- if not on_detail %} {{ _('Open Details to cancel it.') }}{% endif %}
+        {%- else -%}
+            {{ _('A rider already picked up part of it, so it can no longer be cancelled.') }}
+        {%- endif -%}
+        </p>
+    </div>
+    <button type="button" class="btn btn-sm btn-outline btn-error flex-none self-start sm:self-center" data-assist-report="{{ o.order_id }}" style="display:none">
+        {{ icon('message-circle', 'w-4 h-4') }} {{ _('Tell us what happened') }}
+    </button>
+</div>
+{%- endmacro %}
+
 {# Estimated arrival line for one active part #}
 {% macro eta_line(part) -%}
     {% if part.is_active and part.eta %}
