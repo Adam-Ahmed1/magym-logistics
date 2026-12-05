@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MAGYM Logistics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 16:04+0200\n"
+"POT-Creation-Date: 2026-12-05 16:28+0200\n"
 "PO-Revision-Date: 2026-12-02 01:45+0200\n"
 "Last-Translator: \n"
 "Language: ar_EG\n"
@@ -74,7 +74,7 @@ msgstr "الإيميل"
 msgid "phone number"
 msgstr "رقم الموبايل"
 
-#: auth.py:43 auth.py:297
+#: auth.py:43 auth.py:315
 #, python-format
 msgid "Please fill in your %(fields)s."
 msgstr "من فضلك اكتب %(fields)s."
@@ -108,7 +108,7 @@ msgstr "كلمة السر"
 msgid "Email"
 msgstr "الإيميل"
 
-#: auth.py:50 auth.py:312
+#: auth.py:50 auth.py:330
 #, python-format
 msgid "%(too_long)s is too long. Shorten it and try again."
 msgstr "%(too_long)s طويل أوي. قصّره وجرّب تاني."
@@ -129,75 +129,75 @@ msgstr "اكتب تاريخ ميلادك كتاريخ صحيح."
 msgid "Your date of birth can't be in the future. Check it and try again."
 msgstr "تاريخ ميلادك مينفعش يكون في المستقبل. راجعه وجرّب تاني."
 
-#: auth.py:70 auth.py:83
+#: auth.py:80 auth.py:93
 msgid "Please log in to access this page."
 msgstr "سجّل دخول الأول عشان تفتح الصفحة دي."
 
-#: auth.py:89
+#: auth.py:99
 msgid "You are not authorized to view this page."
 msgstr "مش مسموحلك تشوف الصفحة دي."
 
-#: auth.py:108
+#: auth.py:122
 msgid "Invalid user role specified."
 msgstr "نوع الحساب ده مش موجود."
 
-#: auth.py:120
+#: auth.py:134
 msgid "Please provide both username and password."
 msgstr "اكتب اسم المستخدم وكلمة السر الاتنين."
 
-#: auth.py:141 auth.py:158
+#: auth.py:155 auth.py:172
 msgid "Unable to retrieve your account information."
 msgstr "مقدرناش نجيب بيانات حسابك."
 
-#: auth.py:189
+#: auth.py:203
 msgid "Admin account information could not be found."
 msgstr "مش لاقيين بيانات حساب الأدمن."
 
-#: auth.py:200
+#: auth.py:214
 msgid "Signed in successfully."
 msgstr "دخلت بنجاح."
 
-#: auth.py:207
+#: auth.py:221
 msgid "Wrong username or password."
 msgstr "اسم المستخدم أو كلمة السر غلط."
 
-#: auth.py:221
+#: auth.py:239
 msgid "Registration is not available for this role."
 msgstr "التسجيل مش متاح للنوع ده من الحسابات."
 
-#: auth.py:291
+#: auth.py:309
 msgid "vehicle type"
 msgstr "نوع المركبة"
 
-#: auth.py:292
+#: auth.py:310
 msgid "plate number"
 msgstr "رقم اللوحة"
 
-#: auth.py:293
+#: auth.py:311
 msgid "license number"
 msgstr "رقم الرخصة"
 
-#: auth.py:294
+#: auth.py:312
 msgid "zone"
 msgstr "المنطقة"
 
-#: auth.py:307
+#: auth.py:325
 msgid "Vehicle type"
 msgstr "نوع المركبة"
 
-#: auth.py:308 templates/register.html:74
+#: auth.py:326 templates/register.html:74
 msgid "Plate number"
 msgstr "رقم اللوحة"
 
-#: auth.py:309 templates/register.html:75
+#: auth.py:327 templates/register.html:75
 msgid "License number"
 msgstr "رقم الرخصة"
 
-#: auth.py:338
+#: auth.py:356
 msgid "Account registered successfully. Please log in."
 msgstr "الحساب اتعمل بنجاح. سجّل دخول دلوقتي."
 
-#: auth.py:344
+#: auth.py:362
 msgid ""
 "Some details are missing or invalid. Fill in first name, last name, "
 "username, password and email, use an 11-digit phone number and a birth "
@@ -206,13 +206,13 @@ msgstr ""
 "في بيانات ناقصة أو غلط. اكتب الاسم الأول والأخير واسم المستخدم وكلمة السر"
 " والإيميل، واستخدم رقم موبايل 11 رقم وتاريخ ميلاد في الماضي."
 
-#: auth.py:345
+#: auth.py:363
 msgid ""
 "This username or email is already taken. Choose another one, or log in "
 "instead."
 msgstr "اسم المستخدم أو الإيميل ده متسجّل قبل كده. اختار حاجة تانية، أو سجّل دخول."
 
-#: auth.py:345
+#: auth.py:363
 msgid ""
 "This username, email, plate number or license number is already "
 "registered. Check them and try again."
@@ -220,35 +220,35 @@ msgstr ""
 "اسم المستخدم أو الإيميل أو رقم اللوحة أو رقم الرخصة متسجّل قبل كده. "
 "راجعهم وجرّب تاني."
 
-#: auth.py:360
+#: auth.py:378
 msgid "You have been logged out."
 msgstr "خرجت من حسابك."
 
-#: auth.py:382
+#: auth.py:400
 msgid "Fill in your current password, then the new one twice."
 msgstr "اكتب كلمة السر الحالية، وبعدين الجديدة مرتين."
 
-#: auth.py:384
+#: auth.py:402
 msgid "The new password can be at most 30 characters. Choose a shorter one."
 msgstr "كلمة السر الجديدة ممكن تكون 30 حرف بالكتير. اختار واحدة أقصر."
 
-#: auth.py:386
+#: auth.py:404
 msgid ""
 "The two new passwords are not the same. Type the new password again in "
 "both boxes."
 msgstr "كلمتين السر الجداد مش زي بعض. اكتب كلمة السر الجديدة تاني في الخانتين."
 
-#: auth.py:388
+#: auth.py:406
 msgid ""
 "The new password is the same as your current one. Choose a different "
 "password."
 msgstr "كلمة السر الجديدة هي هي الحالية. اختار كلمة سر مختلفة."
 
-#: auth.py:397
+#: auth.py:415
 msgid "Your password was changed. Use the new one the next time you log in."
 msgstr "كلمة السر اتغيّرت. استخدم الجديدة المرة الجاية وانت بتدخل."
 
-#: auth.py:402
+#: auth.py:420
 msgid ""
 "Your current password is not right. Type it again, exactly as you use it "
 "to log in."
@@ -397,64 +397,64 @@ msgid "Staff (admin)"
 msgstr "فريق المنصة (أدمن)"
 
 #: command_palette.py:85
-msgid "Ask the help assistant"
+msgid "Ask Mishwar Bolt"
 msgstr "اسأل مشوار بولت"
 
-#: command_palette.py:88 templates/base.html:184
+#: command_palette.py:89 templates/base.html:184
 msgid "Switch between day and night mode"
 msgstr "بدّل بين الوضع النهاري والليلي"
 
-#: command_palette.py:89
+#: command_palette.py:90
 msgid "Cream & pistachio colours"
 msgstr "ألوان كريمي وفستقي"
 
-#: command_palette.py:90
+#: command_palette.py:91
 msgid "Navy & saffron colours"
 msgstr "ألوان كحلي وزعفراني"
 
-#: command_palette.py:91 templates/base.html:158
+#: command_palette.py:92 templates/base.html:158
 msgid "Switch to English"
 msgstr "حوّل للإنجليزي"
 
-#: command_palette.py:91 templates/base.html:158
+#: command_palette.py:92 templates/base.html:158
 msgid "Switch to Egyptian Arabic"
 msgstr "حوّل للعربي المصري"
 
-#: command_palette.py:97
+#: command_palette.py:98
 msgid "Take the tour"
 msgstr "خد جولة"
 
-#: command_palette.py:99 templates/base.html:139
+#: command_palette.py:100 templates/base.html:139
 #: templates/change_password.html:33
 msgid "Change password"
 msgstr "غيّر كلمة السر"
 
-#: command_palette.py:100 templates/base.html:193
+#: command_palette.py:101 templates/base.html:193
 msgid "Log out"
 msgstr "سجّل خروج"
 
-#: command_palette.py:109
+#: command_palette.py:110
 msgid "Recent"
 msgstr "فتحتها قريب"
 
-#: command_palette.py:110
+#: command_palette.py:111
 msgid "Best matches"
 msgstr "أقرب نتايج"
 
-#: command_palette.py:111
+#: command_palette.py:112
 msgid "Your latest orders"
 msgstr "آخر طلباتك"
 
-#: command_palette.py:112
+#: command_palette.py:113
 msgid "Install Mishwar as an app"
 msgstr "ثبّت مشوار كتطبيق"
 
-#: command_palette.py:113
+#: command_palette.py:114
 #, python-format
 msgid "Search shops and products for “%(q)s”"
 msgstr "دوّر على محلات ومنتجات بـ“%(q)s”"
 
-#: command_palette.py:114
+#: command_palette.py:115
 #, python-format
 msgid "Nothing matches “%(q)s”."
 msgstr "مفيش حاجة شبه “%(q)s”."
@@ -8688,4 +8688,7 @@ msgstr "مفيش توصيلات خلصت في الفترة دي."
 
 #~ msgid "Only Super Admins can suspend businesses."
 #~ msgstr "السوبر أدمن بس اللي يقدر يوقف المحلات."
+
+#~ msgid "Ask the help assistant"
+#~ msgstr "اسأل مشوار بولت"
 
