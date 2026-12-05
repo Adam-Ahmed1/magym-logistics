@@ -21,19 +21,19 @@
                 <p class="muted mt-3 max-w-lg">{{ _('Manage businesses, customers, vouchers and platform operations.') }}</p>
             </div>
 
-            <dl class="grid grid-cols-3 gap-2 sm:gap-3 lg:min-w-[28rem]">
-                <div class="rounded-2xl bg-white/[.07] border border-white/10 p-3 sm:p-4">
-                    <dt class="text-xs muted">{{ _('Username') }}</dt>
-                    <dd class="font-bold mt-1 truncate">{{ session.get('username', '-') }}</dd>
+            {# On phones the three facts stack as rows (label, then value at the end),
+               so long values like a username are not cut off #}
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 lg:min-w-[28rem]">
+                {% for term, value in [
+                    (_('Username'), session.get('username', '-')),
+                    (_('Admin role'), session.get('admin_role') | label if session.get('admin_role') else _('Admin')),
+                    (_('Assigned zone'), session.get('admin_zone_name') | label if session.get('admin_zone_name') else _('All Zones')),
+                ] %}
+                <div class="rounded-2xl bg-white/[.07] border border-white/10 px-4 py-3 sm:p-4 flex items-center justify-between gap-3 sm:block">
+                    <dt class="text-xs muted flex-none">{{ term }}</dt>
+                    <dd class="font-bold sm:mt-1 min-w-0 truncate text-end sm:text-start">{{ value }}</dd>
                 </div>
-                <div class="rounded-2xl bg-white/[.07] border border-white/10 p-3 sm:p-4">
-                    <dt class="text-xs muted">{{ _('Admin role') }}</dt>
-                    <dd class="font-bold mt-1 truncate">{{ session.get('admin_role') | label if session.get('admin_role') else _('Admin') }}</dd>
-                </div>
-                <div class="rounded-2xl bg-white/[.07] border border-white/10 p-3 sm:p-4">
-                    <dt class="text-xs muted">{{ _('Assigned zone') }}</dt>
-                    <dd class="font-bold mt-1 truncate">{{ session.get('admin_zone_name') | label if session.get('admin_zone_name') else _('All Zones') }}</dd>
-                </div>
+                {% endfor %}
             </dl>
         </div>
     </section>

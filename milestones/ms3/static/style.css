@@ -621,6 +621,8 @@ html[data-theme="magym-night"] .map-card { background: #11243B; color: #E4ECF7; 
 
 /* ---------- Footer ------------------------------------------------------ */
 .site-footer { margin-top: auto; border-top: 1px solid oklch(var(--b3)); background: oklch(var(--b1) / .6); }
+/* The footer signs off with the logo's wordmark, smaller */
+.site-footer .brand-word { display: inline; font-size: 1.15rem; }
 /* The dashes slide with transform (handled by the graphics card, no repaint) and move by one
    full 60px pattern per loop, so the loop is seamless. Same speed as before (about 13px/s). */
 .footer-road { position: relative; height: 4px; overflow: hidden; opacity: .7; }
@@ -701,3 +703,7 @@ html.theme-switching::view-transition-new(root) { animation: theme-reveal .7s cu
 .star-pick input { transition: transform .25s cubic-bezier(.2,.8,.2,1.6); }
 .star-pick input:hover { transform: scale(1.25) rotate(-8deg); }
 .star-pick input:checked { animation: bump .35s cubic-bezier(.2,.8,.2,1.6); }
+
+/* Typed fields with suggestions (category): hide the browser's arrow, which looks like a dropdown.
+   Suggestions still appear while typing. Date pickers keep their icon. */
+input[list]::-webkit-calendar-picker-indicator{display:none!important}
