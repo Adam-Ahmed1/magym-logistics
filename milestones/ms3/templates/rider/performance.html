@@ -2,6 +2,7 @@
 {% import 'partner/_macros.html' as pm %}
 {% import 'customer/_macros.html' as cm with context %}
 {% from '_icons.html' import icon %}
+{% from '_ui.html' import csv_button with context %}
 {% block title %}{{ _('My performance | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
@@ -196,12 +197,15 @@
                     <h2 id="history-title" class="section-title">{{ _('Delivery history') }}</h2>
                     <p class="text-base-content/60 text-sm mt-1">{{ _('Delivered and cancelled deliveries assigned to you in the period.') }}</p>
                 </div>
+                <div class="flex flex-wrap items-center gap-2">
+                {% if history %}{{ csv_button() }}{% endif %}
                 {% if history | length > 6 %}
                 <label class="relative">
                     <span class="absolute start-3 top-1/2 -translate-y-1/2 text-base-content/45 pointer-events-none">{{ icon('search', 'w-4 h-4') }}</span>
                     <input type="search" class="input input-bordered input-sm h-10 ps-9 w-52 rounded-xl" placeholder="{{ _('Order or business') }}" data-filter-input="#history-rows" aria-label="{{ _('Filter the delivery history') }}">
                 </label>
                 {% endif %}
+                </div>
             </div>
             {% if history %}
             <div class="overflow-x-auto -mx-2 px-2 mt-5 max-h-[34rem] overflow-y-auto">

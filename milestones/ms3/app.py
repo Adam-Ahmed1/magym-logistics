@@ -4,6 +4,7 @@ from config import Config
 from i18n import init_i18n
 from landing_data import landing_data
 from media import init_media
+from csv_report import init_csv
 
 from auth import auth_bp
 from blueprints.admin import admin_bp
@@ -21,6 +22,9 @@ def create_app():
 
     # Photos for businesses and products, chosen by rules (see media.py)
     init_media(app)
+
+    # CSV downloads of the report pages: ?format=csv (see csv_report.py)
+    init_csv(app)
 
     # Register authentication blueprint at root level (/login, /register, /logout)
     app.register_blueprint(auth_bp)

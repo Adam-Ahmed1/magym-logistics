@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
+{% from '_ui.html' import csv_button with context %}
 {% block title %}{{ _('My Orders | MAGYM Logistics') }}{% endblock %}
 
 {% macro order_card(o, live) %}
@@ -80,9 +81,12 @@
             <h1 class="page-title">{{ _('My orders') }}</h1>
             <p class="lede mt-2">{{ _('Where each order is now, and when it will arrive.') }}</p>
         </div>
-        <a class="btn btn-ghost btn-sm border border-base-300 self-start md:self-auto" href="{{ url_for('customer.orders') }}">
-            {{ icon('refresh-cw', 'w-4 h-4') }} {{ _('Updated %(now)s, refresh', now=now | dt('%I:%M %p')) }}
-        </a>
+        <div class="flex flex-wrap gap-2 self-start md:self-auto">
+            {% if on_the_way or past %}{{ csv_button(label=_('Download my orders')) }}{% endif %}
+            <a class="btn btn-ghost btn-sm border border-base-300" href="{{ url_for('customer.orders') }}">
+                {{ icon('refresh-cw', 'w-4 h-4') }} {{ _('Updated %(now)s, refresh', now=now | dt('%I:%M %p')) }}
+            </a>
+        </div>
     </div>
 
     <section class="space-y-4">

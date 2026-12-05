@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% import 'partner/_macros.html' as pm %}
 {% from '_icons.html' import icon %}
+{% from '_ui.html' import csv_button with context %}
 {% block title %}{{ _('Performance | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
 
@@ -62,8 +63,13 @@
     <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         <!-- 3.4.d: BusinessSalesReport -->
         <section class="panel panel-pad lg:col-span-3" data-reveal>
-            <h2 class="section-title">{{ _('What brings your revenue') }}</h2>
-            <p class="text-base-content/60 text-sm mt-1">{{ _('Products ranked by revenue in the period.') }}</p>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="section-title">{{ _('What brings your revenue') }}</h2>
+                    <p class="text-base-content/60 text-sm mt-1">{{ _('Products ranked by revenue in the period.') }}</p>
+                </div>
+                {% if sales %}{{ csv_button() }}{% endif %}
+            </div>
             {% if sales %}
             {% set best = sales[0] %}
             <div class="trophy-card mt-6 flex items-center gap-4">

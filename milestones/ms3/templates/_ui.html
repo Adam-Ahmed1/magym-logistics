@@ -19,6 +19,12 @@
 </header>
 {%- endmacro %}
 
+{# Download the table as a CSV file: the same rows, same day or period as the page
+   (csv_report.py). table picks one table on a page that has two. #}
+{% macro csv_button(table=None, label=None, cls='') -%}
+<a href="{{ csv_url(table) }}" download class="btn btn-sm btn-ghost border border-base-300 gap-1.5 {{ cls }}" title="{{ _('Download this table as a CSV file (opens in Excel)') }}">{{ icon('download', 'w-4 h-4') }} {{ label or _('Download CSV') }}</a>
+{%- endmacro %}
+
 {% macro initials_dot(name) -%}
 {% set parts = (name or '?').split() %}
 <span class="w-8 h-8 rounded-full grid place-items-center text-[.7rem] font-extrabold bg-base-200 border border-base-300 flex-none">{{ parts[0][:1] | upper }}{{ parts[-1][:1] | upper if parts | length > 1 }}</span>

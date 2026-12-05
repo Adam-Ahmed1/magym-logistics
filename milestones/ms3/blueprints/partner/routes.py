@@ -26,6 +26,7 @@ from auth import login_required, role_required
 from . import partner_bp
 from flask_babel import gettext as _
 from i18n import join_and
+from csv_report import csv_response, wants_csv
 
 
 BUSINESS_TYPES = ('Restaurant', 'Pharmacy')
@@ -463,6 +464,13 @@ def performance():
 
     sales = db.call_tvf('BusinessSalesReport', [business['business_id'], from_date, to_date])
     sales.sort(key=lambda r: (-(r['revenue_per_product'] or 0), r['product_id']))
+    if wants_csv():
+        return csv_response(f'sales-{from_date}-to-{to_date}', [
+            (_('Product ID'), 'product_id'),
+            (_('Product'), 'product_name'),
+            (_('Units sold'), 'units_sold'),
+            (_('Revenue (EGP)'), 'revenue_per_product'),
+        ], sales)
     total_revenue = sum((r['revenue_per_product'] or 0) for r in sales)
     total_units = sum((r['units_sold'] or 0) for r in sales)
     top_revenue = max((r['revenue_per_product'] or 0 for r in sales), default=0)

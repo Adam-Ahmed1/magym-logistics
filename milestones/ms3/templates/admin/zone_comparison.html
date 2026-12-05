@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% from '_ui.html' import admin_header, period_picker %}
+{% from '_ui.html' import admin_header, period_picker, csv_button with context %}
 
 {% block title %}{{ _('Zone Comparison | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
@@ -79,8 +79,13 @@
     {% endif %}
 
     <section class="panel panel-pad" data-reveal>
-        <h2 class="section-title">{{ _('Zones side by side') }}</h2>
-        <p class="text-sm text-base-content/60 mt-1">{{ _('Orders and commission are for') }} {{ (from_date | dt('%d %b %Y')) }} {{ _('to') }} {{ (to_date | dt('%d %b %Y')) }}{{ _('. Businesses are the ones active now, and delivery speed is over all delivered orders.') }}</p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+                <h2 class="section-title">{{ _('Zones side by side') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Orders and commission are for') }} {{ (from_date | dt('%d %b %Y')) }} {{ _('to') }} {{ (to_date | dt('%d %b %Y')) }}{{ _('. Businesses are the ones active now, and delivery speed is over all delivered orders.') }}</p>
+            </div>
+            {% if zones %}{{ csv_button() }}{% endif %}
+        </div>
 
         <div class="overflow-x-auto -mx-2 px-2 mt-6">
             <table class="table-pro table-stack">

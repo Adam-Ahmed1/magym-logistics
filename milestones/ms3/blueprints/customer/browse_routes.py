@@ -23,6 +23,7 @@ import db
 import error_codes
 from auth import login_required, role_required
 from i18n import fmt_dt, label, money
+from csv_report import csv_response, wants_csv
 
 from . import customer_bp
 from flask_babel import gettext as _, lazy_gettext as _l, ngettext
@@ -514,6 +515,18 @@ def orders():
             "SELECT * FROM dbo.My_Order_History(?) ORDER BY order_date DESC, order_id DESC",
             [customer_id]
         )
+        if wants_csv():
+            return csv_response('my-orders', [
+                (_('Order ID'), 'order_id'),
+                (_('Order date'), 'order_date'),
+                (_('Zone'), lambda o: label(o['zone_name'])),
+                (_('Status'), lambda o: label(o['status'])),
+                (_('Shops'), 'number_of_suborders'),
+                (_('Discount (EGP)'), 'discount_amount'),
+                (_('Total (EGP)'), 'total_amount'),
+                (_('Payment method'), lambda o: label(o['payment_method'])),
+                (_('Refunded (EGP)'), 'refunded_amount'),
+            ], history)
         zone_perf = _zone_performance()
         for order in history:
             summary = _summarise_order(order, _load_parts(order, zone_perf, now))

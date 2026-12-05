@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% from '_ui.html' import admin_header %}
+{% from '_ui.html' import admin_header, csv_button with context %}
 
 {% block title %}{{ _('Market | MAGYM Logistics') }}{% endblock %}
 {% block head %}<link href="{{ url_for('static', filename='roles.css') }}" rel="stylesheet">{% endblock %}
@@ -11,8 +11,13 @@
     {{ admin_header(_('Market'), _('What sells most on the platform, and which businesses do customers love or avoid?'), 'shopping-bag', 'tone-rose') }}
 
     <section class="panel panel-pad" data-reveal>
-        <h2 class="section-title">{{ _('Top selling products') }}</h2>
-        <p class="text-sm text-base-content/60 mt-1">{{ _('The 10 products with the most units sold on the platform, cancelled parts excluded.') }}</p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="section-title">{{ _('Top selling products') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('The 10 products with the most units sold on the platform, cancelled parts excluded.') }}</p>
+            </div>
+            {% if products %}{{ csv_button('products') }}{% endif %}
+        </div>
 
         {% if products %}
         <ol class="mt-6 space-y-4">
@@ -144,8 +149,13 @@
     </div>
 
     <section class="panel panel-pad" data-reveal>
-        <h2 class="section-title">{{ _('All rated businesses') }}</h2>
-        <p class="text-sm text-base-content/60 mt-1">{{ _('Every business with at least one rating, best first.') }}</p>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h2 class="section-title">{{ _('All rated businesses') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Every business with at least one rating, best first.') }}</p>
+            </div>
+            {% if rated %}{{ csv_button('ratings') }}{% endif %}
+        </div>
 
         <div class="overflow-x-auto -mx-2 px-2 mt-6">
             <table class="table-pro">

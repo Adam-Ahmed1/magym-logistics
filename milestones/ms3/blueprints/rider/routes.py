@@ -22,7 +22,8 @@ from auth import login_required, role_required
 
 from . import rider_bp
 from flask_babel import gettext as _
-from i18n import elapsed as _elapsed_label, elapsed_short as _elapsed_short
+from i18n import elapsed as _elapsed_label, elapsed_short as _elapsed_short, label
+from csv_report import csv_response, wants_csv
 
 
 # ==================================================
@@ -211,6 +212,17 @@ def performance():
     rating_rows = db.call_tvf('My_Rating_Summary', [rid()])
     history = db.call_tvf('My_Delivery_History', [rid(), from_date, to_date])
     history.sort(key=lambda h: h['assigned_at'], reverse=True)
+    if wants_csv():
+        return csv_response(f'deliveries-{from_date}-to-{to_date}', [
+            (_('Delivery ID'), 'delivery_id'),
+            (_('Order ID'), 'order_id'),
+            (_('Business'), 'business_name'),
+            (_('Status'), lambda h: label(h['status'])),
+            (_('Assigned at'), 'assigned_at'),
+            (_('Picked up at'), 'picked_up_at'),
+            (_('Delivered at'), 'delivered_at'),
+            (_('Delivery time (min)'), 'tracking_time'),
+        ], history)
 
     # How fast am I: my average minutes from pickup to door in the period,
     # next to the zone's average from ZoneDeliveryPerformance.
