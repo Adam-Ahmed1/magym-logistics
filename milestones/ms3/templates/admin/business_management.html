@@ -71,7 +71,9 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if session.get('admin_role') == 'Super Admin' %}
+                            {# a Super Admin manages every business; a Zone Admin can suspend in their zone #}
+                            {% set is_super = session.get('admin_role') == 'Super Admin' %}
+                            {% if is_super or business.zone_name == session.get('admin_zone_name') %}
 
                                 {% if business.status == 'Active' %}
                                     <form action="{{ url_for('admin.suspend_business', business_id=business.business_id) }}" method="POST"
@@ -83,12 +85,15 @@
                                         <button type="submit" class="btn btn-error btn-sm h-9">{{ icon('ban', 'w-4 h-4') }} {{ _('Suspend') }}</button>
                                     </form>
 
-                                {% elif business.status == 'Suspended' %}
+                                {% elif business.status == 'Suspended' and is_super %}
                                     <form action="{{ url_for('admin.reinstate_business', business_id=business.business_id) }}" method="POST"
                                           data-confirm="{{ _('%(business_name)s will become Active again and customers can order from it.', business_name=business.business_name) }}"
                                           data-confirm-title="{{ _('Reinstate %(business_name)s?', business_name=business.business_name) }}" data-confirm-ok="{{ _('Yes, reinstate') }}" data-confirm-tone="success">
                                         <button type="submit" class="btn btn-success btn-sm text-white">{{ icon('rotate-ccw', 'w-4 h-4') }} {{ _('Reinstate') }}</button>
                                     </form>
+
+                                {% elif business.status == 'Suspended' %}
+                                    <span class="text-sm text-base-content/45">{{ _('Only a Super Admin can reinstate it') }}</span>
 
                                 {% else %}
                                     <span class="text-sm text-base-content/45">{{ _('No action available') }}</span>

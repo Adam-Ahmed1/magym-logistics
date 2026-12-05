@@ -93,6 +93,11 @@ def business_approvals():
         pending_businesses = db.query_all(
             "SELECT * FROM dbo.PendingBusinessApprovals"
         )
+        # A Zone Admin can only approve or reject in their own zone (the procedures
+        # return -3 otherwise), so they see just those
+        if not is_super_admin():
+            pending_businesses = [b for b in pending_businesses
+                                  if b['zone_name'] == session.get('admin_zone_name')]
     except Exception as e:
         print(f"Error loading pending businesses: {e}")
         flash(
@@ -184,17 +189,15 @@ def business_management():
 
 
 # --------------------------------------------------
-# SUSPEND BUSINESS - SUPER ADMIN ONLY
+# SUSPEND BUSINESS - A SUPER ADMIN, OR A ZONE ADMIN IN THEIR ZONE
 # --------------------------------------------------
 
 @admin_bp.route('/suspend-business/<int:business_id>', methods=['POST'])
 @login_required
 @role_required('admin')
 def suspend_business(business_id):
-
-    if not is_super_admin():
-        flash(_("Only Super Admins can suspend businesses."), "error")
-        return redirect(url_for('admin.business_management'))
+    # Any admin may ask: Suspend_Business itself returns -3 for a Zone Admin outside
+    # their zone. Only reinstating is for a Super Admin (Reinstate_Business).
 
     admin_id = session.get('user_id')
     reason = request.form.get('reason', '').strip()

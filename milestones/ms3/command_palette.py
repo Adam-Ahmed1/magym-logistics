@@ -65,6 +65,9 @@ def palette_data():
 
     if role in PAGES:
         for endpoint, name, icon, words in PAGES[role]:
+            # hidden for a Zone Admin, like everywhere else (3.2.a)
+            if endpoint == 'admin.admin_management' and session.get('admin_role') != 'Super Admin':
+                continue
             items.append(_item(pages, name(), icon, url=url_for(endpoint), words=words))
     else:
         items += [
