@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MAGYM Logistics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 05:26+0200\n"
+"POT-Creation-Date: 2026-12-05 06:19+0200\n"
 "PO-Revision-Date: 2026-12-02 01:45+0200\n"
 "Last-Translator: \n"
 "Language: ar_EG\n"
@@ -530,18 +530,18 @@ msgstr "فاتح"
 msgid "Closed"
 msgstr "مقفول"
 
-#: i18n.py:239 templates/customer/_macros.html:43
-#: templates/customer/business.html:66
+#: blueprints/customer/assistant_routes.py:213 i18n.py:239
+#: templates/customer/_macros.html:43 templates/customer/business.html:66
 msgid "Open now"
 msgstr "فاتح دلوقتي"
 
-#: i18n.py:239
+#: blueprints/customer/assistant_routes.py:213 i18n.py:239
 msgid "Closed now"
 msgstr "مقفول دلوقتي"
 
-#: i18n.py:239 templates/customer/business.html:65
-#: templates/partner/_macros.html:100 templates/partner/_macros.html:112
-#: templates/partner/_macros.html:129
+#: blueprints/customer/assistant_routes.py:206 i18n.py:239
+#: templates/customer/business.html:65 templates/partner/_macros.html:100
+#: templates/partner/_macros.html:112 templates/partner/_macros.html:129
 msgid "Open 24 hours"
 msgstr "فاتح 24 ساعة"
 
@@ -1205,6 +1205,623 @@ msgstr "رقم المحل"
 msgid "Reviews"
 msgstr "التقييمات"
 
+#: blueprints/customer/assistant_routes.py:45
+#, python-format
+msgid "Sorry, this is %(late)s late. It was due %(time)s."
+msgstr "آسفين، الطلب ده متأخر %(late)s. كان المفروض يوصل %(time)s."
+
+#: blueprints/customer/assistant_routes.py:47
+#, python-format
+msgid "Arriving around %(time)s, in about %(minutes)s."
+msgstr "هيوصل حوالي %(time)s، يعني كمان %(minutes)s تقريبًا."
+
+#: blueprints/customer/assistant_routes.py:49
+#, python-format
+msgid "Arriving any minute now (the estimate was %(time)s)."
+msgstr "هيوصل في أي لحظة (كان متوقع %(time)s)."
+
+#: blueprints/customer/assistant_routes.py:56
+#, python-format
+msgid ", with %(rider)s"
+msgstr "، مع %(rider)s"
+
+#: blueprints/customer/assistant_routes.py:65
+#: templates/customer/_macros.html:135 templates/customer/order_detail.html:57
+msgid "Delayed"
+msgstr "متأخر"
+
+#: blueprints/customer/assistant_routes.py:69
+msgid "You chose cash, so you will not pay anything."
+msgstr "انت اخترت الدفع كاش، يعني مش هتدفع حاجة."
+
+#: blueprints/customer/assistant_routes.py:71
+#, python-format
+msgid "%(amount)s goes back to your wallet."
+msgstr "هيرجعلك %(amount)s في المحفظة."
+
+#: blueprints/customer/assistant_routes.py:74
+#: blueprints/customer/assistant_routes.py:108
+#: blueprints/customer/assistant_routes.py:340
+#: templates/customer/order_detail.html:14
+#: templates/customer/order_detail.html:22 templates/customer/orders.html:12
+#: templates/rider/_macros.html:166
+#, python-format
+msgid "Order #%(order_id)s"
+msgstr "الطلب رقم %(order_id)s"
+
+#: blueprints/customer/assistant_routes.py:80
+msgid "Track this order"
+msgstr "تابع الطلب ده"
+
+#: blueprints/customer/assistant_routes.py:104
+#: blueprints/customer/assistant_routes.py:143
+msgid "I could not load your orders right now. Please try again."
+msgstr "معرفتش أجيب طلباتك دلوقتي. جرّب تاني."
+
+#: blueprints/customer/assistant_routes.py:113
+#, python-format
+msgid "You have %(num)s order on the way."
+msgid_plural "You have %(num)s orders on the way."
+msgstr[0] "مفيش طلبات في الطريق."
+msgstr[1] "عندك طلب واحد في الطريق."
+msgstr[2] "عندك طلبين في الطريق."
+msgstr[3] "عندك %(num)s طلبات في الطريق."
+msgstr[4] "عندك %(num)s طلب في الطريق."
+msgstr[5] "عندك %(num)s طلب في الطريق."
+
+#: blueprints/customer/assistant_routes.py:114
+msgid "Nothing is on the way right now."
+msgstr "مفيش حاجة في الطريق دلوقتي."
+
+#: blueprints/customer/assistant_routes.py:136
+#, python-format
+msgid "Order #%(order_id)s, delivered %(when)s"
+msgstr "الطلب رقم %(order_id)s، اتوصّل %(when)s"
+
+#: blueprints/customer/assistant_routes.py:166
+#: blueprints/customer/browse_routes.py:556
+#: blueprints/customer/browse_routes.py:588
+#: blueprints/customer/browse_routes.py:636
+msgid "We could not find that order in your account."
+msgstr "مش لاقيين الطلب ده في حسابك."
+
+#: blueprints/customer/assistant_routes.py:176 templates/customer/home.html:119
+msgid "Expires today"
+msgstr "بينتهي النهارده"
+
+#: blueprints/customer/assistant_routes.py:178 templates/customer/home.html:120
+#, python-format
+msgid "Expires tomorrow"
+msgid_plural "Expires in %(num)s days"
+msgstr[0] "بينتهي بكرة"
+msgstr[1] "بينتهي بكرة"
+msgstr[2] "بينتهي بعد يومين"
+msgstr[3] "بينتهي بعد %(num)s أيام"
+msgstr[4] "بينتهي بعد %(num)s يوم"
+msgstr[5] "بينتهي بعد %(num)s يوم"
+
+#: blueprints/customer/assistant_routes.py:179 templates/customer/home.html:121
+#, python-format
+msgid "Expires %(date)s"
+msgstr "بينتهي %(date)s"
+
+#: blueprints/customer/assistant_routes.py:190
+msgid "I could not load your vouchers right now. Please try again."
+msgstr "معرفتش أجيب كوبوناتك دلوقتي. جرّب تاني."
+
+#: blueprints/customer/assistant_routes.py:192
+#, python-format
+msgid "%(value)s off"
+msgstr "خصم %(value)s"
+
+#: blueprints/customer/assistant_routes.py:198
+#, python-format
+msgid "You have %(num)s voucher. Pick it at checkout to use it."
+msgid_plural "You have %(num)s vouchers. Pick one at checkout to use it."
+msgstr[0] "معندكش كوبونات."
+msgstr[1] "عندك كوبون واحد. اختاره وانت بتدفع عشان تستخدمه."
+msgstr[2] "عندك كوبونين. اختار واحد منهم وانت بتدفع عشان تستخدمه."
+msgstr[3] "عندك %(num)s كوبونات. اختار واحد منهم وانت بتدفع عشان تستخدمه."
+msgstr[4] "عندك %(num)s كوبون. اختار واحد منهم وانت بتدفع عشان تستخدمه."
+msgstr[5] "عندك %(num)s كوبون. اختار واحد منهم وانت بتدفع عشان تستخدمه."
+
+#: blueprints/customer/assistant_routes.py:200
+msgid "You have no vouchers right now."
+msgstr "معندكش كوبونات دلوقتي."
+
+#: blueprints/customer/assistant_routes.py:208
+#: templates/partner/_macros.html:100 templates/partner/_macros.html:129
+#, python-format
+msgid "%(opening_hour)s to %(closing_hour)s"
+msgstr "من %(opening_hour)s لـ %(closing_hour)s"
+
+#: blueprints/customer/assistant_routes.py:214
+msgid "Open the shop"
+msgstr "افتح المحل"
+
+#: blueprints/customer/assistant_routes.py:230
+msgid "Add a delivery address first, so I know which shops reach you."
+msgstr "ضيف عنوان توصيل الأول، عشان أعرف أنهي محلات بتوصلّك."
+
+#: blueprints/customer/assistant_routes.py:245
+msgid "I could not look up shops right now. Please try again."
+msgstr "معرفتش أدوّر على المحلات دلوقتي. جرّب تاني."
+
+#: blueprints/customer/assistant_routes.py:248
+#, python-format
+msgid "Here is what matches “%(keyword)s”:"
+msgstr "ده اللي لقيته لـ“%(keyword)s”:"
+
+#: blueprints/customer/assistant_routes.py:250
+#, python-format
+msgid "I could not find a shop or product matching “%(keyword)s” near you."
+msgstr "ملقيتش محل أو منتج اسمه “%(keyword)s” قريب منك."
+
+#: blueprints/customer/assistant_routes.py:252
+msgid "These shops deliver to your active address:"
+msgstr "المحلات دي بتوصّل لعنوانك الحالي:"
+
+#: blueprints/customer/assistant_routes.py:254
+msgid "No shops deliver to your active address yet."
+msgstr "لسه مفيش محلات بتوصّل لعنوانك الحالي."
+
+#: blueprints/customer/assistant_routes.py:263
+msgid "Magym helper"
+msgstr "مساعد MAGYM"
+
+#: blueprints/customer/assistant_routes.py:264
+msgid "Set answers from your account, not AI"
+msgstr "ردود جاهزة من حسابك، مش ذكاء اصطناعي"
+
+#: blueprints/customer/assistant_routes.py:265
+msgid "Help"
+msgstr "مساعدة"
+
+#: blueprints/customer/assistant_routes.py:266
+msgid "Open the help chat"
+msgstr "افتح شات المساعدة"
+
+#: blueprints/customer/assistant_routes.py:267
+msgid "Close the help chat"
+msgstr "اقفل شات المساعدة"
+
+#: blueprints/customer/assistant_routes.py:268
+msgid "Start over"
+msgstr "ابدأ من الأول"
+
+#: blueprints/customer/assistant_routes.py:269
+msgid "Type a question…"
+msgstr "اكتب سؤالك…"
+
+#: blueprints/customer/assistant_routes.py:270
+msgid "Type a shop or a product…"
+msgstr "اكتب اسم محل أو منتج…"
+
+#: blueprints/customer/assistant_routes.py:271
+msgid "Type a short headline…"
+msgstr "اكتب عنوان قصير…"
+
+#: blueprints/customer/assistant_routes.py:272
+msgid "Type the details…"
+msgstr "اكتب التفاصيل…"
+
+#: blueprints/customer/assistant_routes.py:273
+msgid "Send"
+msgstr "ابعت"
+
+#: blueprints/customer/assistant_routes.py:274
+msgid "You said"
+msgstr "انت قلت"
+
+#: blueprints/customer/assistant_routes.py:275
+msgid "The helper is typing"
+msgstr "المساعد بيكتب"
+
+#: blueprints/customer/assistant_routes.py:277
+#, python-format
+msgid ""
+"Hi %(name)s! I can check your orders, vouchers and shops, or pass a "
+"problem on to our team. Pick a question below or type one."
+msgstr ""
+"أهلًا يا %(name)s! أقدر أشوفلك طلباتك وكوبوناتك والمحلات، أو أوصّل مشكلتك"
+" لفريقنا. اختار سؤال من تحت أو اكتبه."
+
+#: blueprints/customer/assistant_routes.py:278
+msgid "Where is my order?"
+msgstr "طلبي فين؟"
+
+#: blueprints/customer/assistant_routes.py:279
+msgid "Cancel an order"
+msgstr "الغي طلب"
+
+#: blueprints/customer/assistant_routes.py:280
+msgid "Rate an order"
+msgstr "قيّم طلب"
+
+#: blueprints/customer/assistant_routes.py:281
+msgid "My vouchers"
+msgstr "كوبوناتي"
+
+#: blueprints/customer/assistant_routes.py:282
+msgid "Is a shop open?"
+msgstr "المحل فاتح؟"
+
+#: blueprints/customer/assistant_routes.py:283
+msgid "Report a problem"
+msgstr "بلّغ عن مشكلة"
+
+#: blueprints/customer/assistant_routes.py:284
+msgid "Back to the menu"
+msgstr "ارجع للقايمة"
+
+#: blueprints/customer/assistant_routes.py:285
+msgid "Anything else I can help with?"
+msgstr "أقدر أساعدك في حاجة تانية؟"
+
+#: blueprints/customer/assistant_routes.py:286
+msgid "Sorry, I did not catch that. I can help with these:"
+msgstr "معلش، مفهمتش قصدك. أقدر أساعدك في دول:"
+
+#: blueprints/customer/assistant_routes.py:287
+msgid "Hello! What can I do for you?"
+msgstr "أهلًا! أقدر أعملك إيه؟"
+
+#: blueprints/customer/assistant_routes.py:288
+msgid "You are welcome! Anything else?"
+msgstr "العفو! محتاج حاجة تانية؟"
+
+#: blueprints/customer/assistant_routes.py:289
+msgid "Something went wrong. Please try again."
+msgstr "حصلت مشكلة. جرّب تاني."
+
+#: blueprints/customer/assistant_routes.py:290
+msgid "You seem to be signed out. Please sign in again."
+msgstr "شكلك خرجت من حسابك. سجّل دخول تاني."
+
+#: blueprints/customer/assistant_routes.py:291
+#, python-format
+msgid "Please keep it under %(max)s characters."
+msgstr "خليه أقل من %(max)s حرف."
+
+#: blueprints/customer/assistant_routes.py:292
+msgid "Skip"
+msgstr "تخطّي"
+
+#: blueprints/customer/assistant_routes.py:294
+msgid "See all my orders"
+msgstr "شوف كل طلباتي"
+
+#: blueprints/customer/assistant_routes.py:295
+msgid "Cancel this order"
+msgstr "الغي الطلب ده"
+
+#: blueprints/customer/assistant_routes.py:296
+msgid "Something is wrong"
+msgstr "فيه مشكلة"
+
+#: blueprints/customer/assistant_routes.py:297
+msgid "Which order do you want to cancel?"
+msgstr "عايز تلغي أنهي طلب؟"
+
+#: blueprints/customer/assistant_routes.py:298
+msgid ""
+"None of your orders can be cancelled now. An order can be cancelled only "
+"before a rider picks up any part of it."
+msgstr ""
+"مفيش طلب من طلباتك ينفع يتلغي دلوقتي. الطلب ينفع يتلغي بس قبل ما الطيار "
+"يستلم أي جزء منه."
+
+#: blueprints/customer/assistant_routes.py:299
+#, python-format
+msgid "Cancel order #%(order_id)s? %(note)s This cannot be undone."
+msgstr "تلغي الطلب رقم %(order_id)s؟ %(note)s ومش هينفع ترجع في الإلغاء."
+
+#: blueprints/customer/assistant_routes.py:300
+msgid "Yes, cancel it"
+msgstr "أيوه، الغيه"
+
+#: blueprints/customer/assistant_routes.py:301
+msgid "No, keep it"
+msgstr "لأ، سيبه"
+
+#: blueprints/customer/assistant_routes.py:302
+msgid "OK, the order stays as it is."
+msgstr "تمام، الطلب هيفضل زي ما هو."
+
+#: blueprints/customer/assistant_routes.py:304
+msgid "Which delivery do you want to rate?"
+msgstr "عايز تقيّم أنهي توصيلة؟"
+
+#: blueprints/customer/assistant_routes.py:305
+msgid "You have rated everything you received. Thank you!"
+msgstr "انت قيّمت كل حاجة وصلتلك. شكرًا!"
+
+#: blueprints/customer/assistant_routes.py:306
+#, python-format
+msgid "How was %(name)s?"
+msgstr "إيه رأيك في %(name)s؟"
+
+#: blueprints/customer/assistant_routes.py:307
+#, python-format
+msgid "%(n)s of 5 stars"
+msgstr "%(n)s من 5 نجوم"
+
+#: blueprints/customer/assistant_routes.py:308
+msgid "Sum it up in a few words. Pick one or type your own."
+msgstr "لخّصها في كلمتين. اختار واحدة أو اكتب بنفسك."
+
+#: blueprints/customer/assistant_routes.py:309
+msgid "Anything to add? This part is optional."
+msgstr "عايز تضيف حاجة؟ الجزء ده اختياري."
+
+#: blueprints/customer/assistant_routes.py:311
+msgid "Excellent"
+msgstr "ممتاز"
+
+#: blueprints/customer/assistant_routes.py:311
+msgid "Fast delivery"
+msgstr "توصيل سريع"
+
+#: blueprints/customer/assistant_routes.py:311
+msgid "Great quality"
+msgstr "جودة عالية"
+
+#: blueprints/customer/assistant_routes.py:312
+msgid "Very good"
+msgstr "كويس جدًا"
+
+#: blueprints/customer/assistant_routes.py:312
+msgid "Arrived on time"
+msgstr "وصل في ميعاده"
+
+#: blueprints/customer/assistant_routes.py:313
+msgid "It was OK"
+msgstr "كان عادي"
+
+#: blueprints/customer/assistant_routes.py:313
+msgid "Could be better"
+msgstr "كان ممكن أحسن"
+
+#: blueprints/customer/assistant_routes.py:314
+msgid "Not great"
+msgstr "مش أحسن حاجة"
+
+#: blueprints/customer/assistant_routes.py:314
+msgid "Arrived late"
+msgstr "وصل متأخر"
+
+#: blueprints/customer/assistant_routes.py:315
+msgid "Very disappointed"
+msgstr "زعلان جدًا"
+
+#: blueprints/customer/assistant_routes.py:315
+msgid "Wrong or missing item"
+msgstr "حاجة غلط أو ناقصة"
+
+#: blueprints/customer/assistant_routes.py:318
+msgid "Go to my cart"
+msgstr "روح للسلة"
+
+#: blueprints/customer/assistant_routes.py:319
+msgid "Ends soon"
+msgstr "هيخلص قريب"
+
+#: blueprints/customer/assistant_routes.py:320
+msgid "Check another shop"
+msgstr "شوف محل تاني"
+
+#: blueprints/customer/assistant_routes.py:321
+msgid "Type the name of a shop or a product, and I will check it."
+msgstr "اكتب اسم محل أو منتج، وأنا أشوفهولك."
+
+#: blueprints/customer/assistant_routes.py:322
+#: templates/customer/addresses.html:58 templates/customer/cart.html:34
+#: templates/customer/home.html:44
+msgid "Add an address"
+msgstr "ضيف عنوان"
+
+#: blueprints/customer/assistant_routes.py:324
+msgid "Sorry to hear that. What is your complaint about?"
+msgstr "آسفين جدًا. الشكوى عن إيه؟"
+
+#: blueprints/customer/assistant_routes.py:326
+msgid "An order"
+msgstr "طلب"
+
+#: blueprints/customer/assistant_routes.py:326
+msgid "What went wrong with the order?"
+msgstr "إيه المشكلة في الطلب؟"
+
+#: blueprints/customer/assistant_routes.py:327
+msgid "It is late or has not arrived"
+msgstr "متأخر أو لسه موصلش"
+
+#: blueprints/customer/assistant_routes.py:327
+msgid "An item was missing"
+msgstr "فيه حاجة ناقصة"
+
+#: blueprints/customer/assistant_routes.py:327
+msgid "I got the wrong item"
+msgstr "جالي حاجة غلط"
+
+#: blueprints/customer/assistant_routes.py:327
+msgid "It was damaged or spilled"
+msgstr "وصل بايظ أو مدلوق"
+
+#: blueprints/customer/assistant_routes.py:328
+msgid "A rider"
+msgstr "طيار"
+
+#: blueprints/customer/assistant_routes.py:328
+msgid "What happened with the rider?"
+msgstr "إيه اللي حصل مع الطيار؟"
+
+#: blueprints/customer/assistant_routes.py:329
+msgid "They were rude"
+msgstr "اتعامل بقلة ذوق"
+
+#: blueprints/customer/assistant_routes.py:329
+msgid "They were late"
+msgstr "اتأخر"
+
+#: blueprints/customer/assistant_routes.py:329
+msgid "They did not follow my instructions"
+msgstr "ممشيش على تعليماتي"
+
+#: blueprints/customer/assistant_routes.py:330
+msgid "A shop"
+msgstr "محل"
+
+#: blueprints/customer/assistant_routes.py:330
+msgid "What was the problem with the shop?"
+msgstr "إيه المشكلة مع المحل؟"
+
+#: blueprints/customer/assistant_routes.py:331
+msgid "Poor quality"
+msgstr "الجودة وحشة"
+
+#: blueprints/customer/assistant_routes.py:331
+msgid "Wrong prices"
+msgstr "الأسعار غلط"
+
+#: blueprints/customer/assistant_routes.py:331
+msgid "It was closed when it said open"
+msgstr "كان قافل وهو مكتوب إنه فاتح"
+
+#: blueprints/customer/assistant_routes.py:332
+msgid "Payment or refund"
+msgstr "الدفع أو استرجاع الفلوس"
+
+#: blueprints/customer/assistant_routes.py:332
+msgid "What went wrong with the payment?"
+msgstr "إيه المشكلة في الدفع؟"
+
+#: blueprints/customer/assistant_routes.py:333
+msgid "I was charged the wrong amount"
+msgstr "اتخصم مني مبلغ غلط"
+
+#: blueprints/customer/assistant_routes.py:333
+msgid "My refund did not arrive"
+msgstr "فلوسي مرجعتش"
+
+#: blueprints/customer/assistant_routes.py:333
+msgid "A voucher did not work"
+msgstr "الكوبون مشتغلش"
+
+#: blueprints/customer/assistant_routes.py:334
+msgid "The website"
+msgstr "الموقع"
+
+#: blueprints/customer/assistant_routes.py:334
+msgid "What went wrong on the website?"
+msgstr "إيه المشكلة في الموقع؟"
+
+#: blueprints/customer/assistant_routes.py:335
+msgid "A page did not load"
+msgstr "صفحة مفتحتش"
+
+#: blueprints/customer/assistant_routes.py:335
+msgid "It was hard to use"
+msgstr "كان صعب في الاستخدام"
+
+#: blueprints/customer/assistant_routes.py:336
+#: blueprints/customer/assistant_routes.py:338
+msgid "Something else"
+msgstr "حاجة تانية"
+
+#: blueprints/customer/assistant_routes.py:341
+msgid "Report the delay"
+msgstr "بلّغ عن التأخير"
+
+#: blueprints/customer/assistant_routes.py:342
+#, python-format
+msgid ""
+"I’m really sorry order #%(order_id)s is this late. I can pass a report on"
+" to our team right away."
+msgstr ""
+"آسفين جدًا إن الطلب رقم %(order_id)s اتأخر كده. أقدر أوصّل بلاغ لفريقنا "
+"دلوقتي."
+
+#: blueprints/customer/assistant_routes.py:343
+msgid ""
+"I’m sorry some of your orders are this late. I can pass a report on to "
+"our team right away."
+msgstr "آسفين إن في طلبات ليك متأخرة كده. أقدر أوصّل بلاغ لفريقنا دلوقتي."
+
+#: blueprints/customer/assistant_routes.py:344
+msgid "Which order do you want to report?"
+msgstr "عايز تبلّغ عن أنهي طلب؟"
+
+#: blueprints/customer/assistant_routes.py:345
+msgid "Is there anything the team should know? This part is optional."
+msgstr "فيه حاجة عايز الفريق يعرفها؟ الجزء ده اختياري."
+
+#: blueprints/customer/assistant_routes.py:346
+msgid "It is very late"
+msgstr "متأخر جدًا"
+
+#: blueprints/customer/assistant_routes.py:347
+msgid "Which order was it?"
+msgstr "كان أنهي طلب؟"
+
+#: blueprints/customer/assistant_routes.py:348
+msgid "Not about one order"
+msgstr "مش عن طلب معيّن"
+
+#: blueprints/customer/assistant_routes.py:349
+msgid "Tell us what happened, in your own words. This part is optional."
+msgstr "احكيلنا اللي حصل بكلامك. الجزء ده اختياري."
+
+#: blueprints/customer/assistant_routes.py:350
+msgid "Here is your complaint. Shall I send it to the team?"
+msgstr "دي شكوتك. أبعتها للفريق؟"
+
+#: blueprints/customer/assistant_routes.py:351
+msgid "About"
+msgstr "عن"
+
+#: blueprints/customer/assistant_routes.py:352 templates/admin/home.html:103
+msgid "Problem"
+msgstr "المشكلة"
+
+#: blueprints/customer/assistant_routes.py:353 templates/admin/home.html:99
+#: templates/rider/performance.html:215
+msgid "Order"
+msgstr "الطلب"
+
+#: blueprints/customer/assistant_routes.py:354
+msgid "Details"
+msgstr "التفاصيل"
+
+#: blueprints/customer/assistant_routes.py:355
+msgid "No details"
+msgstr "من غير تفاصيل"
+
+#: blueprints/customer/assistant_routes.py:356
+msgid "Send it"
+msgstr "ابعتها"
+
+#: blueprints/customer/assistant_routes.py:357
+msgid "Start again"
+msgstr "ابدأ تاني"
+
+#: blueprints/customer/assistant_routes.py:358
+msgid "Never mind"
+msgstr "خلاص، مش مهم"
+
+#: blueprints/customer/assistant_routes.py:359
+#, python-format
+msgid ""
+"Sent! Your complaint is with the Magym team, and they will get back to "
+"you. Your reference is %(ref)s."
+msgstr ""
+"اتبعتت! شكوتك وصلت لفريق MAGYM، وهيردوا عليك. الرقم المرجعي بتاعها "
+"%(ref)s."
+
+#: blueprints/customer/assistant_routes.py:360
+msgid "OK, I did not send anything."
+msgstr "تمام، مبعتش حاجة."
+
 #: blueprints/customer/browse_routes.py:40
 msgid "Order placed"
 msgstr "الطلب اتعمل"
@@ -1214,7 +1831,7 @@ msgid "Rider assigned"
 msgstr "الطيار اتحدد"
 
 #: blueprints/customer/browse_routes.py:42 templates/customer/_macros.html:60
-#: templates/customer/orders.html:94 templates/rider/_macros.html:168
+#: templates/customer/orders.html:90 templates/rider/_macros.html:168
 msgid "On the way"
 msgstr "في الطريق"
 
@@ -1389,17 +2006,11 @@ msgstr "المبلغ المرتجع (ج.م)"
 msgid "We could not load your orders right now. Please try again."
 msgstr "مقدرناش نحمّل طلباتك دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:556
-#: blueprints/customer/browse_routes.py:590
-#: blueprints/customer/browse_routes.py:633
-msgid "We could not find that order in your account."
-msgstr "مش لاقيين الطلب ده في حسابك."
-
 #: blueprints/customer/browse_routes.py:563
 msgid "We could not open this order right now. Please try again."
 msgstr "مقدرناش نفتح الطلب ده دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:605
+#: blueprints/customer/browse_routes.py:602
 #, python-format
 msgid ""
 "Order #%(order_id)s was cancelled. You chose cash on delivery, so you "
@@ -1408,24 +2019,24 @@ msgstr ""
 "الطلب رقم %(order_id)s اتلغى. إنت اخترت الدفع كاش عند الاستلام، فمش هتدفع"
 " الـ %(refunded_now)s."
 
-#: blueprints/customer/browse_routes.py:607
+#: blueprints/customer/browse_routes.py:604
 #, python-format
 msgid ""
 "Order #%(order_id)s was cancelled and %(refunded_now)s was refunded to "
 "your wallet."
 msgstr "الطلب رقم %(order_id)s اتلغى و%(refunded_now)s رجعوا لمحفظتك."
 
-#: blueprints/customer/browse_routes.py:609
+#: blueprints/customer/browse_routes.py:605
 #, python-format
 msgid "Order #%(order_id)s was cancelled."
 msgstr "الطلب رقم %(order_id)s اتلغى."
 
-#: blueprints/customer/browse_routes.py:612
+#: blueprints/customer/browse_routes.py:608
 #, python-format
 msgid "Order #%(order_id)s is already cancelled."
 msgstr "الطلب رقم %(order_id)s متلغي أصلاً."
 
-#: blueprints/customer/browse_routes.py:614
+#: blueprints/customer/browse_routes.py:609
 #, python-format
 msgid ""
 "Order #%(order_id)s cannot be cancelled because a part of it was already "
@@ -1434,24 +2045,24 @@ msgstr ""
 "الطلب رقم %(order_id)s مينفعش يتلغى عشان جزء منه اتسلّم أو اتوصّل. تقدر "
 "تكتب رأيك لما يوصل."
 
-#: blueprints/customer/browse_routes.py:616
+#: blueprints/customer/browse_routes.py:611
 msgid "The order could not be cancelled right now. Please try again."
 msgstr "مقدرناش نلغي الطلب دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:619
-#: blueprints/customer/browse_routes.py:660
+#: blueprints/customer/browse_routes.py:613
+#: blueprints/customer/browse_routes.py:663
 msgid "We could not find that order. Refresh the page and try again."
 msgstr "مش لاقيين الطلب ده. حدّث الصفحة وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:638
+#: blueprints/customer/browse_routes.py:641
 msgid "Choose the address to deliver the new order to."
 msgstr "اختار العنوان اللي الطلب الجديد هيتوصّل عليه."
 
-#: blueprints/customer/browse_routes.py:644
+#: blueprints/customer/browse_routes.py:647
 msgid "Choose one of your own addresses from the list."
 msgstr "اختار عنوان من عناوينك اللي في القايمة."
 
-#: blueprints/customer/browse_routes.py:654
+#: blueprints/customer/browse_routes.py:657
 #, python-format
 msgid ""
 "The available products of order #%(order_id)s are now in a new cart for "
@@ -1461,7 +2072,7 @@ msgstr ""
 "المنتجات المتاحة من الطلب رقم %(order_id)s بقت في سلة جديدة لـ "
 "«%(description)s»، وده بقى عنوانك الحالي. راجع السلة وكمّل الطلب."
 
-#: blueprints/customer/browse_routes.py:661
+#: blueprints/customer/browse_routes.py:664
 #, python-format
 msgid ""
 "You already have an open cart for \"%(description)s\". Check out that "
@@ -1470,13 +2081,13 @@ msgstr ""
 "عندك سلة مفتوحة لـ «%(description)s» أصلاً. كمّل الطلب ده الأول، أو اطلب "
 "تاني على عنوان تاني في %(zone_name)s."
 
-#: blueprints/customer/browse_routes.py:662
+#: blueprints/customer/browse_routes.py:665
 msgid ""
 "Your account is blacklisted, so you cannot place new orders. Contact "
 "support."
 msgstr "حسابك محظور، فمتقدرش تعمل طلبات جديدة. كلّم الدعم."
 
-#: blueprints/customer/browse_routes.py:663
+#: blueprints/customer/browse_routes.py:666
 #, python-format
 msgid ""
 "This order was delivered in %(zone_name)s, but \"%(description)s\" is in "
@@ -1485,7 +2096,7 @@ msgstr ""
 "الطلب ده اتوصّل في %(zone_name)s، لكن «%(description)s» في "
 "%(zone_name2)s. اختار عنوان في %(zone_name3)s."
 
-#: blueprints/customer/browse_routes.py:664
+#: blueprints/customer/browse_routes.py:667
 msgid ""
 "None of the products from this order can be ordered right now (they are "
 "unavailable or the business is not taking orders). Browse for something "
@@ -1495,67 +2106,67 @@ msgstr ""
 "طلبات). دوّر على حاجة تانية."
 
 #: blueprints/customer/browse_routes.py:692
-#: blueprints/customer/browse_routes.py:739
+#: blueprints/customer/browse_routes.py:745
 msgid "We could not find that part of your order."
 msgstr "مش لاقيين الجزء ده من طلبك."
 
-#: blueprints/customer/browse_routes.py:700
+#: blueprints/customer/browse_routes.py:699
 msgid "Write a short headline for your review."
 msgstr "اكتب عنوان قصير لتقييمك."
 
-#: blueprints/customer/browse_routes.py:703
+#: blueprints/customer/browse_routes.py:701
 msgid "The headline can have at most 100 characters. Shorten it and try again."
 msgstr "العنوان ممكن يكون 100 حرف بالكتير. قصّره وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:706
+#: blueprints/customer/browse_routes.py:703
 msgid "The review can have at most 500 characters. Shorten it and try again."
 msgstr "التقييم ممكن يكون 500 حرف بالكتير. قصّره وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:709
+#: blueprints/customer/browse_routes.py:705
 msgid "Pick a rating from 1 to 5 stars."
 msgstr "اختار تقييم من 1 لـ 5 نجوم."
 
-#: blueprints/customer/browse_routes.py:719
+#: blueprints/customer/browse_routes.py:714
 #, python-format
 msgid "Thank you! Your %(rating)s-star review of %(business_name)s was posted."
 msgstr "شكراً! تقييمك لـ %(business_name)s بـ %(rating)s نجوم اتنشر."
 
-#: blueprints/customer/browse_routes.py:722
+#: blueprints/customer/browse_routes.py:716
 msgid "Your review is missing a headline or a rating. Fill them in and try again."
 msgstr "تقييمك ناقصه عنوان أو عدد نجوم. كمّلهم وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:723
+#: blueprints/customer/browse_routes.py:717
 #, python-format
 msgid "You already reviewed the %(business_name)s part of this order."
 msgstr "إنت قيّمت جزء %(business_name)s من الطلب ده قبل كده."
 
-#: blueprints/customer/browse_routes.py:724
+#: blueprints/customer/browse_routes.py:718
 #, python-format
 msgid "You can review %(business_name)s once this part of the order is delivered."
 msgstr "تقدر تقيّم %(business_name)s لما الجزء ده من الطلب يتوصّل."
 
-#: blueprints/customer/browse_routes.py:744
-#: blueprints/customer/browse_routes.py:758
+#: blueprints/customer/browse_routes.py:750
+#: blueprints/customer/browse_routes.py:764
 msgid "Pick a rider rating from 1 to 5 stars."
 msgstr "اختار تقييم للطيار من 1 لـ 5 نجوم."
 
-#: blueprints/customer/browse_routes.py:753
-#: templates/customer/order_detail.html:122
-#: templates/customer/order_detail.html:127
+#: blueprints/customer/browse_routes.py:759
+#: templates/customer/order_detail.html:124
+#: templates/customer/order_detail.html:129
 msgid "your rider"
 msgstr "الطيار بتاعك"
 
-#: blueprints/customer/browse_routes.py:755
+#: blueprints/customer/browse_routes.py:761
 #, python-format
 msgid "Thanks! You rated %(rider)s %(rating)s out of 5."
 msgstr "شكراً! إديت %(rider)s تقييم %(rating)s من 5."
 
-#: blueprints/customer/browse_routes.py:759
+#: blueprints/customer/browse_routes.py:765
 #, python-format
 msgid "You already rated %(rider)s for this delivery."
 msgstr "إنت قيّمت %(rider)s على التوصيلة دي قبل كده."
 
-#: blueprints/customer/browse_routes.py:760
+#: blueprints/customer/browse_routes.py:766
 msgid "You can rate the rider once this part of the order is delivered."
 msgstr "تقدر تقيّم الطيار لما الجزء ده من الطلب يتوصّل."
 
@@ -2514,7 +3125,7 @@ msgstr "لأ، ارجع"
 msgid "Yes, continue"
 msgstr "أيوه، كمّل"
 
-#: templates/base.html:296 templates/customer/order_detail.html:205
+#: templates/base.html:296 templates/customer/order_detail.html:207
 msgid "Close"
 msgstr "اقفل"
 
@@ -3874,8 +4485,8 @@ msgstr "طلبات النهارده"
 msgid "Avg delivery today"
 msgstr "متوسط التوصيل النهارده"
 
-#: templates/admin/home.html:80 templates/customer/_macros.html:113
-#: templates/customer/business.html:73 templates/customer/orders.html:41
+#: templates/admin/home.html:80 templates/customer/_macros.html:138
+#: templates/customer/business.html:73 templates/customer/orders.html:37
 msgid "min"
 msgstr "دقيقة"
 
@@ -3900,10 +4511,6 @@ msgstr ""
 "الإجمالي المتوقع هو مجموع أجزاء الطلب ورسوم التوصيل ناقص الخصم. كل طلب من"
 " دول مختلف عنه أو عن المدفوع."
 
-#: templates/admin/home.html:99 templates/rider/performance.html:215
-msgid "Order"
-msgstr "الطلب"
-
 #: templates/admin/home.html:100
 msgid "Expected total"
 msgstr "الإجمالي المتوقع"
@@ -3915,10 +4522,6 @@ msgstr "إجمالي الطلب"
 #: templates/admin/home.html:102 templates/customer/_checkout_steps.html:3
 msgid "Payment"
 msgstr "الدفع"
-
-#: templates/admin/home.html:103
-msgid "Problem"
-msgstr "المشكلة"
 
 #: templates/admin/home.html:115
 msgid "No payment recorded"
@@ -4695,44 +5298,78 @@ msgstr "الجزء ده اتلغى"
 msgid "(rider %(rider_name)s)"
 msgstr "(الطيار %(rider_name)s)"
 
-#: templates/customer/_macros.html:110 templates/customer/order_detail.html:55
-msgid "Delayed"
-msgstr "متأخر"
+#: templates/customer/_macros.html:110
+msgid "We’re sorry, this order is very late"
+msgstr "آسفين، الطلب ده متأخر جدًا"
 
 #: templates/customer/_macros.html:111
+#, python-format
+msgid ""
+"It was due %(eta)s and is now %(late)s late. That is much longer than any"
+" order should take."
+msgstr ""
+"كان المفروض يوصل %(eta)s، ودلوقتي متأخر %(late)s. ده وقت أطول بكتير من "
+"اللي أي طلب المفروض ياخده."
+
+#: templates/customer/_macros.html:114
+msgid ""
+"Nothing has been picked up yet, so you can still cancel it and you will "
+"not pay anything."
+msgstr "لسه محدش استلم أي حاجة منه، فتقدر تلغيه ومش هتدفع حاجة."
+
+#: templates/customer/_macros.html:115
+#, python-format
+msgid ""
+"Nothing has been picked up yet, so you can still cancel it and get "
+"%(refund)s back in your wallet."
+msgstr "لسه محدش استلم أي حاجة منه، فتقدر تلغيه ويرجعلك %(refund)s في المحفظة."
+
+#: templates/customer/_macros.html:116
+msgid "Open Details to cancel it."
+msgstr "افتح التفاصيل عشان تلغيه."
+
+#: templates/customer/_macros.html:118
+msgid "A rider already picked up part of it, so it can no longer be cancelled."
+msgstr "طيار استلم جزء منه خلاص، فمبقاش ينفع يتلغي."
+
+#: templates/customer/_macros.html:123
+msgid "Tell us what happened"
+msgstr "احكيلنا اللي حصل"
+
+#: templates/customer/_macros.html:136
 #, python-format
 msgid "(expected %(eta)s, %(late)s late)"
 msgstr "(كان متوقع %(eta)s، متأخر %(late)s)"
 
-#: templates/customer/_macros.html:113
+#: templates/customer/_macros.html:138
 msgid "Arrives in about"
 msgstr "هيوصل في حوالي"
 
-#: templates/customer/_macros.html:114
+#: templates/customer/_macros.html:139
 #, python-format
 msgid "(around %(eta)s)"
 msgstr "(حوالي %(eta)s)"
 
-#: templates/customer/_macros.html:116 templates/customer/orders.html:44
+#: templates/customer/_macros.html:141 templates/customer/orders.html:40
 msgid "Arriving any minute now"
 msgstr "هيوصل في أي لحظة"
 
-#: templates/customer/_macros.html:117
+#: templates/customer/_macros.html:142
 #, python-format
 msgid "(expected around %(eta)s, running a little late)"
 msgstr "(كان متوقع حوالي %(eta)s، متأخر شوية)"
 
-#: templates/customer/_macros.html:119
+#: templates/customer/_macros.html:144
 #, python-format
 msgid "How we estimate: %(eta_basis)s"
 msgstr "بنحسبها إزاي: %(eta_basis)s"
 
-#: templates/customer/_macros.html:124
+#: templates/customer/_macros.html:149
 #, python-format
 msgid "Delivered %(delivered_at)s"
 msgstr "اتوصّل %(delivered_at)s"
 
-#: templates/customer/_macros.html:124
+#: templates/customer/_macros.html:149
 #, python-format
 msgid ", took %(time)s"
 msgstr "، خد %(time)s"
@@ -4752,7 +5389,7 @@ msgid "Favorites"
 msgstr "المفضّلة"
 
 #: templates/customer/_nav.html:8 templates/customer/home.html:156
-#: templates/customer/order_detail.html:13 templates/customer/orders.html:81
+#: templates/customer/order_detail.html:13 templates/customer/orders.html:77
 msgid "My orders"
 msgstr "طلباتي"
 
@@ -4874,11 +5511,6 @@ msgstr "لسه معندكش عناوين."
 #: templates/customer/addresses.html:51
 msgid "Add your first one below. It becomes your active address."
 msgstr "ضيف أول عنوان تحت. هيبقى عنوانك الحالي."
-
-#: templates/customer/addresses.html:58 templates/customer/cart.html:34
-#: templates/customer/home.html:44
-msgid "Add an address"
-msgstr "ضيف عنوان"
 
 #: templates/customer/addresses.html:60
 msgid "The new address becomes your active address."
@@ -5721,26 +6353,6 @@ msgstr "استخدم واحد دلوقتي"
 msgid "Promo code"
 msgstr "كود الخصم"
 
-#: templates/customer/home.html:119
-msgid "Expires today"
-msgstr "بينتهي النهارده"
-
-#: templates/customer/home.html:120
-#, python-format
-msgid "Expires tomorrow"
-msgid_plural "Expires in %(num)s days"
-msgstr[0] "بينتهي بكرة"
-msgstr[1] "بينتهي بكرة"
-msgstr[2] "بينتهي بعد يومين"
-msgstr[3] "بينتهي بعد %(num)s أيام"
-msgstr[4] "بينتهي بعد %(num)s يوم"
-msgstr[5] "بينتهي بعد %(num)s يوم"
-
-#: templates/customer/home.html:121
-#, python-format
-msgid "Expires %(date)s"
-msgstr "بينتهي %(date)s"
-
 #: templates/customer/home.html:131
 msgid "No vouchers right now"
 msgstr "مفيش كوبونات دلوقتي"
@@ -5838,13 +6450,6 @@ msgstr "ظبّط الكروت"
 msgid "Order #%(order_id)s | MAGYM Logistics"
 msgstr "الطلب رقم %(order_id)s | MAGYM"
 
-#: templates/customer/order_detail.html:14
-#: templates/customer/order_detail.html:22 templates/customer/orders.html:12
-#: templates/rider/_macros.html:166
-#, python-format
-msgid "Order #%(order_id)s"
-msgstr "الطلب رقم %(order_id)s"
-
 #: templates/customer/order_detail.html:23
 #, python-format
 msgid "Placed %(order_date)s, delivered in %(zone_name)s"
@@ -5858,86 +6463,86 @@ msgstr "الغي الطلب"
 msgid "Reorder"
 msgstr "اطلب تاني"
 
-#: templates/customer/order_detail.html:37
+#: templates/customer/order_detail.html:39
 msgid "Total paid"
 msgstr "إجمالي المدفوع"
 
-#: templates/customer/order_detail.html:39
+#: templates/customer/order_detail.html:41
 #, python-format
 msgid ", voucher saved %(discount_amount)s"
 msgstr "، والكوبون وفّر %(discount_amount)s"
 
-#: templates/customer/order_detail.html:45
+#: templates/customer/order_detail.html:47
 msgid "Refunded"
 msgstr "رجع"
 
-#: templates/customer/order_detail.html:47
+#: templates/customer/order_detail.html:49
 msgid "to your wallet"
 msgstr "لمحفظتك"
 
-#: templates/customer/order_detail.html:47
+#: templates/customer/order_detail.html:49
 msgid "not collected (cash)"
 msgstr "متحصّلش (كاش)"
 
-#: templates/customer/order_detail.html:53
+#: templates/customer/order_detail.html:55
 msgid "Estimated arrival"
 msgstr "الوصول المتوقع"
 
-#: templates/customer/order_detail.html:53
+#: templates/customer/order_detail.html:55
 msgid "Parts"
 msgstr "الأجزاء"
 
-#: templates/customer/order_detail.html:56
+#: templates/customer/order_detail.html:58
 #, python-format
 msgid "%(late)s late"
 msgstr "متأخر %(late)s"
 
-#: templates/customer/order_detail.html:59
+#: templates/customer/order_detail.html:61
 #, python-format
 msgid "in about %(eta_minutes)s min"
 msgstr "في حوالي %(eta_minutes)s دقيقة"
 
-#: templates/customer/order_detail.html:59
+#: templates/customer/order_detail.html:61
 msgid "any minute now"
 msgstr "في أي لحظة"
 
-#: templates/customer/order_detail.html:62
+#: templates/customer/order_detail.html:64
 msgid "one per business"
 msgstr "واحد لكل محل"
 
-#: templates/customer/order_detail.html:70
+#: templates/customer/order_detail.html:72
 msgid "Where each part is now"
 msgstr "كل جزء فين دلوقتي"
 
-#: templates/customer/order_detail.html:82
+#: templates/customer/order_detail.html:84
 #, python-format
 msgid "Items %(total_price)s + delivery %(delivery_fee)s"
 msgstr "منتجات %(total_price)s + توصيل %(delivery_fee)s"
 
-#: templates/customer/order_detail.html:83
+#: templates/customer/order_detail.html:85
 msgid ", rider"
 msgstr "، الطيار"
 
-#: templates/customer/order_detail.html:96
+#: templates/customer/order_detail.html:98
 #, python-format
 msgid "Review %(business_name)s"
 msgstr "قيّم %(business_name)s"
 
-#: templates/customer/order_detail.html:98
+#: templates/customer/order_detail.html:100
 msgid "You already reviewed this part. Thank you!"
 msgstr "إنت قيّمت الجزء ده قبل كده. شكراً!"
 
-#: templates/customer/order_detail.html:102 templates/rider/home.html:63
+#: templates/customer/order_detail.html:104 templates/rider/home.html:63
 msgid "Your rating"
 msgstr "تقييمك"
 
-#: templates/customer/order_detail.html:103
+#: templates/customer/order_detail.html:105
 #, python-format
 msgid "Rating for %(business_name)s"
 msgstr "تقييم %(business_name)s"
 
-#: templates/customer/order_detail.html:105
-#: templates/customer/order_detail.html:130
+#: templates/customer/order_detail.html:107
+#: templates/customer/order_detail.html:132
 #, python-format
 msgid "%(num)s star"
 msgid_plural "%(num)s stars"
@@ -5948,54 +6553,54 @@ msgstr[3] "%(num)s نجوم"
 msgstr[4] "%(num)s نجمة"
 msgstr[5] "%(num)s نجمة"
 
-#: templates/customer/order_detail.html:109
+#: templates/customer/order_detail.html:111
 msgid "Headline, e.g. Hot and on time"
 msgstr "العنوان، مثلاً سخن وفي معاده"
 
-#: templates/customer/order_detail.html:110
+#: templates/customer/order_detail.html:112
 msgid "Tell others more (optional, up to 500 characters)"
 msgstr "احكي أكتر للناس (اختياري، لحد 500 حرف)"
 
-#: templates/customer/order_detail.html:111
+#: templates/customer/order_detail.html:113
 msgid "Post review"
 msgstr "انشر التقييم"
 
-#: templates/customer/order_detail.html:118
+#: templates/customer/order_detail.html:120
 msgid "Rate your rider"
 msgstr "قيّم الطيار"
 
-#: templates/customer/order_detail.html:120
+#: templates/customer/order_detail.html:122
 msgid "No rider was assigned to this part."
 msgstr "مفيش طيار اتحدد للجزء ده."
 
-#: templates/customer/order_detail.html:122
+#: templates/customer/order_detail.html:124
 #, python-format
 msgid "You rated %(rider)s"
 msgstr "إنت قيّمت %(rider)s"
 
-#: templates/customer/order_detail.html:127
+#: templates/customer/order_detail.html:129
 #, python-format
 msgid "How was %(rider)s?"
 msgstr "%(rider)s كان عامل إيه؟"
 
-#: templates/customer/order_detail.html:128
+#: templates/customer/order_detail.html:130
 msgid "Rider rating"
 msgstr "تقييم الطيار"
 
-#: templates/customer/order_detail.html:133
+#: templates/customer/order_detail.html:135
 msgid "Rate rider"
 msgstr "قيّم الطيار"
 
-#: templates/customer/order_detail.html:139
+#: templates/customer/order_detail.html:141
 msgid "You can review this part and rate the rider once it is delivered."
 msgstr "تقدر تقيّم الجزء ده والطيار بعد ما يتوصّل."
 
-#: templates/customer/order_detail.html:151
+#: templates/customer/order_detail.html:153
 #, python-format
 msgid "Cancel order #%(order_id)s?"
 msgstr "تلغي الطلب رقم %(order_id)s؟"
 
-#: templates/customer/order_detail.html:153
+#: templates/customer/order_detail.html:155
 #, python-format
 msgid ""
 "The %(num)s part of this order that has not been picked up will be "
@@ -6016,41 +6621,41 @@ msgstr[5] ""
 "كل الـ %(num)s جزء اللي لسه متسلّموش من الطلب ده هيتلغوا والطيارين "
 "هيتسابوا."
 
-#: templates/customer/order_detail.html:157
+#: templates/customer/order_detail.html:159
 msgid "You chose cash on delivery, so you will not pay the"
 msgstr "إنت اخترت كاش عند الاستلام، فمش هتدفع الـ"
 
-#: templates/customer/order_detail.html:159
+#: templates/customer/order_detail.html:161
 msgid "will be refunded to your wallet."
 msgstr "هيرجعوا لمحفظتك."
 
-#: templates/customer/order_detail.html:161
+#: templates/customer/order_detail.html:163
 msgid "Your voucher will be returned so you can use it again."
 msgstr "الكوبون بتاعك هيرجعلك عشان تستخدمه تاني."
 
-#: templates/customer/order_detail.html:163
+#: templates/customer/order_detail.html:165
 msgid "This cannot be undone."
 msgstr "مينفعش ترجع في ده."
 
-#: templates/customer/order_detail.html:165
+#: templates/customer/order_detail.html:167
 msgid "Keep my order"
 msgstr "خلّي الطلب"
 
-#: templates/customer/order_detail.html:167
+#: templates/customer/order_detail.html:169
 msgid "Yes, cancel order"
 msgstr "أيوه، الغي الطلب"
 
-#: templates/customer/order_detail.html:171
-#: templates/customer/order_detail.html:208
+#: templates/customer/order_detail.html:173
+#: templates/customer/order_detail.html:210
 msgid "close"
 msgstr "اقفل"
 
-#: templates/customer/order_detail.html:179
+#: templates/customer/order_detail.html:181
 #, python-format
 msgid "Order #%(order_id)s again"
 msgstr "اطلب الطلب رقم %(order_id)s تاني"
 
-#: templates/customer/order_detail.html:181
+#: templates/customer/order_detail.html:183
 msgid ""
 "We put the products that are still available into a new cart. The chosen "
 "address becomes your active address."
@@ -6058,16 +6663,16 @@ msgstr ""
 "هنحط المنتجات اللي لسه متاحة في سلة جديدة. العنوان اللي هتختاره هيبقى "
 "عنوانك الحالي."
 
-#: templates/customer/order_detail.html:186
+#: templates/customer/order_detail.html:188
 #, python-format
 msgid "Deliver to (addresses in %(zone_name)s)"
 msgstr "وصّل على (عناوين في %(zone_name)s)"
 
-#: templates/customer/order_detail.html:189
+#: templates/customer/order_detail.html:191
 msgid "(active)"
 msgstr "(الحالي)"
 
-#: templates/customer/order_detail.html:194
+#: templates/customer/order_detail.html:196
 #, python-format
 msgid ""
 "%(other_zone_count)s of your address(es) are in other zones. The "
@@ -6076,15 +6681,15 @@ msgstr ""
 "%(other_zone_count)s من عناوينك في مناطق تانية. محلات الطلب ده بتوصّل في "
 "%(zone_name)s بس."
 
-#: templates/customer/order_detail.html:197
+#: templates/customer/order_detail.html:199
 msgid "Not now"
 msgstr "مش دلوقتي"
 
-#: templates/customer/order_detail.html:198
+#: templates/customer/order_detail.html:200
 msgid "Create the cart"
 msgstr "اعمل السلة"
 
-#: templates/customer/order_detail.html:203
+#: templates/customer/order_detail.html:205
 #, python-format
 msgid ""
 "You have no address in %(zone_name)s, where the businesses of this order "
@@ -6093,11 +6698,11 @@ msgstr ""
 "معندكش عنوان في %(zone_name)s، المنطقة اللي محلات الطلب ده بتوصّل فيها. "
 "ضيف عنوان في %(zone_name2)s الأول"
 
-#: templates/customer/order_detail.html:203
+#: templates/customer/order_detail.html:205
 msgid "from"
 msgstr "من"
 
-#: templates/customer/order_detail.html:203
+#: templates/customer/order_detail.html:205
 msgid "your addresses"
 msgstr "عناوينك"
 
@@ -6125,80 +6730,63 @@ msgstr "مش مدفوع"
 msgid "%(refunded_amount)s refunded"
 msgstr "رجع %(refunded_amount)s"
 
-#: templates/customer/orders.html:35
-#, python-format
-msgid "Delayed by %(late)s"
-msgstr "متأخر %(late)s"
-
 #: templates/customer/orders.html:37
-#, python-format
-msgid "It was expected %(eta)s."
-msgstr "كان متوقع يوصل %(eta)s."
-
-#: templates/customer/orders.html:38
-#, python-format
-msgid ""
-"No part has been picked up yet, so you can still cancel it from Details "
-"and get %(refund)s back."
-msgstr "ولا جزء اتسلّم لسه، فلسه تقدر تلغيه من التفاصيل وترجعلك %(refund)s."
-
-#: templates/customer/orders.html:41
 msgid "Everything should arrive in about"
 msgstr "كله هيوصل في حوالي"
 
-#: templates/customer/orders.html:42
+#: templates/customer/orders.html:38
 #, python-format
 msgid "Estimated arrival around %(eta)s"
 msgstr "الوصول المتوقع حوالي %(eta)s"
 
-#: templates/customer/orders.html:45
+#: templates/customer/orders.html:41
 #, python-format
 msgid "It was expected around %(eta)s, so it is running a little late."
 msgstr "كان متوقع حوالي %(eta)s، فهو متأخر شوية."
 
-#: templates/customer/orders.html:56
+#: templates/customer/orders.html:52
 #, python-format
 msgid "with rider %(rider_name)s"
 msgstr "مع الطيار %(rider_name)s"
 
-#: templates/customer/orders.html:67
+#: templates/customer/orders.html:63
 msgid "Feedback waiting"
 msgstr "مستني رأيك"
 
-#: templates/customer/orders.html:69
+#: templates/customer/orders.html:65
 msgid "Details, cancel or reorder"
 msgstr "التفاصيل، الإلغاء أو الطلب تاني"
 
-#: templates/customer/orders.html:69
+#: templates/customer/orders.html:65
 msgid "Details, feedback or reorder"
 msgstr "التفاصيل، رأيك أو الطلب تاني"
 
-#: templates/customer/orders.html:82
+#: templates/customer/orders.html:78
 msgid "Where each order is now, and when it will arrive."
 msgstr "كل طلب فين دلوقتي، وهيوصل إمتى."
 
-#: templates/customer/orders.html:85
+#: templates/customer/orders.html:81
 msgid "Download my orders"
 msgstr "نزّل طلباتي"
 
-#: templates/customer/orders.html:87
+#: templates/customer/orders.html:83
 #, python-format
 msgid "Updated %(now)s, refresh"
 msgstr "اتحدث %(now)s، حدّث"
 
-#: templates/customer/orders.html:102
+#: templates/customer/orders.html:98
 msgid "Nothing on the way right now"
 msgstr "مفيش حاجة في الطريق دلوقتي"
 
-#: templates/customer/orders.html:103
+#: templates/customer/orders.html:99
 msgid "Find something to order"
 msgstr "دوّر على حاجة تطلبها"
 
-#: templates/customer/orders.html:111
+#: templates/customer/orders.html:107
 msgid "Past orders"
 msgstr "الطلبات اللي فاتت"
 
-#: templates/customer/orders.html:117
+#: templates/customer/orders.html:113
 msgid "No past orders yet."
 msgstr "لسه مفيش طلبات قديمة."
 
@@ -6289,11 +6877,6 @@ msgstr "يافطة محل %(business_name)s"
 #: templates/partner/business.html:243
 msgid "Hours"
 msgstr "المواعيد"
-
-#: templates/partner/_macros.html:100 templates/partner/_macros.html:129
-#, python-format
-msgid "%(opening_hour)s to %(closing_hour)s"
-msgstr "من %(opening_hour)s لـ %(closing_hour)s"
 
 #: templates/partner/_macros.html:112
 #, python-format
@@ -7602,4 +8185,13 @@ msgstr "مفيش توصيلة مطابقة للبحث ده."
 #: templates/rider/performance.html:247
 msgid "No finished deliveries in this period."
 msgstr "مفيش توصيلات خلصت في الفترة دي."
+
+#~ msgid "Running %(late)s behind the estimate."
+#~ msgstr "متأخر %(late)s عن الميعاد المتوقع."
+
+#~ msgid "Delayed by %(late)s"
+#~ msgstr "متأخر %(late)s"
+
+#~ msgid "It was expected %(eta)s."
+#~ msgstr "كان متوقع يوصل %(eta)s."
 
