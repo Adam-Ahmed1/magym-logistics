@@ -586,7 +586,8 @@ def add_to_cart():
     cart_id = _active_cart_id()
     if cart_id is None:
         rc = db.call_proc('Create_Cart', [cid()])
-        if rc != 0:
+        # -2: a cart for this address was just started (a second quick click); use it
+        if rc not in (0, -2):
             flash(error_codes.get_message(rc, {
                 -1: _("Add a delivery address and make it active first, then start a cart."),
                 -3: _("Your account can't place orders right now. Contact support."),
