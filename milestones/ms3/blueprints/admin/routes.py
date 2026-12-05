@@ -317,7 +317,8 @@ def admin_management():
     return render_template(
         'admin_management.html',
         zones=zones,
-        zone_admins=zone_admins
+        zone_admins=zone_admins,
+        today=date.today().isoformat()
     )
 
 
@@ -371,6 +372,9 @@ def create_admin():
 
     try:
         dob = datetime.strptime(dob_input, '%Y-%m-%d').date() if dob_input else None
+        if dob and dob > date.today():
+            flash(_("The date of birth can't be in the future. Check it and try again."), "error")
+            return redirect(url_for('admin.admin_management'))
         zone_id = int(zone_input) if zone_input else None
 
         result = db.call_proc(

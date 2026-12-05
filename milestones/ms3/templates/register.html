@@ -4,7 +4,7 @@
 
 {% macro field(name, label, type='text', required=False, extra='', hint=None) -%}
 <div class="float-field {{ 'is-static' if type == 'date' }}">
-    <input type="{{ type }}" id="f-{{ name }}" name="{{ name }}" class="input input-bordered" placeholder=" " {{ 'required' if required }} {% if hint %}title="{{ hint }}"{% endif %} {{ extra | safe }} />
+    <input type="{{ type }}" id="f-{{ name }}" name="{{ name }}" value="{{ request.form.get(name, '') }}" class="input input-bordered" placeholder=" " {{ 'required' if required }} {% if hint %}title="{{ hint }}"{% endif %} {{ extra | safe }} />
     <label for="f-{{ name }}">{{ label }}{% if not required %} <span class="font-medium opacity-70">{{ _('(optional)') }}</span>{% endif %}</label>
 </div>
 {%- endmacro %}
@@ -37,9 +37,9 @@
                         <span class="w-7 h-7 rounded-lg grid place-items-center tone-saffron">{{ icon('user', 'w-4 h-4') }}</span> {{ _('About you') }}
                     </legend>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3" data-stagger="50" data-delay="120">
-                        {{ field('first_name', _('First name'), required=True, extra='autocomplete="given-name"') }}
-                        {{ field('middle_name', _('Middle name'), extra='autocomplete="additional-name"') }}
-                        {{ field('last_name', _('Last name'), required=True, extra='autocomplete="family-name"') }}
+                        {{ field('first_name', _('First name'), required=True, extra='maxlength="30" autocomplete="given-name"') }}
+                        {{ field('middle_name', _('Middle name'), extra='maxlength="30" autocomplete="additional-name"') }}
+                        {{ field('last_name', _('Last name'), required=True, extra='maxlength="30" autocomplete="family-name"') }}
                         {{ field('dob', _('Date of birth'), type='date', extra='max="' ~ (today or '') ~ '"') }}
                     </div>
                 </fieldset>
@@ -49,10 +49,10 @@
                         <span class="w-7 h-7 rounded-lg grid place-items-center tone-teal">{{ icon('lock', 'w-4 h-4') }}</span> {{ _('Your login and contact') }}
                     </legend>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3" data-stagger="50" data-delay="200">
-                        {{ field('username', _('Username'), required=True, extra='autocomplete="username"') }}
-                        {{ field('email', _('Email'), type='email', required=True, extra='autocomplete="email"') }}
+                        {{ field('username', _('Username'), required=True, extra='maxlength="30" autocomplete="username"') }}
+                        {{ field('email', _('Email'), type='email', required=True, extra='maxlength="100" autocomplete="email"') }}
                         <div class="float-field">
-                            <input type="password" id="f-password" name="password" class="input input-bordered pe-14" placeholder=" " autocomplete="new-password" required />
+                            <input type="password" id="f-password" name="password" class="input input-bordered pe-14" placeholder=" " autocomplete="new-password" maxlength="30" required />
                             <label for="f-password">{{ _('Password') }}</label>
                             <button type="button" class="addon icon-btn w-10 h-10 border-0 bg-transparent" data-toggle-password="f-password" aria-label="{{ _('Show password') }}" aria-pressed="false">
                                 <span data-eye="show">{{ icon('eye', 'w-5 h-5') }}</span><span data-eye="hide" hidden>{{ icon('eye-off', 'w-5 h-5') }}</span>
@@ -75,9 +75,9 @@
                         {{ field('license_no', _('License number'), required=True, extra='maxlength="20"') }}
                         <div class="float-field is-static">
                             <select id="f-zone" name="zone_id" class="select select-bordered" required>
-                                <option value="" disabled selected>{{ _('Pick a zone') }}</option>
+                                <option value="" disabled {{ 'selected' if not request.form.get('zone_id') }}>{{ _('Pick a zone') }}</option>
                                 {% for z in zones %}
-                                    <option value="{{ z.zone_id }}">{{ z.zone_name | label }}</option>
+                                    <option value="{{ z.zone_id }}" {{ 'selected' if request.form.get('zone_id') == z.zone_id | string }}>{{ z.zone_name | label }}</option>
                                 {% endfor %}
                             </select>
                             <label for="f-zone">{{ _('Zone you ride in') }}</label>
