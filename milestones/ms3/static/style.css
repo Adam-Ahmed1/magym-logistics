@@ -138,6 +138,11 @@ body.app-body { min-height: 100vh; display: flex; flex-direction: column; backgr
     border-bottom: 1px solid oklch(var(--b3) / 0.8);
     view-transition-name: topbar;
 }
+/* On phones the top-bar menus (account, theme, sign in) span the screen just under
+   the bar: hung from their own button, the account menu ran off the left edge. */
+@media (max-width: 639px) {
+    .topbar details[data-menu] > [role="menu"] { position: fixed; top: 4.9rem; inset-inline: .75rem; width: auto; max-width: none; margin-top: 0; }
+}
 .brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; }
 /* Logo: the "One basket" bag signed with an M, then "Magym" in Fraunces (base.html).
    Its colours per theme; palette-cream.css sets them for the cream palette. */
@@ -655,6 +660,10 @@ html[data-theme="magym-night"] .map-card { background: #11243B; color: #E4ECF7; 
 html.theme-switching .topbar, html.theme-switching .subnav-wrap { view-transition-name: none; }
 html.theme-switching::view-transition-old(root) { animation: none; z-index: 1; }
 html.theme-switching::view-transition-new(root) { animation: theme-reveal .7s cubic-bezier(.6,0,.2,1) both; z-index: 2; }
+/* Phones (Safari) leave the top bar's blur out of the theme switch's snapshots, so the
+   page showed through it mid-switch: the bar is solid while the circle runs, then eases back to glass. */
+html.theme-switching .topbar { background: oklch(var(--b1)); }
+html:not(.theme-switching) .topbar { transition: background-color .35s ease; }
 
 /* ---------- Confetti ---------------------------------------------------- */
 .confetti-canvas { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
