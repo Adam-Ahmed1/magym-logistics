@@ -371,3 +371,10 @@ details > summary::-webkit-details-marker { display: none; }
 
 /* Elements toggled with the hidden attribute must stay hidden even with a display class */
 [data-if][hidden], [data-slide][hidden], [data-slide-fallback][hidden] { display: none !important; }
+
+/* A product opened from a link (partner home, "Needs your attention" -> #product-3):
+   land below the sticky header and tabs, then blink a border twice so the card is easy to spot */
+.tag-card { scroll-margin-top: 11rem; }
+.tag-card:target::after { content: ""; position: absolute; inset: -6px; border-radius: calc(1.5rem + 6px); border: 3px solid oklch(var(--p)); box-shadow: 0 0 0 6px oklch(var(--p) / .18); pointer-events: none; opacity: 0; animation: card-blink 1.4s ease-in-out .7s 1 both; }
+@keyframes card-blink { 0%, 50%, 100% { opacity: 0; } 25%, 75% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tag-card:target::after { animation: none; opacity: 1; } }

@@ -89,6 +89,52 @@
                 {% endif %}
             </a>
         </section>
+
+        <!-- Needs your attention: recent sales against the period before (BusinessSalesReport twice) -->
+        <section class="panel panel-pad" data-reveal aria-labelledby="attention-title">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h2 id="attention-title" class="section-title">{{ _('Needs your attention') }}</h2>
+                    <p class="text-sm text-base-content/60 mt-1">{{ _('From what customers bought in the last %(days)s days, against the %(days)s days before.', days=attention_days) }}</p>
+                </div>
+                {% if best %}
+                <span class="chip chip-success" title="{{ _('Best seller of the last %(days)s days', days=attention_days) }}">{{ icon('crown', 'w-3.5 h-3.5') }} {{ ngettext('Best seller lately: %(name)s, %(num)s sold', 'Best seller lately: %(name)s, %(num)s sold', best.units_now, name=best.product_name) }}</span>
+                {% endif %}
+            </div>
+
+            {% if attention %}
+            <ul class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-3" data-stagger="70">
+                {% for p in attention %}
+                {% set tone = {'hidden': 'tone-rose', 'stopped': 'tone-rose', 'falling': 'tone-saffron', 'no_sales': 'tone-ink'}[p.reason] %}
+                <li>
+                    <a href="{{ url_for('partner.products') }}#product-{{ p.product_id }}" class="attention-row inset-box p-3.5 flex items-center gap-3.5">
+                        {% set photo = product_photo(p.product_id) %}
+                        <span class="cover monogram flex-none w-12 h-12 rounded-xl text-lg{{ ' has-photo' if photo }}" style="--hue: {{ [32, 12, 172, 205, 262, 338, 150, 45, 290][p.product_id % 9] }}" aria-hidden="true">
+                            {%- if photo %}<img src="{{ photo }}" alt="" class="cover-photo" loading="lazy" decoding="async">{% else %}{{ p.product_name[:1] | upper }}{% endif -%}
+                        </span>
+                        <span class="min-w-0 flex-1">
+                            <span class="block font-bold truncate">{{ p.product_name }}</span>
+                            <span class="block text-sm text-base-content/65 leading-snug">
+                                {% if p.reason == 'hidden' %}{{ _('Customers were buying it, but it is hidden. Show it again?') }}
+                                {% elif p.reason == 'stopped' %}{{ ngettext('Stopped selling: %(num)s sold the period before, none lately.', 'Stopped selling: %(num)s sold the period before, none lately.', p.units_before) }}
+                                {% elif p.reason == 'falling' %}{{ _('Sales down %(pct)s%%: %(now)s sold lately, %(before)s before.', pct=p.drop_pct, now=p.units_now, before=p.units_before) }}
+                                {% else %}{{ _('No sales in %(days)s days.', days=attention_days * 2) }} {% if not (p.discount_amount and p.discount_amount > 0) %}{{ _('A discount might help.') }}{% endif %}{% endif %}
+                            </span>
+                        </span>
+                        <span class="w-9 h-9 rounded-xl grid place-items-center flex-none {{ tone }}">
+                            {{ icon({'hidden': 'eye-off', 'stopped': 'triangle-alert', 'falling': 'arrow-right', 'no_sales': 'badge-percent'}[p.reason], 'w-4 h-4' ~ (' rotate-45' if p.reason == 'falling' else '')) }}
+                        </span>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="mt-6 flex items-center gap-4 inset-box p-4">
+                <span class="w-11 h-11 rounded-2xl grid place-items-center flex-none tone-teal">{{ icon('circle-check', 'w-5 h-5') }}</span>
+                <p class="text-sm"><span class="font-bold">{{ _('Every product is selling steadily.') }}</span> {{ _('Nothing needs you right now.') }}</p>
+            </div>
+            {% endif %}
+        </section>
     {% endif %}
 
     <section>

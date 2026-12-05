@@ -414,6 +414,9 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .near-card .near-go { width: 2.25rem; height: 2.25rem; border-radius: .8rem; display: grid; place-items: center; background: oklch(var(--b2)); border: 1px solid oklch(var(--b3)); transition: transform .3s, background-color .3s; }
 .near-card:hover .near-go { background: oklch(var(--p)); color: oklch(var(--pc)); transform: translateX(calc(3px * var(--flip))); }
 
+/* Needs your attention (partner home): each product row lifts and outlines on hover */
+.attention-row { border: 1px solid transparent; transition: border-color .25s, transform .25s cubic-bezier(.2,.8,.2,1); }
+.attention-row:hover { border-color: oklch(var(--p) / .6); transform: translateY(-2px); }
 
 /* ---------- Credit cards ----------------------------------------------- */
 .ccard { --hue: 220; position: relative; aspect-ratio: 1.586; border-radius: 1.3rem; padding: 1.35rem 1.5rem; color: #fff; overflow: hidden; isolation: isolate; transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .3s;
