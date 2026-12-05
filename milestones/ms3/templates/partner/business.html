@@ -34,7 +34,7 @@
                 <!-- 3.4.b: h_MyBusiness + h_BusinessPhones, shown the way customers see it -->
                 <section class="panel panel-pad" data-reveal aria-labelledby="front-title">
                     <h2 id="front-title" class="section-title">{{ _('Your storefront') }}</h2>
-                    <p class="text-sm text-base-content/60 mt-1">{{ _('This is how customers see you when they browse.') if b.status == 'Active' else 'Customers will see this card once an admin approves you.' if b.status == 'Pending' else _('Customers cannot see this card right now.') }}</p>
+                    <p class="text-sm text-base-content/60 mt-1">{{ _('This is how customers see you when they browse.') if b.status == 'Active' else _('Customers will see this card once an admin approves you.') if b.status == 'Pending' else _('Customers cannot see this card right now.') }}</p>
 
                     <div class="grid grid-cols-1 md:grid-cols-[minmax(0,17rem)_1fr] gap-6 mt-6 items-start">
                         <div class="preview-frame">
