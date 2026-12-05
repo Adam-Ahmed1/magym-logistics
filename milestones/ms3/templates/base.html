@@ -296,6 +296,9 @@
         <form method="dialog" class="modal-backdrop"><button>{{ _('Close') }}</button></form>
     </dialog>
 
+    {# The help assistant in the corner, for customers (templates/_assistant.html) #}
+    {% if me_role == 'customer' and session.get('user_id') %}{% include '_assistant.html' %}{% endif %}
+
     {# Translations for the text app.js and roles.js write into the page (JS_TEXT in i18n.py).
        A JSON data block, not code, so editors don't check the {{ }} inside it as JavaScript. #}
     {% set js_strings = js_text() %}

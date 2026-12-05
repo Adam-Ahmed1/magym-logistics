@@ -4,3 +4,4 @@ customer_bp = Blueprint('customer', __name__, template_folder='../../templates/c
 
 from . import routes
 from . import browse_routes  # Section 3.6: browsing, favorites, orders and feedback
+from . import assistant_routes  # The help assistant in the corner of customer pages

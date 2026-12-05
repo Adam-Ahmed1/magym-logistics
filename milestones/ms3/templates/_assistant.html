@@ -1,0 +1,52 @@
+{# The customer's help assistant: a button in the corner that opens a small chat.
+   It is not an AI: it asks with buttons and answers from the customer's own data
+   (blueprints/customer/assistant_routes.py); static/assistant.js runs it.
+   base.html includes this on customer pages only. #}
+{% from '_icons.html' import icon %}
+<link href="{{ url_for('static', filename='assistant.css') }}" rel="stylesheet">
+<div class="assist" data-assistant hidden
+     data-user="{{ session.get('user_id') }}"
+     data-lang="{{ lang.code }}"
+     data-name="{{ session.get('first_name') or '' }}"
+     data-orders-url="{{ url_for('customer.assistant_orders') }}"
+     data-cancel-url="{{ url_for('customer.assistant_cancel') }}"
+     data-to-review-url="{{ url_for('customer.assistant_to_review') }}"
+     data-review-url="{{ url_for('customer.assistant_review') }}"
+     data-vouchers-url="{{ url_for('customer.assistant_vouchers') }}"
+     data-shops-url="{{ url_for('customer.assistant_shops') }}">
+    {% set text = assistant_text() %}
+    <button type="button" class="assist-fab" data-assist-open aria-expanded="false" aria-controls="assist-panel" aria-label="{{ text.open_aria }}">
+        {{ icon('message-circle', 'w-6 h-6 assist-fab-chat') }}
+        {{ icon('x', 'w-6 h-6 assist-fab-close') }}
+        <span class="assist-fab-label">{{ text.open }}</span>
+    </button>
+
+    <section id="assist-panel" class="assist-panel" role="dialog" aria-modal="false" aria-labelledby="assist-title" hidden>
+        <header class="assist-head">
+            <span class="assist-avatar" aria-hidden="true">{{ icon('message-circle', 'w-5 h-5') }}</span>
+            <div class="min-w-0 flex-1">
+                <h2 id="assist-title" class="assist-title">{{ text.title }}</h2>
+                <p class="assist-sub">{{ text.subtitle }}</p>
+            </div>
+            <button type="button" class="assist-icon-btn" data-assist-restart title="{{ text.restart }}" aria-label="{{ text.restart }}">{{ icon('rotate-ccw', 'w-4 h-4') }}</button>
+            <button type="button" class="assist-icon-btn" data-assist-close title="{{ text.close }}" aria-label="{{ text.close }}">{{ icon('x', 'w-4 h-4') }}</button>
+        </header>
+
+        <div class="assist-log" data-assist-log role="log" aria-live="polite" aria-relevant="additions"></div>
+
+        <div class="assist-replies" data-assist-replies></div>
+
+        <form class="assist-form" data-assist-form autocomplete="off">
+            <label for="assist-input" class="sr-only">{{ text.placeholder }}</label>
+            <input id="assist-input" class="assist-input" type="text" maxlength="500" placeholder="{{ text.placeholder }}" data-assist-input>
+            <button type="submit" class="assist-send" aria-label="{{ text.send }}" title="{{ text.send }}">{{ icon('send', 'w-[1.1rem] h-[1.1rem] rtl:-scale-x-100') }}</button>
+        </form>
+    </section>
+
+    {# Icons for the cards the script builds #}
+    {% for name in ['bike', 'ban', 'star', 'ticket', 'store', 'flag', 'chevron-right', 'circle-check', 'circle-alert', 'map-pin', 'shopping-cart', 'package'] %}
+    <template data-assist-icon="{{ name }}">{{ icon(name, 'w-4 h-4' ~ (' rtl:-scale-x-100' if name == 'chevron-right' else '')) }}</template>
+    {% endfor %}
+</div>
+<script type="application/json" id="assistant-text">{{ text | tojson }}</script>
+<script src="{{ url_for('static', filename='assistant.js') }}" defer></script>
