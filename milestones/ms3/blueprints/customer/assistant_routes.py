@@ -261,7 +261,7 @@ def assistant_text():
     return {
         # The panel
         'title': _('Magym helper'),
-        'subtitle': _('Set answers from your account, not AI'),
+        'subtitle': _('Your orders, vouchers and shops in one tap'),
         'open': _('Help'),
         'open_aria': _('Open the help chat'),
         'close': _('Close the help chat'),

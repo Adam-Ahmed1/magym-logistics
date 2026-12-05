@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MAGYM Logistics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 06:19+0200\n"
+"POT-Creation-Date: 2026-12-05 07:27+0200\n"
 "PO-Revision-Date: 2026-12-02 01:45+0200\n"
 "Last-Translator: \n"
 "Language: ar_EG\n"
@@ -1370,8 +1370,8 @@ msgid "Magym helper"
 msgstr "مساعد MAGYM"
 
 #: blueprints/customer/assistant_routes.py:264
-msgid "Set answers from your account, not AI"
-msgstr "ردود جاهزة من حسابك، مش ذكاء اصطناعي"
+msgid "Your orders, vouchers and shops in one tap"
+msgstr "طلباتك وكوبوناتك والمحلات في ضغطة واحدة"
 
 #: blueprints/customer/assistant_routes.py:265
 msgid "Help"
@@ -8194,4 +8194,7 @@ msgstr "مفيش توصيلات خلصت في الفترة دي."
 
 #~ msgid "It was expected %(eta)s."
 #~ msgstr "كان متوقع يوصل %(eta)s."
+
+#~ msgid "Set answers from your account, not AI"
+#~ msgstr "ردود جاهزة من حسابك، مش ذكاء اصطناعي"
 
