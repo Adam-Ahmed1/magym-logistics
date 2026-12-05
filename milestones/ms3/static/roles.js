@@ -186,9 +186,16 @@
             if (!since) return;
             var secs = Math.max(0, Math.floor((now - since.getTime()) / 1000));
             var expected = parseFloat(el.getAttribute('data-expected')) || 0;
+            /* Past a day the exact time no longer helps: the ring says "1 day+" and the
+               note "over a day late" (the timer macro in rider/_macros.html does the same) */
+            var overADay = secs >= MIN_DAY * 60;
             var main = $('.t-main', el);
+            if (overADay) {
+                var sub = $('.t-sub', el);
+                if (sub && !sub.__capped) { sub.__capped = true; sub.textContent = expected ? t('over a day late') : t('waiting over a day'); }
+            }
             if (main) {
-                var text = shortElapsed(secs);
+                var text = overADay ? t('1 day+') : shortElapsed(secs);
                 /* Digits are all the same width, so only re-fit when the shape changes (5:09 -> 1h 00). */
                 var shape = text.replace(/\d/g, '0');
                 main.textContent = text;
@@ -204,7 +211,8 @@
             var note = el.getAttribute('data-note-target') && $(el.getAttribute('data-note-target'));
             if (note && expected) {
                 var left = Math.round(expected - secs / 60);
-                note.textContent = left > 0 ? longElapsed(left) + ' left of the ' + expected + ' min the business promised'
+                note.textContent = overADay ? t('Over a day late: the business promised %(n)s min.', { n: expected })
+                                 : left > 0 ? longElapsed(left) + ' left of the ' + expected + ' min the business promised'
                                             : longElapsed(Math.abs(left)) + ' past the ' + expected + ' min the business promised';
             }
         });

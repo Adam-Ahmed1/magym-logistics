@@ -241,6 +241,8 @@ JS_TEXT = [
     N_('Enter a discount between %(min)s and %(max)s (50%% of the price).'),
     N_('At most %(max)s (50%% of the price)'), N_('No discount: sells for %(price)s'),
     N_('Sells for %(price)s · %(pct)s%% off'), N_('%(a)s, %(b)s'),
+    N_('1 day+'), N_('over a day late'), N_('waiting over a day'),
+    N_('Over a day late: the business promised %(n)s min.'),
 ]
 
 

@@ -69,6 +69,8 @@ def _active_deliveries():
         elapsed = _minutes_since(d['picked_up_at'] or d['assigned_at'])
         d['since_label'] = _elapsed_label(elapsed)
         d['since_short'] = _elapsed_short(elapsed)
+        # Past a day the ring stops counting and says "over a day" (timer macro, roles.js)
+        d['over_a_day'] = elapsed is not None and elapsed >= 24 * 60
     # What to do next: picked-up orders first (a customer is waiting), then the oldest assignment.
     deliveries.sort(key=lambda d: (d['status'] != 'Picked Up', d['assigned_at']))
     return deliveries

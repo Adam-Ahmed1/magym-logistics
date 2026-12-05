@@ -86,9 +86,15 @@
             <circle class="track" cx="18" cy="18" r="15.915" />
             {% if picked and d.expected_delivery_time %}<circle class="val" cx="18" cy="18" r="15.915" style="stroke-dasharray: 0 100" />{% endif %}
         </svg>
+        {# Past a day the exact time no longer helps: the ring says "1 day+" (roles.js keeps it so) #}
         <span class="text-center">
+            {% if d.over_a_day %}
+            <span class="t-main block">{{ _('1 day+') }}</span>
+            <span class="t-sub block">{{ _('over a day late') if picked else _('waiting over a day') }}</span>
+            {% else %}
             <span class="t-main block">{{ d.since_short or '—' }}</span>
             <span class="t-sub block">{{ _('on the road') if picked else _('waiting') }}</span>
+            {% endif %}
         </span>
     </div>
 {%- endmacro %}
