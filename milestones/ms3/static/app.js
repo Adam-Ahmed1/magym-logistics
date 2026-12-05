@@ -99,10 +99,19 @@
         seenParents.set(parent, n + 1);
     });
 
+    // Once an element has come in, drop its entrance transition and delay (.is-settled
+    // in style.css), so its own hover and tilt movements start at once
+    function settle(el) {
+        if (el.__settling) return;
+        el.__settling = true;
+        var wait = (parseInt(el.style.getPropertyValue('--d'), 10) || 0) + 850;
+        setTimeout(function () { el.classList.add('is-settled'); }, reduceMotion ? 0 : wait);
+    }
     function reveal(el) {
         el.classList.add('is-in');
+        if (el.hasAttribute('data-reveal')) settle(el);
         if (el.hasAttribute('data-stagger')) {
-            Array.prototype.forEach.call(el.children, function (c) { c.classList.add('is-in'); });
+            Array.prototype.forEach.call(el.children, function (c) { c.classList.add('is-in'); settle(c); });
         }
         $$('[data-count]', el).forEach(countUp);
         if (el.matches('[data-count]')) countUp(el);

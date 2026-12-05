@@ -641,10 +641,13 @@ html[data-theme="magym-night"] .map-card { background: #11243B; color: #E4ECF7; 
 .js [data-reveal="fade"]:not(.is-in) { transform: none; }
 .js [data-reveal="scale"]:not(.is-in) { transform: scale(.96); }
 .js [data-reveal="left"]:not(.is-in) { transform: translateX(calc(-22px * var(--flip))); }
-[data-reveal] { transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+/* The slow entrance and its stagger delay last only until the element is in (app.js then
+   adds .is-settled): after that its own transitions apply again, so a card's tilt or a
+   tile's hover lift answers at once, the 10th card as fast as the first. */
+[data-reveal]:not(.is-settled) { transition: opacity .7s cubic-bezier(.2,.8,.2,1), transform .8s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
 [data-reveal].is-in { will-change: auto; }
 .js [data-stagger] > *:not(.is-in) { opacity: 0; transform: translateY(16px); }
-[data-stagger] > * { transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
+[data-stagger] > *:not(.is-settled) { transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .7s cubic-bezier(.2,.8,.2,1); transition-delay: var(--d, 0ms); }
 .js tbody[data-stagger] > tr:not(.is-in) { transform: translateX(calc(-10px * var(--flip))); }
 /* Safety net: if app.js never runs, show everything after 3 s anyway. */
 .js [data-reveal]:not(.is-in), .js [data-stagger] > *:not(.is-in) { animation: reveal-fallback .6s ease-out 3s forwards; }
