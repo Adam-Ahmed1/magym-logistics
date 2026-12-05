@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MAGYM Logistics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 05:08+0200\n"
+"POT-Creation-Date: 2026-12-05 05:26+0200\n"
 "PO-Revision-Date: 2026-12-02 01:45+0200\n"
 "Last-Translator: \n"
 "Language: ar_EG\n"
@@ -41,7 +41,8 @@ msgstr "عميل"
 msgid "Partner"
 msgstr "شريك"
 
-#: auth.py:23 templates/admin/riders.html:142 templates/base.html:113
+#: auth.py:23 blueprints/admin/routes.py:1123 blueprints/admin/routes.py:1129
+#: templates/admin/riders.html:150 templates/base.html:113
 #: templates/base.html:183 templates/landing.html:370 templates/login.html:13
 #: templates/register.html:19 templates/rider/_nav.html:9
 #: templates/rider/home.html:21 templates/rider/home.html:28
@@ -278,7 +279,7 @@ msgstr "اتسلّم"
 msgid "In Progress"
 msgstr "شغالين عليه"
 
-#: blueprints/customer/browse_routes.py:42 i18n.py:198 i18n.py:238
+#: blueprints/customer/browse_routes.py:43 i18n.py:198 i18n.py:238
 #: templates/rider/_macros.html:121
 msgid "Delivered"
 msgstr "اتوصّل"
@@ -320,11 +321,11 @@ msgstr "سوبر أدمن"
 msgid "Zone Admin"
 msgstr "أدمن منطقة"
 
-#: blueprints/partner/routes.py:247 i18n.py:205
+#: blueprints/partner/routes.py:248 i18n.py:205
 msgid "Restaurant"
 msgstr "مطعم"
 
-#: blueprints/partner/routes.py:249 i18n.py:205
+#: blueprints/partner/routes.py:250 i18n.py:205
 msgid "Pharmacy"
 msgstr "صيدلية"
 
@@ -590,13 +591,13 @@ msgstr "مستني أكتر من يوم"
 msgid "Over a day late: the business promised %(n)s min."
 msgstr "متأخر أكتر من يوم: المحل وعد بـ %(n)s دقيقة."
 
-#: blueprints/admin/routes.py:53
+#: blueprints/admin/routes.py:55
 msgid ""
 "Could not load the platform dashboard. Please check the database "
 "connection."
 msgstr "مقدرناش نحمّل لوحة تحكم المنصة. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:62
+#: blueprints/admin/routes.py:64
 #, python-format
 msgid "%(num)s order with totals that do not match. Check it below."
 msgid_plural "%(num)s orders with totals that do not match. Check them below."
@@ -607,15 +608,15 @@ msgstr[3] "%(num)s طلبات إجماليها مش مظبوط. راجعها ت�
 msgstr[4] "%(num)s طلب إجماليهم مش مظبوط. راجعهم تحت."
 msgstr[5] "%(num)s طلب إجماليهم مش مظبوط. راجعهم تحت."
 
-#: blueprints/admin/routes.py:65
+#: blueprints/admin/routes.py:67
 msgid "No rider is available right now, so new orders cannot be assigned."
 msgstr "مفيش طيار فاضي دلوقتي، فالطلبات الجديدة مش هتتوزع."
 
-#: blueprints/admin/routes.py:67
+#: blueprints/admin/routes.py:69
 msgid "There are no active businesses, so customers have nothing to order."
 msgstr "مفيش محلات شغالة، فالعملاء مش لاقيين حاجة يطلبوها."
 
-#: blueprints/admin/routes.py:70
+#: blueprints/admin/routes.py:72
 #, python-format
 msgid "%(num)s low rating (2 stars or less) given today."
 msgid_plural "%(num)s low ratings (2 stars or less) given today."
@@ -626,28 +627,28 @@ msgstr[3] "%(num)s تقييمات ضعيفة (نجمتين أو أقل) النه
 msgstr[4] "%(num)s تقييم ضعيف (نجمتين أو أقل) النهارده."
 msgstr[5] "%(num)s تقييم ضعيف (نجمتين أو أقل) النهارده."
 
-#: blueprints/admin/routes.py:97
+#: blueprints/admin/routes.py:99
 msgid "Could not load pending businesses. Please check the database connection."
 msgstr ""
 "مقدرناش نحمّل المحلات اللي مستنية الموافقة. اتأكد من الاتصال بقاعدة "
 "البيانات."
 
-#: blueprints/admin/routes.py:119
+#: blueprints/admin/routes.py:121
 msgid "Business approved. It is now Active and visible to customers."
 msgstr "المحل اتوافق عليه. بقى نشط وظاهر للعملاء."
 
-#: blueprints/admin/routes.py:120 blueprints/admin/routes.py:145
-#: blueprints/admin/routes.py:249
+#: blueprints/admin/routes.py:122 blueprints/admin/routes.py:147
+#: blueprints/admin/routes.py:251
 msgid "This business no longer exists. Refresh the list and try again."
 msgstr "المحل ده مبقاش موجود. حدّث القايمة وجرّب تاني."
 
-#: blueprints/admin/routes.py:121
+#: blueprints/admin/routes.py:123
 msgid ""
 "This business is outside your zone. Only its Zone Admin or a Super Admin "
 "can approve it."
 msgstr "المحل ده برّه منطقتك. أدمن منطقته أو السوبر أدمن بس اللي يقدر يوافق عليه."
 
-#: blueprints/admin/routes.py:122
+#: blueprints/admin/routes.py:124
 msgid ""
 "This business is no longer Pending, so it cannot be approved. Refresh the"
 " list to see its current status."
@@ -655,23 +656,23 @@ msgstr ""
 "المحل ده مبقاش مستني الموافقة، فمينفعش توافق عليه. حدّث القايمة عشان تشوف"
 " حالته."
 
-#: blueprints/admin/routes.py:127
+#: blueprints/admin/routes.py:129
 msgid "An error occurred while approving the business."
 msgstr "حصلت مشكلة وإحنا بنوافق على المحل."
 
-#: blueprints/admin/routes.py:144
+#: blueprints/admin/routes.py:146
 msgid ""
 "Business rejected. The partner can register it again with corrected "
 "details."
 msgstr "المحل اترفض. الشريك يقدر يسجّله تاني ببيانات مظبوطة."
 
-#: blueprints/admin/routes.py:146
+#: blueprints/admin/routes.py:148
 msgid ""
 "This business is outside your zone. Only its Zone Admin or a Super Admin "
 "can reject it."
 msgstr "المحل ده برّه منطقتك. أدمن منطقته أو السوبر أدمن بس اللي يقدر يرفضه."
 
-#: blueprints/admin/routes.py:147
+#: blueprints/admin/routes.py:149
 msgid ""
 "This business is no longer Pending, so it cannot be rejected. Refresh the"
 " list to see its current status."
@@ -679,118 +680,118 @@ msgstr ""
 "المحل ده مبقاش مستني الموافقة، فمينفعش ترفضه. حدّث القايمة عشان تشوف "
 "حالته."
 
-#: blueprints/admin/routes.py:152
+#: blueprints/admin/routes.py:154
 msgid "An error occurred while rejecting the business."
 msgstr "حصلت مشكلة وإحنا بنرفض المحل."
 
-#: blueprints/admin/routes.py:174
+#: blueprints/admin/routes.py:176
 msgid "Could not load businesses. Please check the database connection."
 msgstr "مقدرناش نحمّل المحلات. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:194
+#: blueprints/admin/routes.py:196
 msgid "Only Super Admins can suspend businesses."
 msgstr "السوبر أدمن بس اللي يقدر يوقف المحلات."
 
-#: blueprints/admin/routes.py:201
+#: blueprints/admin/routes.py:203
 msgid "Please provide a reason for suspension."
 msgstr "اكتب سبب الإيقاف من فضلك."
 
-#: blueprints/admin/routes.py:205
+#: blueprints/admin/routes.py:207
 msgid "The suspension reason cannot exceed 255 characters."
 msgstr "سبب الإيقاف مينفعش يزيد عن 255 حرف."
 
-#: blueprints/admin/routes.py:214
+#: blueprints/admin/routes.py:216
 msgid ""
 "Business suspended. Its products were hidden and its open orders were "
 "cancelled and refunded."
 msgstr "المحل اتوقف. منتجاته اتخفت وطلباته المفتوحة اتلغت وفلوسها رجعت."
 
-#: blueprints/admin/routes.py:215
+#: blueprints/admin/routes.py:217
 msgid "Enter a reason for the suspension, then try again."
 msgstr "اكتب سبب الإيقاف وجرّب تاني."
 
-#: blueprints/admin/routes.py:216
+#: blueprints/admin/routes.py:218
 msgid "This business is outside your zone, so you cannot suspend it."
 msgstr "المحل ده برّه منطقتك، فمتقدرش توقفه."
 
-#: blueprints/admin/routes.py:217
+#: blueprints/admin/routes.py:219
 msgid ""
 "Only an Active business can be suspended. Refresh the list to see its "
 "current status."
 msgstr "المحل النشط بس اللي ينفع يتوقف. حدّث القايمة عشان تشوف حالته."
 
-#: blueprints/admin/routes.py:222
+#: blueprints/admin/routes.py:224
 msgid "An error occurred while suspending the business."
 msgstr "حصلت مشكلة وإحنا بنوقف المحل."
 
-#: blueprints/admin/routes.py:237
+#: blueprints/admin/routes.py:239
 msgid "Only Super Admins can reinstate businesses."
 msgstr "السوبر أدمن بس اللي يقدر يرجّع المحلات."
 
-#: blueprints/admin/routes.py:248
+#: blueprints/admin/routes.py:250
 msgid ""
 "Business reinstated. It is Active again; the partner must re-enable its "
 "products."
 msgstr "المحل رجع. بقى نشط تاني، والشريك لازم يفعّل منتجاته من جديد."
 
-#: blueprints/admin/routes.py:250
+#: blueprints/admin/routes.py:252
 msgid "Only a Super Admin can reinstate a business."
 msgstr "السوبر أدمن بس اللي يقدر يرجّع محل."
 
-#: blueprints/admin/routes.py:251
+#: blueprints/admin/routes.py:253
 msgid ""
 "Only a Suspended business can be reinstated. Refresh the list to see its "
 "current status."
 msgstr "المحل الموقوف بس اللي ينفع يرجع. حدّث القايمة عشان تشوف حالته."
 
-#: blueprints/admin/routes.py:256
+#: blueprints/admin/routes.py:258
 msgid "An error occurred while reinstating the business."
 msgstr "حصلت مشكلة وإحنا بنرجّع المحل."
 
-#: blueprints/admin/routes.py:271
+#: blueprints/admin/routes.py:273
 msgid "Only Super Admins can access Admin Management."
 msgstr "السوبر أدمن بس اللي يقدر يدخل على إدارة الأدمنز."
 
-#: blueprints/admin/routes.py:308
+#: blueprints/admin/routes.py:310
 msgid ""
 "Could not load zones or administrators. Please check the database "
 "connection."
 msgstr "مقدرناش نحمّل المناطق أو الأدمنز. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:329
+#: blueprints/admin/routes.py:331
 msgid "Only Super Admins can create administrators."
 msgstr "السوبر أدمن بس اللي يقدر يعمل أدمنز."
 
-#: blueprints/admin/routes.py:344
+#: blueprints/admin/routes.py:346
 msgid "Please fill in all required name and login fields."
 msgstr "املا كل خانات الاسم والدخول المطلوبة."
 
-#: blueprints/admin/routes.py:348
+#: blueprints/admin/routes.py:350
 msgid "Please fill in all required fields."
 msgstr "املا كل الخانات المطلوبة."
 
-#: blueprints/admin/routes.py:352
+#: blueprints/admin/routes.py:354
 msgid "Phone number must contain exactly 11 digits."
 msgstr "رقم الموبايل لازم يكون 11 رقم بالظبط."
 
-#: blueprints/admin/routes.py:356
+#: blueprints/admin/routes.py:358
 msgid "Please select a valid admin role."
 msgstr "اختار نوع أدمن صح."
 
-#: blueprints/admin/routes.py:360
+#: blueprints/admin/routes.py:362
 msgid "Please select a zone for the Zone Admin."
 msgstr "اختار منطقة لأدمن المنطقة."
 
-#: blueprints/admin/routes.py:364
+#: blueprints/admin/routes.py:366
 msgid "A Super Admin cannot be assigned to a zone."
 msgstr "السوبر أدمن مينفعش يتحدد له منطقة."
 
-#: blueprints/admin/routes.py:388
+#: blueprints/admin/routes.py:390
 #, python-format
 msgid "Admin %(username)s was created as a %(role)s."
 msgstr "الأدمن %(username)s اتعمل كـ %(role)s."
 
-#: blueprints/admin/routes.py:389
+#: blueprints/admin/routes.py:391
 msgid ""
 "Some details are invalid. Fill in first name, last name, username, "
 "password and email, use an 11-digit phone and a past birth date, and pick"
@@ -800,84 +801,84 @@ msgstr ""
 "والإيميل، واستخدم رقم موبايل 11 رقم وتاريخ ميلاد في الماضي، واختار منطقة "
 "لأدمن المنطقة بس."
 
-#: blueprints/admin/routes.py:390
+#: blueprints/admin/routes.py:392
 msgid "This username or email is already registered. Choose another one."
 msgstr "اسم المستخدم أو الإيميل ده متسجّل قبل كده. اختار حاجة تانية."
 
-#: blueprints/admin/routes.py:391
+#: blueprints/admin/routes.py:393
 msgid "Only a Super Admin can create administrators."
 msgstr "السوبر أدمن بس اللي يقدر يعمل أدمنز."
 
-#: blueprints/admin/routes.py:395
+#: blueprints/admin/routes.py:397
 msgid "Please enter a valid date of birth or zone."
 msgstr "اكتب تاريخ ميلاد أو منطقة صح."
 
-#: blueprints/admin/routes.py:398
+#: blueprints/admin/routes.py:400
 msgid "An error occurred while creating the admin."
 msgstr "حصلت مشكلة وإحنا بنعمل الأدمن."
 
-#: blueprints/admin/routes.py:413
+#: blueprints/admin/routes.py:415
 msgid "Only Super Admins can assign administrator zones."
 msgstr "السوبر أدمن بس اللي يقدر يحدد مناطق الأدمنز."
 
-#: blueprints/admin/routes.py:432
+#: blueprints/admin/routes.py:434
 msgid "The Zone Admin was moved to the selected zone."
 msgstr "أدمن المنطقة اتنقل للمنطقة اللي اخترتها."
 
-#: blueprints/admin/routes.py:433
+#: blueprints/admin/routes.py:435
 msgid ""
 "Pick a Zone Admin and an existing zone. Super Admins cannot be assigned "
 "to a zone."
 msgstr "اختار أدمن منطقة ومنطقة موجودة. السوبر أدمن مينفعش يتحدد له منطقة."
 
-#: blueprints/admin/routes.py:434
+#: blueprints/admin/routes.py:436
 msgid "Only a Super Admin can assign Zone Admins to zones."
 msgstr "السوبر أدمن بس اللي يقدر يحدد مناطق لأدمنز المناطق."
 
-#: blueprints/admin/routes.py:438
+#: blueprints/admin/routes.py:440
 msgid "Please select a valid administrator and zone."
 msgstr "اختار أدمن ومنطقة صح."
 
-#: blueprints/admin/routes.py:441
+#: blueprints/admin/routes.py:443
 msgid "An error occurred while assigning the zone."
 msgstr "حصلت مشكلة وإحنا بنحدد المنطقة."
 
-#: blueprints/admin/routes.py:484
+#: blueprints/admin/routes.py:486
 msgid ""
 "Could not load customers or vouchers. Please check the database "
 "connection."
 msgstr "مقدرناش نحمّل العملاء أو الكوبونات. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:511
+#: blueprints/admin/routes.py:513
 msgid "Please fill in all required voucher fields."
 msgstr "املا كل خانات الكوبون المطلوبة."
 
-#: blueprints/admin/routes.py:515
+#: blueprints/admin/routes.py:517
 msgid "Please select a valid discount type."
 msgstr "اختار نوع خصم صح."
 
-#: blueprints/admin/routes.py:519
+#: blueprints/admin/routes.py:521
 msgid "Promo code cannot exceed 30 characters."
 msgstr "كود الخصم مينفعش يزيد عن 30 حرف."
 
-#: blueprints/admin/routes.py:529
+#: blueprints/admin/routes.py:531
 msgid "Discount amount must be greater than zero."
 msgstr "قيمة الخصم لازم تكون أكبر من صفر."
 
-#: blueprints/admin/routes.py:533
+#: blueprints/admin/routes.py:535
 msgid "Percentage discount must be between 1 and 100."
 msgstr "الخصم بالنسبة لازم يكون بين 1 و100."
 
-#: blueprints/admin/routes.py:537
+#: blueprints/admin/routes.py:539
 msgid "Expiry date cannot be in the past."
 msgstr "تاريخ الانتهاء مينفعش يكون في الماضي."
 
-#: blueprints/admin/routes.py:552
+#: blueprints/admin/routes.py:554
 #, python-format
 msgid "The voucher %(promo_code)s was issued."
 msgstr "الكوبون %(promo_code)s اتعمل."
 
-#: blueprints/admin/routes.py:553
+#: blueprints/admin/routes.py:555
 msgid ""
 "Some voucher details are invalid. Pick a customer, enter an amount above "
 "0 (1 to 100 for a percentage) and an expiry date of today or later."
@@ -885,94 +886,94 @@ msgstr ""
 "في بيانات كوبون غلط. اختار عميل، واكتب قيمة أكبر من 0 (من 1 لـ 100 لو "
 "نسبة)، وتاريخ انتهاء النهارده أو بعده."
 
-#: blueprints/admin/routes.py:554
+#: blueprints/admin/routes.py:556
 msgid "This promo code already exists. Choose another code."
 msgstr "كود الخصم ده موجود قبل كده. اختار كود تاني."
 
-#: blueprints/admin/routes.py:555
+#: blueprints/admin/routes.py:557
 msgid ""
 "This customer is blacklisted, so they cannot receive vouchers. Lift the "
 "blacklist first."
 msgstr "العميل ده محظور، فمينفعش ياخد كوبونات. شيل الحظر الأول."
 
-#: blueprints/admin/routes.py:559
+#: blueprints/admin/routes.py:561
 msgid "Please enter valid customer, amount and expiry date values."
 msgstr "اكتب عميل وقيمة وتاريخ انتهاء صح."
 
-#: blueprints/admin/routes.py:562
+#: blueprints/admin/routes.py:564
 msgid "An error occurred while issuing the voucher."
 msgstr "حصلت مشكلة وإحنا بنعمل الكوبون."
 
-#: blueprints/admin/routes.py:622
+#: blueprints/admin/routes.py:624
 msgid "Your account does not have an assigned zone. Please contact a Super Admin."
 msgstr "حسابك مش متحدد له منطقة. كلّم السوبر أدمن."
 
-#: blueprints/admin/routes.py:678
+#: blueprints/admin/routes.py:680
 msgid ""
 "Could not load customer blacklist data. Please check the database "
 "connection."
 msgstr "مقدرناش نحمّل قايمة العملاء المحظورين. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:702
+#: blueprints/admin/routes.py:704
 msgid "Please select a customer and provide a reason."
 msgstr "اختار عميل واكتب السبب."
 
-#: blueprints/admin/routes.py:706
+#: blueprints/admin/routes.py:708
 msgid "The reason cannot exceed 255 characters."
 msgstr "السبب مينفعش يزيد عن 255 حرف."
 
-#: blueprints/admin/routes.py:721
+#: blueprints/admin/routes.py:723
 msgid ""
 "Customer blacklisted. Their open orders were cancelled and their unused "
 "vouchers removed."
 msgstr "العميل اتحظر. طلباته المفتوحة اتلغت والكوبونات اللي متستخدمتش اتشالت."
 
-#: blueprints/admin/routes.py:722
+#: blueprints/admin/routes.py:724
 msgid "Pick an existing customer and enter a reason, then try again."
 msgstr "اختار عميل موجود واكتب السبب، وجرّب تاني."
 
-#: blueprints/admin/routes.py:723
+#: blueprints/admin/routes.py:725
 msgid ""
 "This customer has no address in your zone, so only a Super Admin can "
 "blacklist them."
 msgstr "العميل ده ملوش عنوان في منطقتك، فالسوبر أدمن بس اللي يقدر يحظره."
 
-#: blueprints/admin/routes.py:724
+#: blueprints/admin/routes.py:726
 msgid "This customer is already blacklisted."
 msgstr "العميل ده محظور أصلاً."
 
-#: blueprints/admin/routes.py:728
+#: blueprints/admin/routes.py:730
 msgid "Please select a valid customer."
 msgstr "اختار عميل صح."
 
-#: blueprints/admin/routes.py:731
+#: blueprints/admin/routes.py:733
 msgid "An error occurred while blacklisting the customer."
 msgstr "حصلت مشكلة وإحنا بنحظر العميل."
 
-#: blueprints/admin/routes.py:757
+#: blueprints/admin/routes.py:759
 msgid "Blacklist lifted. The customer's account is Active again."
 msgstr "الحظر اتشال. حساب العميل بقى نشط تاني."
 
-#: blueprints/admin/routes.py:758
+#: blueprints/admin/routes.py:760
 msgid ""
 "Only the admin who blacklisted this customer can lift it. Ask that admin "
 "to do it."
 msgstr "الأدمن اللي حظر العميل ده بس اللي يقدر يشيل الحظر. اطلب منه يعملها."
 
-#: blueprints/admin/routes.py:759
+#: blueprints/admin/routes.py:761
 msgid "This customer is not blacklisted any more. Refresh the list."
 msgstr "العميل ده مبقاش محظور. حدّث القايمة."
 
-#: blueprints/admin/routes.py:764
+#: blueprints/admin/routes.py:766
 msgid "An error occurred while restoring the customer account."
 msgstr "حصلت مشكلة وإحنا بنرجّع حساب العميل."
 
-#: blueprints/admin/routes.py:783
+#: blueprints/admin/routes.py:785
 msgid "Please pick a valid start and end date. Showing the last 30 days instead."
 msgstr "اختار تاريخ بداية ونهاية صح. هنعرضلك آخر 30 يوم بدل كده."
 
-#: blueprints/admin/routes.py:787 blueprints/partner/routes.py:461
-#: blueprints/rider/routes.py:207
+#: blueprints/admin/routes.py:789 blueprints/partner/routes.py:462
+#: blueprints/rider/routes.py:208
 msgid ""
 "The start date must be on or before the end date. Showing the last 30 "
 "days instead."
@@ -980,87 +981,87 @@ msgstr ""
 "تاريخ البداية لازم يكون قبل تاريخ النهاية أو في نفس اليوم. هنعرضلك آخر 30"
 " يوم بدل كده."
 
-#: blueprints/admin/routes.py:796 blueprints/partner/routes.py:478
-#: blueprints/rider/routes.py:234
+#: blueprints/admin/routes.py:798 blueprints/partner/routes.py:486
+#: blueprints/rider/routes.py:246
 msgid "Last 7 days"
 msgstr "آخر 7 أيام"
 
-#: blueprints/admin/routes.py:797 blueprints/partner/routes.py:479
-#: blueprints/rider/routes.py:235
+#: blueprints/admin/routes.py:799 blueprints/partner/routes.py:487
+#: blueprints/rider/routes.py:247
 msgid "Last 30 days"
 msgstr "آخر 30 يوم"
 
-#: blueprints/admin/routes.py:798 blueprints/partner/routes.py:480
+#: blueprints/admin/routes.py:800 blueprints/partner/routes.py:488
 msgid "This month"
 msgstr "الشهر ده"
 
-#: blueprints/admin/routes.py:799 blueprints/partner/routes.py:481
-#: blueprints/rider/routes.py:236
+#: blueprints/admin/routes.py:801 blueprints/partner/routes.py:489
+#: blueprints/rider/routes.py:248
 msgid "This year"
 msgstr "السنة دي"
 
-#: blueprints/admin/routes.py:800 blueprints/partner/routes.py:482
-#: blueprints/rider/routes.py:237
+#: blueprints/admin/routes.py:802 blueprints/partner/routes.py:490
+#: blueprints/rider/routes.py:249
 msgid "All time"
 msgstr "من الأول"
 
-#: blueprints/admin/routes.py:837
+#: blueprints/admin/routes.py:839
 msgid "Could not load zones. Please check the database connection."
 msgstr "مقدرناش نحمّل المناطق. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:853
+#: blueprints/admin/routes.py:855
 msgid "Only Super Admins can create zones."
 msgstr "السوبر أدمن بس اللي يقدر يعمل مناطق."
 
-#: blueprints/admin/routes.py:860
+#: blueprints/admin/routes.py:862
 msgid "Please enter a zone name and a delivery fee."
 msgstr "اكتب اسم المنطقة ورسوم التوصيل."
 
-#: blueprints/admin/routes.py:864
+#: blueprints/admin/routes.py:866
 msgid "The zone name cannot exceed 50 characters."
 msgstr "اسم المنطقة مينفعش يزيد عن 50 حرف."
 
-#: blueprints/admin/routes.py:871 blueprints/admin/routes.py:913
+#: blueprints/admin/routes.py:873 blueprints/admin/routes.py:915
 msgid "The delivery fee cannot be negative. Enter 0 or more."
 msgstr "رسوم التوصيل مينفعش تكون بالسالب. اكتب 0 أو أكتر."
 
-#: blueprints/admin/routes.py:879
+#: blueprints/admin/routes.py:881
 #, python-format
 msgid ""
 "The zone %(zone_name)s was created with a delivery fee of EGP "
 "%(delivery_fee)s."
 msgstr "منطقة %(zone_name)s اتعملت برسوم توصيل %(delivery_fee)s ج.م."
 
-#: blueprints/admin/routes.py:880
+#: blueprints/admin/routes.py:882
 msgid "Enter a zone name and a delivery fee of 0 or more, then try again."
 msgstr "اكتب اسم المنطقة ورسوم توصيل 0 أو أكتر، وجرّب تاني."
 
-#: blueprints/admin/routes.py:881
+#: blueprints/admin/routes.py:883
 #, python-format
 msgid "A zone called %(zone_name)s already exists. Choose another name."
 msgstr "في منطقة اسمها %(zone_name)s قبل كده. اختار اسم تاني."
 
-#: blueprints/admin/routes.py:882
+#: blueprints/admin/routes.py:884
 msgid "Only a Super Admin can create zones."
 msgstr "السوبر أدمن بس اللي يقدر يعمل مناطق."
 
-#: blueprints/admin/routes.py:886 blueprints/admin/routes.py:927
+#: blueprints/admin/routes.py:888 blueprints/admin/routes.py:929
 msgid "Please enter the delivery fee as a number, for example 25 or 25.50."
 msgstr "اكتب رسوم التوصيل كرقم، زي 25 أو 25.50."
 
-#: blueprints/admin/routes.py:889
+#: blueprints/admin/routes.py:891
 msgid "An error occurred while creating the zone."
 msgstr "حصلت مشكلة وإحنا بنعمل المنطقة."
 
-#: blueprints/admin/routes.py:900
+#: blueprints/admin/routes.py:902
 msgid "Only Super Admins can change zone fees."
 msgstr "السوبر أدمن بس اللي يقدر يغيّر رسوم المناطق."
 
-#: blueprints/admin/routes.py:906
+#: blueprints/admin/routes.py:908
 msgid "Please enter the new delivery fee."
 msgstr "اكتب رسوم التوصيل الجديدة."
 
-#: blueprints/admin/routes.py:921
+#: blueprints/admin/routes.py:923
 #, python-format
 msgid ""
 "The delivery fee was changed to EGP %(new_fee)s. New orders in this zone "
@@ -1069,58 +1070,159 @@ msgstr ""
 "رسوم التوصيل اتغيرت لـ %(new_fee)s ج.م. الطلبات الجديدة في المنطقة دي "
 "هتستخدمها."
 
-#: blueprints/admin/routes.py:922
+#: blueprints/admin/routes.py:924
 msgid ""
 "This zone no longer exists, or the fee is invalid. Refresh the list and "
 "enter a fee of 0 or more."
 msgstr "المنطقة دي مبقتش موجودة، أو الرسوم غلط. حدّث القايمة واكتب رسوم 0 أو أكتر."
 
-#: blueprints/admin/routes.py:923
+#: blueprints/admin/routes.py:925
 msgid "Only a Super Admin can change zone fees."
 msgstr "السوبر أدمن بس اللي يقدر يغيّر رسوم المناطق."
 
-#: blueprints/admin/routes.py:930
+#: blueprints/admin/routes.py:932
 msgid "An error occurred while changing the zone fee."
 msgstr "حصلت مشكلة وإحنا بنغيّر رسوم المنطقة."
 
-#: blueprints/admin/routes.py:975
+#: blueprints/admin/routes.py:977
 msgid "Could not load the zone comparison. Please check the database connection."
 msgstr "مقدرناش نحمّل مقارنة المناطق. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:1021
+#: blueprints/admin/routes.py:983 blueprints/admin/routes.py:1050
+#: blueprints/admin/routes.py:1130 blueprints/customer/browse_routes.py:522
+#: templates/admin/business_approvals.html:30
+#: templates/admin/business_management.html:42 templates/admin/riders.html:151
+#: templates/admin/zone_comparison.html:94 templates/admin/zones.html:46
+#: templates/customer/address_edit.html:34 templates/customer/addresses.html:69
+#: templates/partner/business.html:195 templates/partner/business.html:247
+msgid "Zone"
+msgstr "المنطقة"
+
+#: blueprints/admin/routes.py:984
+msgid "Businesses"
+msgstr "المحلات"
+
+#: blueprints/admin/routes.py:985 templates/admin/zone_comparison.html:43
+#: templates/admin/zone_comparison.html:96
+msgid "Orders"
+msgstr "الطلبات"
+
+#: blueprints/admin/routes.py:986
+msgid "Average order (EGP)"
+msgstr "متوسط الطلب (ج.م)"
+
+#: blueprints/admin/routes.py:987 blueprints/admin/routes.py:1055
+msgid "Platform earned (EGP)"
+msgstr "المنصة كسبت (ج.م)"
+
+#: blueprints/admin/routes.py:988 templates/rider/performance.html:55
+msgid "Deliveries"
+msgstr "التوصيلات"
+
+#: blueprints/admin/routes.py:989
+msgid "Average delivery time (min)"
+msgstr "متوسط وقت التوصيل (دقيقة)"
+
+#: blueprints/admin/routes.py:1034
 msgid "Please pick a valid date. Showing the last day with orders instead."
 msgstr "اختار تاريخ صح. هنعرضلك آخر يوم فيه طلبات بدل كده."
 
-#: blueprints/admin/routes.py:1031
+#: blueprints/admin/routes.py:1044
 msgid "Could not load the revenue report. Please check the database connection."
 msgstr "مقدرناش نحمّل تقرير الإيرادات. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:1092
+#: blueprints/admin/routes.py:1051 blueprints/admin/routes.py:1200
+msgid "Business type"
+msgstr "نوع المحل"
+
+#: blueprints/admin/routes.py:1052 templates/admin/daily_revenue.html:52
+msgid "Order parts"
+msgstr "أجزاء الطلبات"
+
+#: blueprints/admin/routes.py:1053
+msgid "Gross sales (EGP)"
+msgstr "إجمالي المبيعات (ج.م)"
+
+#: blueprints/admin/routes.py:1054
+msgid "Delivery fees (EGP)"
+msgstr "رسوم التوصيل (ج.م)"
+
+#: blueprints/admin/routes.py:1115
 msgid "Could not load rider performance. Please check the database connection."
 msgstr "مقدرناش نحمّل أداء الطيارين. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/admin/routes.py:1152
+#: blueprints/admin/routes.py:1121
+msgid "Rank"
+msgstr "الترتيب"
+
+#: blueprints/admin/routes.py:1122 blueprints/admin/routes.py:1128
+msgid "Rider ID"
+msgstr "رقم الطيار"
+
+#: blueprints/admin/routes.py:1124 blueprints/admin/routes.py:1131
+#: templates/admin/riders.html:110 templates/admin/riders.html:152
+msgid "Completed deliveries"
+msgstr "التوصيلات اللي خلصت"
+
+#: blueprints/admin/routes.py:1132 blueprints/admin/routes.py:1211
+#: templates/admin/market.html:166 templates/admin/riders.html:153
+msgid "Average rating"
+msgstr "متوسط التقييم"
+
+#: blueprints/admin/routes.py:1191
 msgid "Could not load market data. Please check the database connection."
 msgstr "مقدرناش نحمّل بيانات السوق. اتأكد من الاتصال بقاعدة البيانات."
 
-#: blueprints/customer/browse_routes.py:39
+#: blueprints/admin/routes.py:1197 blueprints/partner/routes.py:469
+msgid "Product ID"
+msgstr "رقم المنتج"
+
+#: blueprints/admin/routes.py:1198 blueprints/partner/routes.py:470
+msgid "Product"
+msgstr "المنتج"
+
+#: blueprints/admin/routes.py:1199 blueprints/admin/routes.py:1210
+#: blueprints/rider/routes.py:219 templates/admin/business_approvals.html:28
+#: templates/admin/business_management.html:40 templates/admin/market.html:165
+#: templates/rider/performance.html:216
+msgid "Business"
+msgstr "المحل"
+
+#: blueprints/admin/routes.py:1201 blueprints/partner/routes.py:471
+#: templates/partner/performance.html:47
+msgid "Units sold"
+msgstr "الوحدات المتباعة"
+
+#: blueprints/admin/routes.py:1202 blueprints/partner/routes.py:472
+msgid "Revenue (EGP)"
+msgstr "الإيرادات (ج.م)"
+
+#: blueprints/admin/routes.py:1209
+msgid "Business ID"
+msgstr "رقم المحل"
+
+#: blueprints/admin/routes.py:1212
+msgid "Reviews"
+msgstr "التقييمات"
+
+#: blueprints/customer/browse_routes.py:40
 msgid "Order placed"
 msgstr "الطلب اتعمل"
 
-#: blueprints/customer/browse_routes.py:40
+#: blueprints/customer/browse_routes.py:41
 msgid "Rider assigned"
 msgstr "الطيار اتحدد"
 
-#: blueprints/customer/browse_routes.py:41 templates/customer/_macros.html:60
-#: templates/customer/orders.html:90 templates/rider/_macros.html:168
+#: blueprints/customer/browse_routes.py:42 templates/customer/_macros.html:60
+#: templates/customer/orders.html:94 templates/rider/_macros.html:168
 msgid "On the way"
 msgstr "في الطريق"
 
-#: blueprints/customer/browse_routes.py:180
+#: blueprints/customer/browse_routes.py:181
 msgid "the business"
 msgstr "المحل"
 
-#: blueprints/customer/browse_routes.py:204
+#: blueprints/customer/browse_routes.py:205
 #, python-format
 msgid ""
 "%(business)s promises about %(expected)s min, and riders in %(zone)s take"
@@ -1155,7 +1257,7 @@ msgstr[5] ""
 "بياخدوا في المتوسط %(ride)s دقيقة من الاستلام لحد بابك (%(num)s توصيلة "
 "قبل كده)."
 
-#: blueprints/customer/browse_routes.py:212
+#: blueprints/customer/browse_routes.py:213
 #, python-format
 msgid ""
 "Based on %(business)s's expected delivery time of %(expected)s min (no "
@@ -1164,7 +1266,7 @@ msgstr ""
 "على حسب وقت التوصيل المتوقع لـ %(business)s، وهو %(expected)s دقيقة (لسه "
 "مفيش توصيلات خلصت في %(zone)s نقارن بيها)."
 
-#: blueprints/customer/browse_routes.py:222
+#: blueprints/customer/browse_routes.py:223
 #, python-format
 msgid ""
 "Your rider picked it up at %(picked)s; riders in %(zone)s take %(ride)s "
@@ -1173,16 +1275,16 @@ msgstr ""
 "الطيار استلمه الساعة %(picked)s؛ والطيارين في %(zone)s بياخدوا في المتوسط"
 " %(ride)s دقيقة من الاستلام لحد الباب."
 
-#: blueprints/customer/browse_routes.py:228
+#: blueprints/customer/browse_routes.py:229
 #, python-format
 msgid "Based on %(business)s's expected delivery time of %(expected)s min."
 msgstr "على حسب وقت التوصيل المتوقع لـ %(business)s، وهو %(expected)s دقيقة."
 
-#: blueprints/customer/browse_routes.py:305
+#: blueprints/customer/browse_routes.py:306
 msgid "We could not load the businesses right now. Please try again in a moment."
 msgstr "مقدرناش نحمّل المحلات دلوقتي. جرّب تاني كمان شوية."
 
-#: blueprints/customer/browse_routes.py:311
+#: blueprints/customer/browse_routes.py:312
 msgid ""
 "Add a delivery address and make it active first, so we can show the "
 "businesses that deliver to you."
@@ -1190,80 +1292,114 @@ msgstr ""
 "ضيف عنوان توصيل وخليه العنوان الحالي الأول، عشان نوريك المحلات اللي "
 "بتوصّلك."
 
-#: blueprints/customer/browse_routes.py:315
+#: blueprints/customer/browse_routes.py:316
 msgid "Your search is too long. Use at most 100 characters."
 msgstr "البحث طويل أوي. استخدم 100 حرف بالكتير."
 
-#: blueprints/customer/browse_routes.py:334
+#: blueprints/customer/browse_routes.py:335
 msgid "The search could not be completed. Please try again."
 msgstr "البحث ماكملش. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:339
+#: blueprints/customer/browse_routes.py:340
 msgid "Choose a category from the list."
 msgstr "اختار قسم من القايمة."
 
-#: blueprints/customer/browse_routes.py:361
+#: blueprints/customer/browse_routes.py:362
 msgid "We could not load that category. Please try again."
 msgstr "مقدرناش نحمّل القسم ده. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:385
+#: blueprints/customer/browse_routes.py:386
 msgid "We could not find that business. It may have been removed."
 msgstr "مش لاقيين المحل ده. ممكن يكون اتشال."
 
-#: blueprints/customer/browse_routes.py:400
+#: blueprints/customer/browse_routes.py:401
 msgid "We could not open this business right now. Please try again."
 msgstr "مقدرناش نفتح المحل ده دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:449
+#: blueprints/customer/browse_routes.py:450
 msgid "We could not load your favorites right now. Please try again."
 msgstr "مقدرناش نحمّل المفضّلة بتاعتك دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:469
+#: blueprints/customer/browse_routes.py:470
 msgid "This item"
 msgstr "الحاجة دي"
 
-#: blueprints/customer/browse_routes.py:472
+#: blueprints/customer/browse_routes.py:473
 msgid "Choose a business or a product to add to your favorites."
 msgstr "اختار محل أو منتج تضيفه للمفضّلة."
 
-#: blueprints/customer/browse_routes.py:488
+#: blueprints/customer/browse_routes.py:489
 #, python-format
 msgid "%(item_name)s was removed from your favorites."
 msgstr "%(item_name)s اتشال من المفضّلة."
 
-#: blueprints/customer/browse_routes.py:490
+#: blueprints/customer/browse_routes.py:491
 #, python-format
 msgid "%(item_name)s was added to your favorites."
 msgstr "%(item_name)s اتضاف للمفضّلة."
 
-#: blueprints/customer/browse_routes.py:493
+#: blueprints/customer/browse_routes.py:494
 #, python-format
 msgid ""
 "We could not find this %(lower)s. It may have been removed. Refresh the "
 "page and try again."
 msgstr "مش لاقيين الحاجة دي. ممكن تكون اتشالت. حدّث الصفحة وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:494
+#: blueprints/customer/browse_routes.py:495
 msgid "Only signed-in customers can keep favorites. Log in again and retry."
 msgstr ""
 "العملاء اللي داخلين بحساباتهم بس اللي يقدروا يحفظوا في المفضّلة. سجّل "
 "دخول تاني وجرّب."
 
-#: blueprints/customer/browse_routes.py:523
+#: blueprints/customer/browse_routes.py:520 blueprints/rider/routes.py:218
+msgid "Order ID"
+msgstr "رقم الطلب"
+
+#: blueprints/customer/browse_routes.py:521
+msgid "Order date"
+msgstr "تاريخ الطلب"
+
+#: blueprints/customer/browse_routes.py:523 blueprints/rider/routes.py:220
+#: templates/admin/business_management.html:44
+#: templates/rider/performance.html:217
+msgid "Status"
+msgstr "الحالة"
+
+#: blueprints/customer/browse_routes.py:524 templates/landing.html:120
+msgid "Shops"
+msgstr "المحلات"
+
+#: blueprints/customer/browse_routes.py:525
+msgid "Discount (EGP)"
+msgstr "الخصم (ج.م)"
+
+#: blueprints/customer/browse_routes.py:526
+msgid "Total (EGP)"
+msgstr "الإجمالي (ج.م)"
+
+#: blueprints/customer/browse_routes.py:527
+msgid "Payment method"
+msgstr "طريقة الدفع"
+
+#: blueprints/customer/browse_routes.py:528
+msgid "Refunded (EGP)"
+msgstr "المبلغ المرتجع (ج.م)"
+
+#: blueprints/customer/browse_routes.py:536
 msgid "We could not load your orders right now. Please try again."
 msgstr "مقدرناش نحمّل طلباتك دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:543
-#: blueprints/customer/browse_routes.py:577
-#: blueprints/customer/browse_routes.py:620
+#: blueprints/customer/browse_routes.py:556
+#: blueprints/customer/browse_routes.py:590
+#: blueprints/customer/browse_routes.py:633
 msgid "We could not find that order in your account."
 msgstr "مش لاقيين الطلب ده في حسابك."
 
-#: blueprints/customer/browse_routes.py:550
+#: blueprints/customer/browse_routes.py:563
 msgid "We could not open this order right now. Please try again."
 msgstr "مقدرناش نفتح الطلب ده دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:592
+#: blueprints/customer/browse_routes.py:605
 #, python-format
 msgid ""
 "Order #%(order_id)s was cancelled. You chose cash on delivery, so you "
@@ -1272,24 +1408,24 @@ msgstr ""
 "الطلب رقم %(order_id)s اتلغى. إنت اخترت الدفع كاش عند الاستلام، فمش هتدفع"
 " الـ %(refunded_now)s."
 
-#: blueprints/customer/browse_routes.py:594
+#: blueprints/customer/browse_routes.py:607
 #, python-format
 msgid ""
 "Order #%(order_id)s was cancelled and %(refunded_now)s was refunded to "
 "your wallet."
 msgstr "الطلب رقم %(order_id)s اتلغى و%(refunded_now)s رجعوا لمحفظتك."
 
-#: blueprints/customer/browse_routes.py:596
+#: blueprints/customer/browse_routes.py:609
 #, python-format
 msgid "Order #%(order_id)s was cancelled."
 msgstr "الطلب رقم %(order_id)s اتلغى."
 
-#: blueprints/customer/browse_routes.py:599
+#: blueprints/customer/browse_routes.py:612
 #, python-format
 msgid "Order #%(order_id)s is already cancelled."
 msgstr "الطلب رقم %(order_id)s متلغي أصلاً."
 
-#: blueprints/customer/browse_routes.py:601
+#: blueprints/customer/browse_routes.py:614
 #, python-format
 msgid ""
 "Order #%(order_id)s cannot be cancelled because a part of it was already "
@@ -1298,24 +1434,24 @@ msgstr ""
 "الطلب رقم %(order_id)s مينفعش يتلغى عشان جزء منه اتسلّم أو اتوصّل. تقدر "
 "تكتب رأيك لما يوصل."
 
-#: blueprints/customer/browse_routes.py:603
+#: blueprints/customer/browse_routes.py:616
 msgid "The order could not be cancelled right now. Please try again."
 msgstr "مقدرناش نلغي الطلب دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:606
-#: blueprints/customer/browse_routes.py:647
+#: blueprints/customer/browse_routes.py:619
+#: blueprints/customer/browse_routes.py:660
 msgid "We could not find that order. Refresh the page and try again."
 msgstr "مش لاقيين الطلب ده. حدّث الصفحة وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:625
+#: blueprints/customer/browse_routes.py:638
 msgid "Choose the address to deliver the new order to."
 msgstr "اختار العنوان اللي الطلب الجديد هيتوصّل عليه."
 
-#: blueprints/customer/browse_routes.py:631
+#: blueprints/customer/browse_routes.py:644
 msgid "Choose one of your own addresses from the list."
 msgstr "اختار عنوان من عناوينك اللي في القايمة."
 
-#: blueprints/customer/browse_routes.py:641
+#: blueprints/customer/browse_routes.py:654
 #, python-format
 msgid ""
 "The available products of order #%(order_id)s are now in a new cart for "
@@ -1325,7 +1461,7 @@ msgstr ""
 "المنتجات المتاحة من الطلب رقم %(order_id)s بقت في سلة جديدة لـ "
 "«%(description)s»، وده بقى عنوانك الحالي. راجع السلة وكمّل الطلب."
 
-#: blueprints/customer/browse_routes.py:648
+#: blueprints/customer/browse_routes.py:661
 #, python-format
 msgid ""
 "You already have an open cart for \"%(description)s\". Check out that "
@@ -1334,13 +1470,13 @@ msgstr ""
 "عندك سلة مفتوحة لـ «%(description)s» أصلاً. كمّل الطلب ده الأول، أو اطلب "
 "تاني على عنوان تاني في %(zone_name)s."
 
-#: blueprints/customer/browse_routes.py:649
+#: blueprints/customer/browse_routes.py:662
 msgid ""
 "Your account is blacklisted, so you cannot place new orders. Contact "
 "support."
 msgstr "حسابك محظور، فمتقدرش تعمل طلبات جديدة. كلّم الدعم."
 
-#: blueprints/customer/browse_routes.py:650
+#: blueprints/customer/browse_routes.py:663
 #, python-format
 msgid ""
 "This order was delivered in %(zone_name)s, but \"%(description)s\" is in "
@@ -1349,7 +1485,7 @@ msgstr ""
 "الطلب ده اتوصّل في %(zone_name)s، لكن «%(description)s» في "
 "%(zone_name2)s. اختار عنوان في %(zone_name3)s."
 
-#: blueprints/customer/browse_routes.py:651
+#: blueprints/customer/browse_routes.py:664
 msgid ""
 "None of the products from this order can be ordered right now (they are "
 "unavailable or the business is not taking orders). Browse for something "
@@ -1358,68 +1494,68 @@ msgstr ""
 "ولا منتج من الطلب ده ينفع يتطلب دلوقتي (مش متاحين أو المحل مش بياخد "
 "طلبات). دوّر على حاجة تانية."
 
-#: blueprints/customer/browse_routes.py:679
-#: blueprints/customer/browse_routes.py:726
+#: blueprints/customer/browse_routes.py:692
+#: blueprints/customer/browse_routes.py:739
 msgid "We could not find that part of your order."
 msgstr "مش لاقيين الجزء ده من طلبك."
 
-#: blueprints/customer/browse_routes.py:687
+#: blueprints/customer/browse_routes.py:700
 msgid "Write a short headline for your review."
 msgstr "اكتب عنوان قصير لتقييمك."
 
-#: blueprints/customer/browse_routes.py:690
+#: blueprints/customer/browse_routes.py:703
 msgid "The headline can have at most 100 characters. Shorten it and try again."
 msgstr "العنوان ممكن يكون 100 حرف بالكتير. قصّره وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:693
+#: blueprints/customer/browse_routes.py:706
 msgid "The review can have at most 500 characters. Shorten it and try again."
 msgstr "التقييم ممكن يكون 500 حرف بالكتير. قصّره وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:696
+#: blueprints/customer/browse_routes.py:709
 msgid "Pick a rating from 1 to 5 stars."
 msgstr "اختار تقييم من 1 لـ 5 نجوم."
 
-#: blueprints/customer/browse_routes.py:706
+#: blueprints/customer/browse_routes.py:719
 #, python-format
 msgid "Thank you! Your %(rating)s-star review of %(business_name)s was posted."
 msgstr "شكراً! تقييمك لـ %(business_name)s بـ %(rating)s نجوم اتنشر."
 
-#: blueprints/customer/browse_routes.py:709
+#: blueprints/customer/browse_routes.py:722
 msgid "Your review is missing a headline or a rating. Fill them in and try again."
 msgstr "تقييمك ناقصه عنوان أو عدد نجوم. كمّلهم وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:710
+#: blueprints/customer/browse_routes.py:723
 #, python-format
 msgid "You already reviewed the %(business_name)s part of this order."
 msgstr "إنت قيّمت جزء %(business_name)s من الطلب ده قبل كده."
 
-#: blueprints/customer/browse_routes.py:711
+#: blueprints/customer/browse_routes.py:724
 #, python-format
 msgid "You can review %(business_name)s once this part of the order is delivered."
 msgstr "تقدر تقيّم %(business_name)s لما الجزء ده من الطلب يتوصّل."
 
-#: blueprints/customer/browse_routes.py:731
-#: blueprints/customer/browse_routes.py:745
+#: blueprints/customer/browse_routes.py:744
+#: blueprints/customer/browse_routes.py:758
 msgid "Pick a rider rating from 1 to 5 stars."
 msgstr "اختار تقييم للطيار من 1 لـ 5 نجوم."
 
-#: blueprints/customer/browse_routes.py:740
+#: blueprints/customer/browse_routes.py:753
 #: templates/customer/order_detail.html:122
 #: templates/customer/order_detail.html:127
 msgid "your rider"
 msgstr "الطيار بتاعك"
 
-#: blueprints/customer/browse_routes.py:742
+#: blueprints/customer/browse_routes.py:755
 #, python-format
 msgid "Thanks! You rated %(rider)s %(rating)s out of 5."
 msgstr "شكراً! إديت %(rider)s تقييم %(rating)s من 5."
 
-#: blueprints/customer/browse_routes.py:746
+#: blueprints/customer/browse_routes.py:759
 #, python-format
 msgid "You already rated %(rider)s for this delivery."
 msgstr "إنت قيّمت %(rider)s على التوصيلة دي قبل كده."
 
-#: blueprints/customer/browse_routes.py:747
+#: blueprints/customer/browse_routes.py:760
 msgid "You can rate the rider once this part of the order is delivered."
 msgstr "تقدر تقيّم الطيار لما الجزء ده من الطلب يتوصّل."
 
@@ -1862,57 +1998,57 @@ msgstr "في منتجات من محل مش بيوصّل لعنوانك الحا�
 msgid "No rider is available in your area right now. Try again in a few minutes."
 msgstr "مفيش طيار فاضي في منطقتك دلوقتي. جرّب تاني كمان كام دقيقة."
 
-#: blueprints/partner/routes.py:107
+#: blueprints/partner/routes.py:108
 msgid ""
 "Register your business first. Products and performance open once it "
 "exists."
 msgstr "سجّل محلك الأول. المنتجات والأداء بيفتحوا لما يكون موجود."
 
-#: blueprints/partner/routes.py:236
+#: blueprints/partner/routes.py:237
 msgid "enter the business name"
 msgstr "اكتب اسم المحل"
 
-#: blueprints/partner/routes.py:238
+#: blueprints/partner/routes.py:239
 msgid "choose Restaurant or Pharmacy"
 msgstr "اختار مطعم أو صيدلية"
 
-#: blueprints/partner/routes.py:240
+#: blueprints/partner/routes.py:241
 msgid "pick the zone the business operates in"
 msgstr "اختار المنطقة اللي المحل شغال فيها"
 
-#: blueprints/partner/routes.py:242
+#: blueprints/partner/routes.py:243
 msgid "set the opening and closing hours"
 msgstr "حدد مواعيد الفتح والقفل"
 
-#: blueprints/partner/routes.py:244
+#: blueprints/partner/routes.py:245
 msgid "enter the expected delivery time in minutes (more than 0)"
 msgstr "اكتب وقت التوصيل المتوقع بالدقايق (أكتر من 0)"
 
-#: blueprints/partner/routes.py:246
+#: blueprints/partner/routes.py:247
 msgid "use an 11-digit phone number"
 msgstr "استخدم رقم موبايل 11 رقم"
 
-#: blueprints/partner/routes.py:248
+#: blueprints/partner/routes.py:249
 msgid "enter the cuisine type and food category"
 msgstr "اكتب نوع المطبخ وقسم الأكل"
 
-#: blueprints/partner/routes.py:250
+#: blueprints/partner/routes.py:251
 msgid "enter the pharmacy type"
 msgstr "اكتب نوع الصيدلية"
 
-#: blueprints/partner/routes.py:253
+#: blueprints/partner/routes.py:254
 #, python-format
 msgid "To register your business, %(problems)s."
 msgstr "عشان تسجّل محلك: %(problems)s."
 
-#: blueprints/partner/routes.py:270
+#: blueprints/partner/routes.py:271
 #, python-format
 msgid ""
 "%(name)s was registered again and is back to Pending. An admin will "
 "review it."
 msgstr "%(name)s اتسجّل تاني ورجع مستني الموافقة. أدمن هيراجعه."
 
-#: blueprints/partner/routes.py:272
+#: blueprints/partner/routes.py:273
 #, python-format
 msgid ""
 "%(name)s was registered. It stays Pending, hidden from customers, until "
@@ -1921,7 +2057,7 @@ msgstr ""
 "%(name)s اتسجّل. هيفضل مستني الموافقة ومش ظاهر للعملاء لحد ما أدمن يوافق "
 "عليه."
 
-#: blueprints/partner/routes.py:274
+#: blueprints/partner/routes.py:275
 msgid ""
 "Some business details are invalid. Check the hours, the delivery time, "
 "the phone and the type details, then try again."
@@ -1929,7 +2065,7 @@ msgstr ""
 "في بيانات محل غلط. راجع المواعيد ووقت التوصيل والموبايل وتفاصيل النوع، "
 "وجرّب تاني."
 
-#: blueprints/partner/routes.py:275
+#: blueprints/partner/routes.py:276
 msgid ""
 "You already have a business. A partner can own only one, and it can only "
 "be registered again after it is Rejected."
@@ -1937,73 +2073,73 @@ msgstr ""
 "عندك محل أصلاً. الشريك يقدر يملك محل واحد بس، ومينفعش يتسجّل تاني غير لو "
 "اترفض."
 
-#: blueprints/partner/routes.py:276
+#: blueprints/partner/routes.py:277
 msgid "Only a partner account can register a business."
 msgstr "حساب الشريك بس اللي يقدر يسجّل محل."
 
-#: blueprints/partner/routes.py:297
+#: blueprints/partner/routes.py:298
 msgid "Enter the hours as a time, for example 09:00."
 msgstr "اكتب المواعيد كوقت، مثلاً 09:00."
 
-#: blueprints/partner/routes.py:300
+#: blueprints/partner/routes.py:301
 msgid "A phone number must be exactly 11 digits. Fix it and try again."
 msgstr "رقم الموبايل لازم يكون 11 رقم بالظبط. صلّحه وجرّب تاني."
 
-#: blueprints/partner/routes.py:303
+#: blueprints/partner/routes.py:304
 msgid "The website link is too long (255 characters at most)."
 msgstr "لينك الموقع طويل أوي (255 حرف بالكتير)."
 
-#: blueprints/partner/routes.py:306
+#: blueprints/partner/routes.py:307
 msgid "Nothing to update. Change the hours or the website, or add a phone number."
 msgstr "مفيش حاجة تتحدث. غيّر المواعيد أو الموقع، أو ضيف رقم موبايل."
 
-#: blueprints/partner/routes.py:312
+#: blueprints/partner/routes.py:313
 msgid "Your business details were updated."
 msgstr "بيانات محلك اتحدثت."
 
-#: blueprints/partner/routes.py:313
+#: blueprints/partner/routes.py:314
 msgid "Some details are invalid. Use an 11-digit phone number and valid hours."
 msgstr "في بيانات غلط. استخدم رقم موبايل 11 رقم ومواعيد صح."
 
-#: blueprints/partner/routes.py:314
+#: blueprints/partner/routes.py:315
 #, python-format
 msgid ""
 "The phone number %(phone)s is already listed for your business. Add a "
 "different one."
 msgstr "رقم الموبايل %(phone)s متسجّل لمحلك أصلاً. ضيف رقم تاني."
 
-#: blueprints/partner/routes.py:358 blueprints/partner/routes.py:384
+#: blueprints/partner/routes.py:359 blueprints/partner/routes.py:385
 msgid "You can only edit products of your own business."
 msgstr "تقدر تعدّل منتجات محلك بس."
 
-#: blueprints/partner/routes.py:363
+#: blueprints/partner/routes.py:364
 msgid "enter a product name"
 msgstr "اكتب اسم المنتج"
 
-#: blueprints/partner/routes.py:365
+#: blueprints/partner/routes.py:366
 msgid "enter a category"
 msgstr "اكتب القسم"
 
-#: blueprints/partner/routes.py:367
+#: blueprints/partner/routes.py:368
 msgid "enter a price above 0"
 msgstr "اكتب سعر أكبر من 0"
 
-#: blueprints/partner/routes.py:369
+#: blueprints/partner/routes.py:370
 #, python-format
 msgid "To save the product, %(problems)s."
 msgstr "عشان تحفظ المنتج: %(problems)s."
 
-#: blueprints/partner/routes.py:378
+#: blueprints/partner/routes.py:379
 #, python-format
 msgid "%(name)s was updated."
 msgstr "%(name)s اتعدّل."
 
-#: blueprints/partner/routes.py:378
+#: blueprints/partner/routes.py:379
 #, python-format
 msgid "%(name)s was added to your catalog."
 msgstr "%(name)s اتضاف لمنتجاتك."
 
-#: blueprints/partner/routes.py:380
+#: blueprints/partner/routes.py:381
 #, python-format
 msgid ""
 "The new price is too low for this product's current discount (a discount "
@@ -2013,45 +2149,45 @@ msgstr ""
 "السعر الجديد أقل من اللازم بالنسبة لخصم المنتج الحالي (الخصم ممكن يكون "
 "%(max)s%% من السعر بالكتير). قلّل الخصم أو شيله الأول، وبعدين غيّر السعر."
 
-#: blueprints/partner/routes.py:383
+#: blueprints/partner/routes.py:384
 msgid ""
 "Some product details are invalid. Enter a name, a category and a price "
 "above 0."
 msgstr "في بيانات منتج غلط. اكتب اسم وقسم وسعر أكبر من 0."
 
-#: blueprints/partner/routes.py:385
+#: blueprints/partner/routes.py:386
 msgid ""
 "Your business is suspended, so its products cannot be added or changed "
 "until a Super Admin reinstates it."
 msgstr "محلك موقوف، فمينفعش تضيف أو تعدّل منتجات لحد ما السوبر أدمن يرجّعه."
 
-#: blueprints/partner/routes.py:397 blueprints/partner/routes.py:421
+#: blueprints/partner/routes.py:398 blueprints/partner/routes.py:422
 msgid "You can only change products of your own business."
 msgstr "تقدر تغيّر منتجات محلك بس."
 
-#: blueprints/partner/routes.py:404
+#: blueprints/partner/routes.py:405
 #, python-format
 msgid "%(product_name)s is available again and customers can order it."
 msgstr "%(product_name)s رجع متاح والعملاء يقدروا يطلبوه."
 
-#: blueprints/partner/routes.py:406
+#: blueprints/partner/routes.py:407
 #, python-format
 msgid ""
 "%(product_name)s was deactivated. Customers no longer see it, but it "
 "stays in your sales history."
 msgstr "%(product_name)s اتوقف. العملاء مبقوش شايفينه، بس هيفضل في سجل مبيعاتك."
 
-#: blueprints/partner/routes.py:408
+#: blueprints/partner/routes.py:409
 msgid "This product could not be found. Refresh the page and try again."
 msgstr "مش لاقيين المنتج ده. حدّث الصفحة وجرّب تاني."
 
-#: blueprints/partner/routes.py:409
+#: blueprints/partner/routes.py:410
 msgid ""
 "Your business is suspended, so products cannot be reactivated until a "
 "Super Admin reinstates it."
 msgstr "محلك موقوف، فمينفعش ترجّع منتجات لحد ما السوبر أدمن يرجّعه."
 
-#: blueprints/partner/routes.py:429
+#: blueprints/partner/routes.py:430
 #, python-format
 msgid ""
 "The discount on %(product_name)s must be between EGP 0.00 and EGP "
@@ -2060,17 +2196,17 @@ msgstr ""
 "الخصم على %(product_name)s لازم يكون بين 0.00 و%(max_discount)s ج.م (50%%"
 " من سعره). اكتب قيمة أصغر."
 
-#: blueprints/partner/routes.py:435
+#: blueprints/partner/routes.py:436
 #, python-format
 msgid "The discount on %(product_name)s was removed."
 msgstr "الخصم على %(product_name)s اتشال."
 
-#: blueprints/partner/routes.py:437
+#: blueprints/partner/routes.py:438
 #, python-format
 msgid "%(product_name)s now sells for EGP %(price)s (EGP %(discount)s off)."
 msgstr "%(product_name)s بقى بيتباع بـ %(price)s ج.م (خصم %(discount)s ج.م)."
 
-#: blueprints/partner/routes.py:439
+#: blueprints/partner/routes.py:440
 #, python-format
 msgid ""
 "The discount must be between EGP 0.00 and EGP %(max_discount)s (50%% of "
@@ -2079,33 +2215,33 @@ msgstr ""
 "الخصم لازم يكون بين 0.00 و%(max_discount)s ج.م (50%% من السعر). اكتب قيمة"
 " أصغر."
 
-#: blueprints/rider/routes.py:120
+#: blueprints/rider/routes.py:121
 msgid "Choose whether you are available or not."
 msgstr "اختار إنت متاح ولا لأ."
 
-#: blueprints/rider/routes.py:126
+#: blueprints/rider/routes.py:127
 msgid "You are available. New deliveries in your zone can be assigned to you."
 msgstr "إنت متاح. التوصيلات الجديدة في منطقتك ممكن تجيلك."
 
-#: blueprints/rider/routes.py:128
+#: blueprints/rider/routes.py:129
 msgid ""
 "You are now unavailable. You keep your current deliveries but get no new "
 "ones."
 msgstr "إنت مش متاح دلوقتي. هتكمّل توصيلاتك الحالية بس مش هيجيلك جديد."
 
-#: blueprints/rider/routes.py:130
+#: blueprints/rider/routes.py:131
 msgid "Choose whether you are available or not, then try again."
 msgstr "اختار إنت متاح ولا لأ، وجرّب تاني."
 
-#: blueprints/rider/routes.py:131
+#: blueprints/rider/routes.py:132
 msgid "Only a rider account can change rider availability."
 msgstr "حساب الطيار بس اللي يقدر يغيّر حالة التوافر."
 
-#: blueprints/rider/routes.py:158 blueprints/rider/routes.py:179
+#: blueprints/rider/routes.py:159 blueprints/rider/routes.py:180
 msgid "This delivery is not one of your active deliveries. Refresh the list."
 msgstr "التوصيلة دي مش من توصيلاتك الحالية. حدّث القايمة."
 
-#: blueprints/rider/routes.py:164
+#: blueprints/rider/routes.py:165
 #, python-format
 msgid ""
 "Picked up from %(business_name)s. Head to %(customer_name)s at "
@@ -2114,28 +2250,48 @@ msgstr ""
 "استلمت من %(business_name)s. روح لـ %(customer_name)s في "
 "%(address_description)s."
 
-#: blueprints/rider/routes.py:166 blueprints/rider/routes.py:187
+#: blueprints/rider/routes.py:167 blueprints/rider/routes.py:188
 msgid "This delivery could not be found. Refresh the list."
 msgstr "مش لاقيين التوصيلة دي. حدّث القايمة."
 
-#: blueprints/rider/routes.py:167
+#: blueprints/rider/routes.py:168
 msgid ""
 "This delivery is not waiting for pickup any more. It may already be "
 "picked up or was cancelled. Refresh the list."
 msgstr "التوصيلة دي مبقتش مستنية استلام. ممكن تكون اتسلّمت أو اتلغت. حدّث القايمة."
 
-#: blueprints/rider/routes.py:185
+#: blueprints/rider/routes.py:186
 #, python-format
 msgid "Delivered to %(customer_name)s. Nice work!"
 msgstr "اتوصّلت لـ %(customer_name)s. تسلم إيدك!"
 
-#: blueprints/rider/routes.py:188
+#: blueprints/rider/routes.py:189
 msgid ""
 "Mark this delivery as picked up first; only a picked-up delivery can be "
 "delivered."
 msgstr "علّم إن التوصيلة اتسلّمت الأول؛ مينفعش تتوصّل غير بعد الاستلام."
 
-#: blueprints/rider/routes.py:233 templates/admin/daily_revenue.html:28
+#: blueprints/rider/routes.py:217
+msgid "Delivery ID"
+msgstr "رقم التوصيلة"
+
+#: blueprints/rider/routes.py:221
+msgid "Assigned at"
+msgstr "اتحدد الساعة"
+
+#: blueprints/rider/routes.py:222
+msgid "Picked up at"
+msgstr "اتسلّم الساعة"
+
+#: blueprints/rider/routes.py:223
+msgid "Delivered at"
+msgstr "اتوصّل الساعة"
+
+#: blueprints/rider/routes.py:224
+msgid "Delivery time (min)"
+msgstr "وقت التوصيل (دقيقة)"
+
+#: blueprints/rider/routes.py:245 templates/admin/daily_revenue.html:28
 msgid "Today"
 msgstr "النهارده"
 
@@ -2189,18 +2345,26 @@ msgstr "ارجع للبداية"
 msgid "Back to dashboard"
 msgstr "ارجع للوحة التحكم"
 
-#: templates/_ui.html:31 templates/partner/performance.html:20
-#: templates/rider/performance.html:24
+#: templates/_ui.html:25
+msgid "Download this table as a CSV file (opens in Excel)"
+msgstr "نزّل الجدول ده كملف CSV (بيفتح على Excel)"
+
+#: templates/_ui.html:25
+msgid "Download CSV"
+msgstr "نزّل CSV"
+
+#: templates/_ui.html:37 templates/partner/performance.html:21
+#: templates/rider/performance.html:25
 msgid "From"
 msgstr "من"
 
-#: templates/_ui.html:35 templates/partner/performance.html:24
-#: templates/rider/performance.html:28
+#: templates/_ui.html:41 templates/partner/performance.html:25
+#: templates/rider/performance.html:29
 msgid "To"
 msgstr "لحد"
 
-#: templates/_ui.html:38 templates/admin/daily_revenue.html:21
-#: templates/partner/performance.html:27 templates/rider/performance.html:31
+#: templates/_ui.html:44 templates/admin/daily_revenue.html:21
+#: templates/partner/performance.html:28 templates/rider/performance.html:32
 msgid "Show"
 msgstr "اعرض"
 
@@ -2518,10 +2682,6 @@ msgstr "في الصفحة دي"
 #: templates/landing.html:119
 msgid "How it works"
 msgstr "بيشتغل إزاي"
-
-#: templates/landing.html:120
-msgid "Shops"
-msgstr "المحلات"
 
 #: templates/admin/home.html:196 templates/admin/zones.html:10
 #: templates/landing.html:121
@@ -3195,30 +3355,16 @@ msgstr "مستني"
 
 #: templates/admin/business_approvals.html:27
 #: templates/admin/business_management.html:39
-#: templates/admin/customer_blacklist.html:57 templates/admin/market.html:154
-#: templates/admin/riders.html:141 templates/admin/zones.html:45
+#: templates/admin/customer_blacklist.html:57 templates/admin/market.html:164
+#: templates/admin/riders.html:149 templates/admin/zones.html:45
 msgid "ID"
 msgstr "رقم"
-
-#: templates/admin/business_approvals.html:28
-#: templates/admin/business_management.html:40 templates/admin/market.html:155
-#: templates/rider/performance.html:212
-msgid "Business"
-msgstr "المحل"
 
 #: templates/admin/business_approvals.html:29
 #: templates/admin/business_management.html:41
 #: templates/partner/business.html:64
 msgid "Type"
 msgstr "النوع"
-
-#: templates/admin/business_approvals.html:30
-#: templates/admin/business_management.html:42 templates/admin/riders.html:143
-#: templates/admin/zone_comparison.html:89 templates/admin/zones.html:46
-#: templates/customer/address_edit.html:34 templates/customer/addresses.html:69
-#: templates/partner/business.html:195 templates/partner/business.html:247
-msgid "Zone"
-msgstr "المنطقة"
 
 #: templates/admin/business_approvals.html:32
 msgid "Decision"
@@ -3308,11 +3454,6 @@ msgstr "فلتر بالحالة"
 #: templates/partner/products.html:74
 msgid "All"
 msgstr "الكل"
-
-#: templates/admin/business_management.html:44
-#: templates/rider/performance.html:213
-msgid "Status"
-msgstr "الحالة"
 
 #: templates/admin/business_management.html:45
 msgid "Actions"
@@ -3570,10 +3711,6 @@ msgstr "المنصة كسبت"
 msgid "10%% commission on gross sales"
 msgstr "عمولة 10%% على إجمالي المبيعات"
 
-#: templates/admin/daily_revenue.html:52
-msgid "Order parts"
-msgstr "أجزاء الطلبات"
-
 #: templates/admin/daily_revenue.html:54
 msgid "cancelled parts excluded"
 msgstr "من غير الأجزاء الملغية"
@@ -3617,24 +3754,24 @@ msgstr "مفيش مبيعات"
 msgid "No sales in the two weeks up to this day. Pick an earlier day above."
 msgstr "مفيش مبيعات في الأسبوعين اللي لحد اليوم ده. اختار يوم أقدم من فوق."
 
-#: templates/admin/daily_revenue.html:100
+#: templates/admin/daily_revenue.html:102
 msgid "Where the money came from"
 msgstr "الفلوس جت منين"
 
-#: templates/admin/daily_revenue.html:101
+#: templates/admin/daily_revenue.html:103
 msgid "Sales on"
 msgstr "المبيعات يوم"
 
-#: templates/admin/daily_revenue.html:101
+#: templates/admin/daily_revenue.html:103
 msgid "by zone and business type, largest first."
 msgstr "حسب المنطقة ونوع المحل، الأكبر الأول."
 
-#: templates/admin/daily_revenue.html:117
+#: templates/admin/daily_revenue.html:122
 #, python-format
 msgid "· %(value)s%% of the day"
 msgstr "· %(value)s%% من اليوم"
 
-#: templates/admin/daily_revenue.html:124
+#: templates/admin/daily_revenue.html:129
 #, python-format
 msgid ""
 "%(num)s part · %(delivery_fees)s delivery fees · platform earned "
@@ -3659,20 +3796,20 @@ msgstr[5] ""
 "%(num)s جزء · %(delivery_fees)s رسوم توصيل · المنصة كسبت "
 "%(platform_commission)s"
 
-#: templates/admin/daily_revenue.html:132
+#: templates/admin/daily_revenue.html:137
 msgid "No sales on this day"
 msgstr "مفيش مبيعات في اليوم ده"
 
-#: templates/admin/daily_revenue.html:134
+#: templates/admin/daily_revenue.html:139
 #, python-format
 msgid "The last day with orders was %(day)s."
 msgstr "آخر يوم كان فيه طلبات هو %(day)s."
 
-#: templates/admin/daily_revenue.html:135
+#: templates/admin/daily_revenue.html:140
 msgid "Show the last day with orders"
 msgstr "وريني آخر يوم فيه طلبات"
 
-#: templates/admin/daily_revenue.html:137
+#: templates/admin/daily_revenue.html:142
 msgid "Pick another day to see its revenue."
 msgstr "اختار يوم تاني عشان تشوف إيراداته."
 
@@ -3721,7 +3858,7 @@ msgid "All order totals match their payments and riders are available."
 msgstr "كل إجماليات الطلبات مطابقة للمدفوع، وفي طيارين متاحين."
 
 #: templates/admin/home.html:66 templates/admin/zone_comparison.html:45
-#: templates/admin/zone_comparison.html:90
+#: templates/admin/zone_comparison.html:95
 msgid "Active businesses"
 msgstr "المحلات النشطة"
 
@@ -3738,11 +3875,11 @@ msgid "Avg delivery today"
 msgstr "متوسط التوصيل النهارده"
 
 #: templates/admin/home.html:80 templates/customer/_macros.html:113
-#: templates/customer/business.html:73 templates/customer/orders.html:40
+#: templates/customer/business.html:73 templates/customer/orders.html:41
 msgid "min"
 msgstr "دقيقة"
 
-#: templates/admin/home.html:82 templates/admin/riders.html:62
+#: templates/admin/home.html:82 templates/admin/riders.html:67
 msgid "No deliveries yet"
 msgstr "لسه مفيش توصيلات"
 
@@ -3763,7 +3900,7 @@ msgstr ""
 "الإجمالي المتوقع هو مجموع أجزاء الطلب ورسوم التوصيل ناقص الخصم. كل طلب من"
 " دول مختلف عنه أو عن المدفوع."
 
-#: templates/admin/home.html:99 templates/rider/performance.html:211
+#: templates/admin/home.html:99 templates/rider/performance.html:215
 msgid "Order"
 msgstr "الطلب"
 
@@ -3923,52 +4060,52 @@ msgstr ""
 "إيه أكتر حاجة بتتباع على المنصة، وأنهي محلات العملاء بيحبوها أو بيبعدوا "
 "عنها؟"
 
-#: templates/admin/market.html:14
+#: templates/admin/market.html:16
 msgid "Top selling products"
 msgstr "أكتر المنتجات مبيعاً"
 
-#: templates/admin/market.html:15
+#: templates/admin/market.html:17
 msgid ""
 "The 10 products with the most units sold on the platform, cancelled parts"
 " excluded."
 msgstr "أكتر 10 منتجات اتباع منها على المنصة، من غير الأجزاء الملغية."
 
-#: templates/admin/market.html:26
+#: templates/admin/market.html:31
 #, python-format
 msgid "from %(business_name)s"
 msgstr "من %(business_name)s"
 
-#: templates/admin/market.html:32
+#: templates/admin/market.html:37
 #, python-format
 msgid "%(units_sold)s sold"
 msgstr "اتباع %(units_sold)s"
 
-#: templates/admin/market.html:45
+#: templates/admin/market.html:50
 msgid "Nothing has been sold yet"
 msgstr "لسه محدش اشترى حاجة"
 
-#: templates/admin/market.html:46
+#: templates/admin/market.html:51
 msgid "Products will appear here once customers order them."
 msgstr "المنتجات هتظهر هنا لما العملاء يطلبوها."
 
-#: templates/admin/market.html:55
+#: templates/admin/market.html:60
 msgid "How customers rate each business"
 msgstr "العملاء بيقيّموا كل محل إزاي"
 
-#: templates/admin/market.html:56
+#: templates/admin/market.html:61
 msgid "Average rating out of 5 stars, best first."
 msgstr "متوسط التقييم من 5 نجوم، الأحسن الأول."
 
-#: templates/admin/market.html:59
+#: templates/admin/market.html:64
 msgid "Loved: 4 stars or more"
 msgstr "بيحبوه: 4 نجوم أو أكتر"
 
-#: templates/admin/market.html:60
+#: templates/admin/market.html:65
 msgid "Avoided: below 3 stars"
 msgstr "بيبعدوا عنه: أقل من 3 نجوم"
 
-#: templates/admin/market.html:72 templates/admin/market.html:103
-#: templates/admin/market.html:126 templates/rider/home.html:67
+#: templates/admin/market.html:77 templates/admin/market.html:108
+#: templates/admin/market.html:131 templates/rider/home.html:67
 #, python-format
 msgid "%(num)s rating"
 msgid_plural "%(num)s ratings"
@@ -3979,57 +4116,53 @@ msgstr[3] "%(num)s تقييمات"
 msgstr[4] "%(num)s تقييم"
 msgstr[5] "%(num)s تقييم"
 
-#: templates/admin/market.html:81 templates/admin/riders.html:99
+#: templates/admin/market.html:86 templates/admin/riders.html:104
 #, python-format
 msgid "average rating %(rating)s"
 msgstr "متوسط التقييم %(rating)s"
 
-#: templates/admin/market.html:93
+#: templates/admin/market.html:98
 msgid "Customers love"
 msgstr "العملاء بيحبوهم"
 
-#: templates/admin/market.html:94
+#: templates/admin/market.html:99
 msgid "The highest rated businesses with an average of 4 stars or more."
 msgstr "أعلى المحلات تقييماً بمتوسط 4 نجوم أو أكتر."
 
-#: templates/admin/market.html:110
+#: templates/admin/market.html:115
 msgid "No business has 4 stars yet"
 msgstr "لسه مفيش محل واخد 4 نجوم"
 
-#: templates/admin/market.html:116
+#: templates/admin/market.html:121
 msgid "Customers avoid"
 msgstr "العملاء بيبعدوا عنهم"
 
-#: templates/admin/market.html:117
+#: templates/admin/market.html:122
 msgid "The lowest rated businesses with an average below 3 stars."
 msgstr "أقل المحلات تقييماً بمتوسط أقل من 3 نجوم."
 
-#: templates/admin/market.html:133
+#: templates/admin/market.html:138
 msgid "No business is rated below 3 stars"
 msgstr "مفيش محل تقييمه أقل من 3 نجوم"
 
-#: templates/admin/market.html:139 templates/admin/market.html:175
+#: templates/admin/market.html:144 templates/admin/market.html:185
 #: templates/customer/_macros.html:16 templates/rider/home.html:69
 msgid "No ratings yet"
 msgstr "لسه مفيش تقييمات"
 
-#: templates/admin/market.html:147
+#: templates/admin/market.html:154
 msgid "All rated businesses"
 msgstr "كل المحلات اللي ليها تقييم"
 
-#: templates/admin/market.html:148
+#: templates/admin/market.html:155
 msgid "Every business with at least one rating, best first."
 msgstr "كل محل عنده تقييم واحد على الأقل، الأحسن الأول."
 
-#: templates/admin/market.html:156 templates/admin/riders.html:145
-msgid "Average rating"
-msgstr "متوسط التقييم"
-
-#: templates/admin/market.html:157
+#: templates/admin/market.html:167
 msgid "Ratings"
 msgstr "التقييمات"
 
-#: templates/admin/market.html:176
+#: templates/admin/market.html:186
 msgid "Ratings appear after customers leave feedback."
 msgstr "التقييمات بتظهر بعد ما العملاء يكتبوا رأيهم."
 
@@ -4041,20 +4174,20 @@ msgstr "الطيارين | MAGYM"
 msgid "Who are the best riders of a period, and who is falling behind?"
 msgstr "مين أحسن الطيارين في فترة، ومين متأخر؟"
 
-#: templates/admin/riders.html:17
+#: templates/admin/riders.html:19
 msgid "Top riders"
 msgstr "أحسن الطيارين"
 
-#: templates/admin/riders.html:18
+#: templates/admin/riders.html:20
 msgid "Most completed deliveries from"
 msgstr "أكتر توصيلات خلصت من"
 
-#: templates/admin/riders.html:18 templates/admin/zone_comparison.html:83
-#: templates/partner/performance.html:43 templates/rider/performance.html:50
+#: templates/admin/riders.html:20 templates/admin/zone_comparison.html:85
+#: templates/partner/performance.html:44 templates/rider/performance.html:51
 msgid "to"
 msgstr "لـ"
 
-#: templates/admin/riders.html:30 templates/admin/riders.html:95
+#: templates/admin/riders.html:35 templates/admin/riders.html:100
 #, python-format
 msgid "%(num)s delivery"
 msgid_plural "%(num)s deliveries"
@@ -4065,39 +4198,39 @@ msgstr[3] "%(num)s توصيلات"
 msgstr[4] "%(num)s توصيلة"
 msgstr[5] "%(num)s توصيلة"
 
-#: templates/admin/riders.html:37
+#: templates/admin/riders.html:42
 msgid "No deliveries in this period"
 msgstr "مفيش توصيلات في الفترة دي"
 
-#: templates/admin/riders.html:38
+#: templates/admin/riders.html:43
 msgid "Pick a longer period."
 msgstr "اختار فترة أطول."
 
-#: templates/admin/riders.html:42
+#: templates/admin/riders.html:47
 msgid "Show all time"
 msgstr "وريني كل الفترة"
 
-#: templates/admin/riders.html:49
+#: templates/admin/riders.html:54
 msgid "Falling behind"
 msgstr "متأخرين"
 
-#: templates/admin/riders.html:50
+#: templates/admin/riders.html:55
 msgid "Riders with no completed delivery yet, or an average rating below 3 stars."
 msgstr "طيارين لسه مخلّصوش ولا توصيلة، أو متوسط تقييمهم أقل من 3 نجوم."
 
-#: templates/admin/riders.html:72
+#: templates/admin/riders.html:77
 msgid "Nobody is falling behind"
 msgstr "محدش متأخر"
 
-#: templates/admin/riders.html:73
+#: templates/admin/riders.html:78
 msgid "Every rider has deliveries and a rating of 3 or more."
 msgstr "كل طيار عنده توصيلات وتقييم 3 أو أكتر."
 
-#: templates/admin/riders.html:80
+#: templates/admin/riders.html:85
 msgid "Deliveries and ratings"
 msgstr "التوصيلات والتقييمات"
 
-#: templates/admin/riders.html:81
+#: templates/admin/riders.html:86
 msgid ""
 "Each rated rider by completed deliveries and average rating, over all "
 "time. Higher and further along is better."
@@ -4105,59 +4238,55 @@ msgstr ""
 "كل طيار ليه تقييم، حسب التوصيلات اللي خلصها ومتوسط تقييمه طول الوقت. كل "
 "ما يبقى أعلى وأبعد، يبقى أحسن."
 
-#: templates/admin/riders.html:88
+#: templates/admin/riders.html:93
 msgid "Completed deliveries and average rating of each rider"
 msgstr "التوصيلات اللي خلصت ومتوسط التقييم لكل طيار"
 
-#: templates/admin/riders.html:89
+#: templates/admin/riders.html:94
 msgid "Falling behind: below 3 stars"
 msgstr "متأخرين: أقل من 3 نجوم"
 
-#: templates/admin/riders.html:105 templates/admin/riders.html:144
-msgid "Completed deliveries"
-msgstr "التوصيلات اللي خلصت"
-
-#: templates/admin/riders.html:110
+#: templates/admin/riders.html:115
 msgid "No rider has a rating yet"
 msgstr "لسه مفيش طيار ليه تقييم"
 
-#: templates/admin/riders.html:111
+#: templates/admin/riders.html:116
 msgid "Riders appear here after customers rate their deliveries."
 msgstr "الطيارين هيظهروا هنا بعد ما العملاء يقيّموا توصيلاتهم."
 
-#: templates/admin/riders.html:117
+#: templates/admin/riders.html:122
 msgid "Not rated yet"
 msgstr "لسه مالهمش تقييم"
 
-#: templates/admin/riders.html:126
+#: templates/admin/riders.html:131
 msgid "All riders"
 msgstr "كل الطيارين"
 
-#: templates/admin/riders.html:127
+#: templates/admin/riders.html:132
 msgid "Completed deliveries and average rating over all time."
 msgstr "التوصيلات اللي خلصت ومتوسط التقييم طول الوقت."
 
-#: templates/admin/riders.html:132
+#: templates/admin/riders.html:139
 msgid "Filter by name or zone"
 msgstr "دوّر بالاسم أو المنطقة"
 
-#: templates/admin/riders.html:132
+#: templates/admin/riders.html:139
 msgid "Filter riders"
 msgstr "فلتر الطيارين"
 
-#: templates/admin/riders.html:159
+#: templates/admin/riders.html:167
 msgid "Not rated"
 msgstr "مالوش تقييم"
 
-#: templates/admin/riders.html:168
+#: templates/admin/riders.html:176
 msgid "No riders yet"
 msgstr "لسه مفيش طيارين"
 
-#: templates/admin/riders.html:169
+#: templates/admin/riders.html:177
 msgid "Registered riders will appear here."
 msgstr "الطيارين المسجّلين هيظهروا هنا."
 
-#: templates/admin/riders.html:176
+#: templates/admin/riders.html:184
 msgid "No rider matches this filter."
 msgstr "مفيش طيار مطابق للفلتر ده."
 
@@ -4308,7 +4437,7 @@ msgstr[4] "عمولة %(commission)s من %(num)s طلب"
 msgstr[5] "عمولة %(commission)s من %(num)s طلب"
 
 #: templates/admin/zone_comparison.html:28
-#: templates/admin/zone_comparison.html:104
+#: templates/admin/zone_comparison.html:109
 msgid "Needs help"
 msgstr "محتاجة مساعدة"
 
@@ -4354,17 +4483,12 @@ msgid ""
 msgstr "مفيش طلبات اتعملت في الفترة دي، فلسه مفيش حاجة نقارنها. جرّب فترة أطول."
 
 #: templates/admin/zone_comparison.html:43
-#: templates/admin/zone_comparison.html:91
-msgid "Orders"
-msgstr "الطلبات"
-
-#: templates/admin/zone_comparison.html:43
 #: templates/admin/zone_comparison.html:44
 msgid "in this period"
 msgstr "في الفترة دي"
 
 #: templates/admin/zone_comparison.html:44
-#: templates/admin/zone_comparison.html:94
+#: templates/admin/zone_comparison.html:99
 msgid "Platform commission"
 msgstr "عمولة المنصة"
 
@@ -4373,7 +4497,7 @@ msgid "now"
 msgstr "دلوقتي"
 
 #: templates/admin/zone_comparison.html:46
-#: templates/admin/zone_comparison.html:93
+#: templates/admin/zone_comparison.html:98
 msgid "Avg delivery time"
 msgstr "متوسط وقت التوصيل"
 
@@ -4394,48 +4518,48 @@ msgstr ""
 "تلاقيها في الأربعة."
 
 #: templates/admin/zone_comparison.html:66
-#: templates/admin/zone_comparison.html:110
+#: templates/admin/zone_comparison.html:115
 #, python-format
 msgid "%(value)s min"
 msgstr "%(value)s دقيقة"
 
 #: templates/admin/zone_comparison.html:66
-#: templates/admin/zone_comparison.html:110
+#: templates/admin/zone_comparison.html:115
 msgid "No deliveries"
 msgstr "مفيش توصيلات"
 
-#: templates/admin/zone_comparison.html:82
+#: templates/admin/zone_comparison.html:84
 msgid "Zones side by side"
 msgstr "المناطق جنب بعض"
 
-#: templates/admin/zone_comparison.html:83
+#: templates/admin/zone_comparison.html:85
 msgid "Orders and commission are for"
 msgstr "الطلبات والعمولة عن الفترة من"
 
-#: templates/admin/zone_comparison.html:83
+#: templates/admin/zone_comparison.html:85
 msgid ""
 ". Businesses are the ones active now, and delivery speed is over all "
 "delivered orders."
 msgstr ". المحلات هي اللي نشطة دلوقتي، وسرعة التوصيل على كل الطلبات اللي اتوصّلت."
 
-#: templates/admin/zone_comparison.html:92
+#: templates/admin/zone_comparison.html:97
 msgid "Avg order"
 msgstr "متوسط الطلب"
 
-#: templates/admin/zone_comparison.html:103
+#: templates/admin/zone_comparison.html:108
 msgid "Strongest"
 msgstr "الأقوى"
 
-#: templates/admin/zone_comparison.html:110
+#: templates/admin/zone_comparison.html:115
 #, python-format
 msgid "(%(deliveries)s deliveries)"
 msgstr "(%(deliveries)s توصيلة)"
 
-#: templates/admin/zone_comparison.html:124
+#: templates/admin/zone_comparison.html:129
 msgid "No zones found"
 msgstr "مفيش مناطق"
 
-#: templates/admin/zone_comparison.html:125
+#: templates/admin/zone_comparison.html:130
 msgid "Create a zone from the Zones page first."
 msgstr "اعمل منطقة من صفحة المناطق الأول."
 
@@ -4589,7 +4713,7 @@ msgstr "هيوصل في حوالي"
 msgid "(around %(eta)s)"
 msgstr "(حوالي %(eta)s)"
 
-#: templates/customer/_macros.html:116 templates/customer/orders.html:43
+#: templates/customer/_macros.html:116 templates/customer/orders.html:44
 msgid "Arriving any minute now"
 msgstr "هيوصل في أي لحظة"
 
@@ -4628,7 +4752,7 @@ msgid "Favorites"
 msgstr "المفضّلة"
 
 #: templates/customer/_nav.html:8 templates/customer/home.html:156
-#: templates/customer/order_detail.html:13 templates/customer/orders.html:80
+#: templates/customer/order_detail.html:13 templates/customer/orders.html:81
 msgid "My orders"
 msgstr "طلباتي"
 
@@ -5715,7 +5839,7 @@ msgid "Order #%(order_id)s | MAGYM Logistics"
 msgstr "الطلب رقم %(order_id)s | MAGYM"
 
 #: templates/customer/order_detail.html:14
-#: templates/customer/order_detail.html:22 templates/customer/orders.html:11
+#: templates/customer/order_detail.html:22 templates/customer/orders.html:12
 #: templates/rider/_macros.html:166
 #, python-format
 msgid "Order #%(order_id)s"
@@ -5977,11 +6101,11 @@ msgstr "من"
 msgid "your addresses"
 msgstr "عناوينك"
 
-#: templates/customer/orders.html:4
+#: templates/customer/orders.html:5
 msgid "My Orders | MAGYM Logistics"
 msgstr "طلباتي | MAGYM"
 
-#: templates/customer/orders.html:16
+#: templates/customer/orders.html:17
 #, python-format
 msgid "%(num)s part"
 msgid_plural "%(num)s parts"
@@ -5992,85 +6116,89 @@ msgstr[3] "%(num)s أجزاء"
 msgstr[4] "%(num)s جزء"
 msgstr[5] "%(num)s جزء"
 
-#: templates/customer/orders.html:17
+#: templates/customer/orders.html:18
 msgid "Unpaid"
 msgstr "مش مدفوع"
 
-#: templates/customer/orders.html:23
+#: templates/customer/orders.html:24
 #, python-format
 msgid "%(refunded_amount)s refunded"
 msgstr "رجع %(refunded_amount)s"
 
-#: templates/customer/orders.html:34
+#: templates/customer/orders.html:35
 #, python-format
 msgid "Delayed by %(late)s"
 msgstr "متأخر %(late)s"
 
-#: templates/customer/orders.html:36
+#: templates/customer/orders.html:37
 #, python-format
 msgid "It was expected %(eta)s."
 msgstr "كان متوقع يوصل %(eta)s."
 
-#: templates/customer/orders.html:37
+#: templates/customer/orders.html:38
 #, python-format
 msgid ""
 "No part has been picked up yet, so you can still cancel it from Details "
 "and get %(refund)s back."
 msgstr "ولا جزء اتسلّم لسه، فلسه تقدر تلغيه من التفاصيل وترجعلك %(refund)s."
 
-#: templates/customer/orders.html:40
+#: templates/customer/orders.html:41
 msgid "Everything should arrive in about"
 msgstr "كله هيوصل في حوالي"
 
-#: templates/customer/orders.html:41
+#: templates/customer/orders.html:42
 #, python-format
 msgid "Estimated arrival around %(eta)s"
 msgstr "الوصول المتوقع حوالي %(eta)s"
 
-#: templates/customer/orders.html:44
+#: templates/customer/orders.html:45
 #, python-format
 msgid "It was expected around %(eta)s, so it is running a little late."
 msgstr "كان متوقع حوالي %(eta)s، فهو متأخر شوية."
 
-#: templates/customer/orders.html:55
+#: templates/customer/orders.html:56
 #, python-format
 msgid "with rider %(rider_name)s"
 msgstr "مع الطيار %(rider_name)s"
 
-#: templates/customer/orders.html:66
+#: templates/customer/orders.html:67
 msgid "Feedback waiting"
 msgstr "مستني رأيك"
 
-#: templates/customer/orders.html:68
+#: templates/customer/orders.html:69
 msgid "Details, cancel or reorder"
 msgstr "التفاصيل، الإلغاء أو الطلب تاني"
 
-#: templates/customer/orders.html:68
+#: templates/customer/orders.html:69
 msgid "Details, feedback or reorder"
 msgstr "التفاصيل، رأيك أو الطلب تاني"
 
-#: templates/customer/orders.html:81
+#: templates/customer/orders.html:82
 msgid "Where each order is now, and when it will arrive."
 msgstr "كل طلب فين دلوقتي، وهيوصل إمتى."
 
-#: templates/customer/orders.html:84
+#: templates/customer/orders.html:85
+msgid "Download my orders"
+msgstr "نزّل طلباتي"
+
+#: templates/customer/orders.html:87
 #, python-format
 msgid "Updated %(now)s, refresh"
 msgstr "اتحدث %(now)s، حدّث"
 
-#: templates/customer/orders.html:98
+#: templates/customer/orders.html:102
 msgid "Nothing on the way right now"
 msgstr "مفيش حاجة في الطريق دلوقتي"
 
-#: templates/customer/orders.html:99
+#: templates/customer/orders.html:103
 msgid "Find something to order"
 msgstr "دوّر على حاجة تطلبها"
 
-#: templates/customer/orders.html:107
+#: templates/customer/orders.html:111
 msgid "Past orders"
 msgstr "الطلبات اللي فاتت"
 
-#: templates/customer/orders.html:113
+#: templates/customer/orders.html:117
 msgid "No past orders yet."
 msgstr "لسه مفيش طلبات قديمة."
 
@@ -6196,7 +6324,7 @@ msgid "My business"
 msgstr "محلي"
 
 #: templates/partner/_nav.html:6 templates/partner/home.html:156
-#: templates/partner/home.html:168 templates/partner/performance.html:109
+#: templates/partner/home.html:168 templates/partner/performance.html:115
 #: templates/partner/products.html:45
 msgid "My products"
 msgstr "منتجاتي"
@@ -6487,7 +6615,7 @@ msgstr[3] "%(num)s تقييمات"
 msgstr[4] "%(num)s تقييم"
 msgstr[5] "%(num)s تقييم"
 
-#: templates/partner/home.html:88 templates/partner/performance.html:57
+#: templates/partner/home.html:88 templates/partner/performance.html:58
 msgid "No reviews yet"
 msgstr "لسه مفيش تقييمات"
 
@@ -6587,7 +6715,7 @@ msgstr "ضيف منتجات أو عدّلها، اخفيها أو اظهرها،
 msgid "Manage products"
 msgstr "ظبّط المنتجات"
 
-#: templates/partner/home.html:163 templates/partner/performance.html:13
+#: templates/partner/home.html:163 templates/partner/performance.html:14
 msgid ""
 "Which products bring your revenue in a period, and what customers think "
 "of you."
@@ -6605,28 +6733,24 @@ msgstr "بيفتح لما محلك يتسجّل."
 msgid "Locked"
 msgstr "مقفول"
 
-#: templates/partner/performance.html:4
+#: templates/partner/performance.html:5
 msgid "Performance | MAGYM Logistics"
 msgstr "الأداء | MAGYM"
 
-#: templates/partner/performance.html:12
+#: templates/partner/performance.html:13
 #, python-format
 msgid "How %(business_name)s is doing"
 msgstr "%(business_name)s عامل إيه"
 
-#: templates/partner/performance.html:41
+#: templates/partner/performance.html:42
 msgid "Revenue"
 msgstr "الإيرادات"
 
-#: templates/partner/performance.html:43
+#: templates/partner/performance.html:44
 msgid ", cancelled parts excluded"
 msgstr "، من غير الأجزاء الملغية"
 
-#: templates/partner/performance.html:46
-msgid "Units sold"
-msgstr "الوحدات المتباعة"
-
-#: templates/partner/performance.html:48
+#: templates/partner/performance.html:49
 #, python-format
 msgid "across %(num)s product"
 msgid_plural "across %(num)s products"
@@ -6637,11 +6761,11 @@ msgstr[3] "في %(num)s منتجات"
 msgstr[4] "في %(num)s منتج"
 msgstr[5] "في %(num)s منتج"
 
-#: templates/partner/performance.html:51
+#: templates/partner/performance.html:52
 msgid "Customer rating (all time)"
 msgstr "تقييم العملاء (طول الوقت)"
 
-#: templates/partner/performance.html:55 templates/partner/performance.html:125
+#: templates/partner/performance.html:56 templates/partner/performance.html:131
 #, python-format
 msgid "from %(num)s review"
 msgid_plural "from %(num)s reviews"
@@ -6652,79 +6776,79 @@ msgstr[3] "من %(num)s تقييمات"
 msgstr[4] "من %(num)s تقييم"
 msgstr[5] "من %(num)s تقييم"
 
-#: templates/partner/performance.html:65
+#: templates/partner/performance.html:68
 msgid "What brings your revenue"
 msgstr "إيه اللي بيجيب إيراداتك"
 
-#: templates/partner/performance.html:66
+#: templates/partner/performance.html:69
 msgid "Products ranked by revenue in the period."
 msgstr "المنتجات مترتبة حسب إيرادها في الفترة."
 
-#: templates/partner/performance.html:73
+#: templates/partner/performance.html:79
 msgid "Best seller"
 msgstr "الأكتر مبيعاً"
 
-#: templates/partner/performance.html:75
+#: templates/partner/performance.html:81
 #, python-format
 msgid ""
 "%(revenue_per_product)s from %(units_sold)s sold, %(value)s%% of your "
 "revenue"
 msgstr "%(revenue_per_product)s من %(units_sold)s متباع، %(value)s%% من إيراداتك"
 
-#: templates/partner/performance.html:89
+#: templates/partner/performance.html:95
 #, python-format
 msgid "· %(units_sold)s sold · %(value)s%%"
 msgstr "· %(units_sold)s متباع · %(value)s%%"
 
-#: templates/partner/performance.html:100
+#: templates/partner/performance.html:106
 msgid "No sales in this period."
 msgstr "مفيش مبيعات في الفترة دي."
 
-#: templates/partner/performance.html:101
+#: templates/partner/performance.html:107
 msgid "Pick a longer period, or check that your products are available."
 msgstr "اختار فترة أطول، أو اتأكد إن منتجاتك متاحة."
 
-#: templates/partner/performance.html:107
+#: templates/partner/performance.html:113
 msgid "Available but not sold in this period"
 msgstr "متاحين بس متباعوش في الفترة دي"
 
-#: templates/partner/performance.html:109
+#: templates/partner/performance.html:115
 msgid "A discount from"
 msgstr "خصم من"
 
-#: templates/partner/performance.html:109
+#: templates/partner/performance.html:115
 msgid "may help these sell."
 msgstr "ممكن يساعدهم يتباعوا."
 
-#: templates/partner/performance.html:116
+#: templates/partner/performance.html:122
 msgid "What customers think"
 msgstr "العملاء رأيهم إيه"
 
-#: templates/partner/performance.html:117
+#: templates/partner/performance.html:123
 msgid "All reviews of your business, by star."
 msgstr "كل تقييمات محلك، حسب النجوم."
 
-#: templates/partner/performance.html:131
+#: templates/partner/performance.html:137
 msgid ""
 "More customers are unhappy than happy. Look at product quality and your "
 "delivery time."
 msgstr "العملاء الزعلانين أكتر من المبسوطين. بص على جودة المنتجات ووقت التوصيل."
 
-#: templates/partner/performance.html:133
+#: templates/partner/performance.html:139
 #, python-format
 msgid "%(value)s%% of reviews give you 4 or 5 stars. Customers love you."
 msgstr "%(value)s%% من التقييمات إدتك 4 أو 5 نجوم. العملاء بيحبوك."
 
-#: templates/partner/performance.html:135
+#: templates/partner/performance.html:141
 #, python-format
 msgid "%(value)s%% of reviews give you 4 or 5 stars."
 msgstr "%(value)s%% من التقييمات إدتك 4 أو 5 نجوم."
 
-#: templates/partner/performance.html:141
+#: templates/partner/performance.html:147
 msgid "No reviews yet."
 msgstr "لسه مفيش تقييمات."
 
-#: templates/partner/performance.html:142
+#: templates/partner/performance.html:148
 msgid "Customers can review you after a delivery."
 msgstr "العملاء يقدروا يقيّموك بعد التوصيل."
 
@@ -7247,128 +7371,124 @@ msgstr "افتح التوصيلات"
 msgid "What you earned in a period, how fast you are, and how customers rate you."
 msgstr "كسبت قد إيه في فترة، وسرعتك قد إيه، والعملاء بيقيّموك إزاي."
 
-#: templates/rider/performance.html:5
+#: templates/rider/performance.html:6
 msgid "My performance | MAGYM Logistics"
 msgstr "أدائي | MAGYM"
 
-#: templates/rider/performance.html:16
+#: templates/rider/performance.html:17
 msgid "My performance"
 msgstr "أدائي"
 
-#: templates/rider/performance.html:17
+#: templates/rider/performance.html:18
 msgid ""
 "How much you earned in a period, how fast you are, and how customers rate"
 " you."
 msgstr "كسبت قد إيه في فترة، وسرعتك قد إيه، والعملاء بيقيّموك إزاي."
 
-#: templates/rider/performance.html:32
+#: templates/rider/performance.html:33
 msgid "Quick periods"
 msgstr "فترات سريعة"
 
-#: templates/rider/performance.html:48
+#: templates/rider/performance.html:49
 msgid "You earned"
 msgstr "كسبت"
 
-#: templates/rider/performance.html:50
+#: templates/rider/performance.html:51
 #, python-format
 msgid "80%% of %(earnings)s in delivery fees,"
 msgstr "80%% من %(earnings)s رسوم توصيل،"
 
-#: templates/rider/performance.html:54
-msgid "Deliveries"
-msgstr "التوصيلات"
-
-#: templates/rider/performance.html:58
+#: templates/rider/performance.html:59
 msgid "Per delivery"
 msgstr "للتوصيلة الواحدة"
 
-#: templates/rider/performance.html:64
+#: templates/rider/performance.html:65
 msgid "Completion"
 msgstr "الإنجاز"
 
-#: templates/rider/performance.html:67
+#: templates/rider/performance.html:68
 #, python-format
 msgid "%(done)s delivered"
 msgstr "%(done)s اتوصّلوا"
 
-#: templates/rider/performance.html:67
+#: templates/rider/performance.html:68
 #, python-format
 msgid ", %(cancelled)s cancelled by the customer or business"
 msgstr "، و%(cancelled)s اتلغوا من العميل أو المحل"
 
-#: templates/rider/performance.html:82
+#: templates/rider/performance.html:83
 msgid "How fast you are"
 msgstr "سرعتك قد إيه"
 
-#: templates/rider/performance.html:83
+#: templates/rider/performance.html:84
 msgid "Average minutes from pickup to the customer's door."
 msgstr "متوسط الدقايق من الاستلام لحد باب العميل."
 
-#: templates/rider/performance.html:96
+#: templates/rider/performance.html:97
 #, python-format
 msgid "%(gmax)s min"
 msgstr "%(gmax)s دقيقة"
 
-#: templates/rider/performance.html:99
+#: templates/rider/performance.html:100
 msgid "min on average"
 msgstr "دقيقة في المتوسط"
 
-#: templates/rider/performance.html:103
+#: templates/rider/performance.html:104
 #, python-format
 msgid "%(value)s min faster"
 msgstr "أسرع بـ %(value)s دقيقة"
 
-#: templates/rider/performance.html:103 templates/rider/performance.html:104
+#: templates/rider/performance.html:104 templates/rider/performance.html:105
 #, python-format
 msgid "than the %(zone_name)s average"
 msgstr "من متوسط %(zone_name)s"
 
-#: templates/rider/performance.html:104
+#: templates/rider/performance.html:105
 #, python-format
 msgid "%(value)s min slower"
 msgstr "أبطأ بـ %(value)s دقيقة"
 
-#: templates/rider/performance.html:105
+#: templates/rider/performance.html:106
 msgid "About the same"
 msgstr "تقريباً زي"
 
-#: templates/rider/performance.html:105
+#: templates/rider/performance.html:106
 #, python-format
 msgid "as the %(zone_name)s average"
 msgstr "متوسط %(zone_name)s"
 
-#: templates/rider/performance.html:108
+#: templates/rider/performance.html:109
 msgid "Legend"
 msgstr "المفتاح"
 
-#: templates/rider/performance.html:109
+#: templates/rider/performance.html:110
 #, python-format
 msgid "You: %(value)s min"
 msgstr "إنت: %(value)s دقيقة"
 
-#: templates/rider/performance.html:110
+#: templates/rider/performance.html:111
 #, python-format
 msgid "%(zone_name)s average: %(value)s min"
 msgstr "متوسط %(zone_name)s: %(value)s دقيقة"
 
-#: templates/rider/performance.html:111
+#: templates/rider/performance.html:112
 #, python-format
 msgid "Fastest: %(fastest)s min"
 msgstr "الأسرع: %(fastest)s دقيقة"
 
-#: templates/rider/performance.html:116
+#: templates/rider/performance.html:117
 msgid "No deliveries in this period."
 msgstr "مفيش توصيلات في الفترة دي."
 
-#: templates/rider/performance.html:117 templates/rider/performance.html:244
+#: templates/rider/performance.html:118 templates/rider/performance.html:248
 msgid "Pick a longer period above."
 msgstr "اختار فترة أطول من فوق."
 
-#: templates/rider/performance.html:126
+#: templates/rider/performance.html:127
 msgid "Minutes per delivery"
 msgstr "الدقايق لكل توصيلة"
 
-#: templates/rider/performance.html:127
+#: templates/rider/performance.html:128
 #, python-format
 msgid "Your last %(num)s delivery in the period. Lower is faster."
 msgid_plural "Your last %(num)s deliveries in the period, oldest first. Lower is faster."
@@ -7379,36 +7499,36 @@ msgstr[3] "آخر %(num)s توصيلات في الفترة، الأقدم الأ
 msgstr[4] "آخر %(num)s توصيلة في الفترة، الأقدم الأول. الأقل أسرع."
 msgstr[5] "آخر %(num)s توصيلة في الفترة، الأقدم الأول. الأقل أسرع."
 
-#: templates/rider/performance.html:127
+#: templates/rider/performance.html:128
 msgid "Each finished delivery in the period."
 msgstr "كل توصيلة خلصت في الفترة."
 
-#: templates/rider/performance.html:135
+#: templates/rider/performance.html:136
 msgid "Minutes per delivery, shown in the table below"
 msgstr "الدقايق لكل توصيلة، موجودة في الجدول اللي تحت"
 
-#: templates/rider/performance.html:137
+#: templates/rider/performance.html:138
 #, python-format
 msgid "%(zone_name)s avg %(value)s"
 msgstr "متوسط %(zone_name)s %(value)s"
 
-#: templates/rider/performance.html:157
+#: templates/rider/performance.html:158
 msgid "Nothing to chart yet."
 msgstr "لسه مفيش حاجة نرسمها."
 
-#: templates/rider/performance.html:158
+#: templates/rider/performance.html:159
 msgid "Finished deliveries in the period appear here."
 msgstr "التوصيلات اللي خلصت في الفترة هتظهر هنا."
 
-#: templates/rider/performance.html:167
+#: templates/rider/performance.html:168
 msgid "How customers rate you"
 msgstr "العملاء بيقيّموك إزاي"
 
-#: templates/rider/performance.html:168
+#: templates/rider/performance.html:169
 msgid "All your ratings, by star."
 msgstr "كل تقييماتك، حسب النجوم."
 
-#: templates/rider/performance.html:174
+#: templates/rider/performance.html:175
 #, python-format
 msgid "from %(num)s rating"
 msgid_plural "from %(num)s ratings"
@@ -7419,12 +7539,12 @@ msgstr[3] "من %(num)s تقييمات"
 msgstr[4] "من %(num)s تقييم"
 msgstr[5] "من %(num)s تقييم"
 
-#: templates/rider/performance.html:180
+#: templates/rider/performance.html:181
 #, python-format
 msgid "%(value)s%% of customers gave you 4 or 5 stars. Keep it up."
 msgstr "%(value)s%% من العملاء إدّوك 4 أو 5 نجوم. كمّل كده."
 
-#: templates/rider/performance.html:181
+#: templates/rider/performance.html:182
 #, python-format
 msgid ""
 "%(value)s%% of customers gave you 4 or 5 stars. Being on time and polite "
@@ -7433,53 +7553,53 @@ msgstr ""
 "%(value)s%% من العملاء إدّوك 4 أو 5 نجوم. إنك توصل في الميعاد وتكون محترم"
 " بيفرق أكتر حاجة."
 
-#: templates/rider/performance.html:186
+#: templates/rider/performance.html:187
 msgid "No ratings yet."
 msgstr "لسه مفيش تقييمات."
 
-#: templates/rider/performance.html:187
+#: templates/rider/performance.html:188
 msgid "Customers can rate you after a delivery."
 msgstr "العملاء يقدروا يقيّموك بعد التوصيل."
 
-#: templates/rider/performance.html:196
+#: templates/rider/performance.html:197
 msgid "Delivery history"
 msgstr "سجل التوصيلات"
 
-#: templates/rider/performance.html:197
+#: templates/rider/performance.html:198
 msgid "Delivered and cancelled deliveries assigned to you in the period."
 msgstr "التوصيلات اللي اتوصّلت واللي اتلغت واللي اتحددتلك في الفترة."
 
-#: templates/rider/performance.html:202
+#: templates/rider/performance.html:205
 msgid "Order or business"
 msgstr "الطلب أو المحل"
 
-#: templates/rider/performance.html:202
+#: templates/rider/performance.html:205
 msgid "Filter the delivery history"
 msgstr "فلتر سجل التوصيلات"
 
-#: templates/rider/performance.html:214
+#: templates/rider/performance.html:218
 msgid "When"
 msgstr "إمتى"
 
-#: templates/rider/performance.html:215
+#: templates/rider/performance.html:219
 msgid "Min"
 msgstr "دقيقة"
 
-#: templates/rider/performance.html:226
+#: templates/rider/performance.html:230
 #, python-format
 msgid "assigned %(assigned_at)s"
 msgstr "اتحدد %(assigned_at)s"
 
-#: templates/rider/performance.html:230
+#: templates/rider/performance.html:234
 #, python-format
 msgid "Faster than the %(zone_name)s average"
 msgstr "أسرع من متوسط %(zone_name)s"
 
-#: templates/rider/performance.html:238
+#: templates/rider/performance.html:242
 msgid "No delivery matches this search."
 msgstr "مفيش توصيلة مطابقة للبحث ده."
 
-#: templates/rider/performance.html:243
+#: templates/rider/performance.html:247
 msgid "No finished deliveries in this period."
 msgstr "مفيش توصيلات خلصت في الفترة دي."
 
