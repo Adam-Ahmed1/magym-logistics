@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}{{ _('My addresses | MAGYM Logistics') }}{% endblock %}
+{% block title %}{{ _('My addresses | Mishwar') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -70,7 +70,7 @@
                 <select name="zone_id" required class="select select-bordered w-full h-12">
                     <option value="" disabled selected>{{ _('Pick a zone') }}</option>
                     {% for z in zones %}
-                        <option value="{{ z.zone_id }}">{{ _('%(zone_name)s, delivery %(delivery_fee)s', zone_name=z.zone_name | label, delivery_fee=z.delivery_fee | egp) }}</option>
+                        <option value="{{ z.zone_id }}">{{ z.zone_name | label }}</option>
                     {% endfor %}
                 </select>
             </label>

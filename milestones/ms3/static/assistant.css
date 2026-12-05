@@ -27,7 +27,7 @@
 
 /* ---------- The panel -------------------------------------------------- */
 .assist-panel { position: fixed; z-index: 56; inset-block-end: 5.6rem; inset-inline-end: 1.25rem;
-    width: min(25rem, calc(100vw - 2.5rem)); height: min(38rem, calc(100vh - 8rem)); height: min(38rem, calc(100dvh - 8rem));
+    width: min(26.25rem, calc(100vw - 2.5rem)); height: min(38rem, calc(100vh - 8rem)); height: min(38rem, calc(100dvh - 8rem));
     display: flex; flex-direction: column; overflow: hidden; border-radius: 1.5rem;
     background: oklch(var(--b1)); border: 1px solid oklch(var(--b3));
     box-shadow: 0 30px 70px -24px hsl(var(--shadow-color) / .55), 0 2px 0 hsl(var(--shadow-color) / .04);
@@ -137,6 +137,11 @@ html[data-theme="magym"] .assist-reply.is-star { color: #B86E00; }
         animation-name: assist-sheet; }
     @keyframes assist-sheet { from { transform: translateY(100%); } to { transform: none; } }
     .assist-head { padding-top: 1.1rem; position: relative; }
+    /* a tighter header, so the subtitle stays on one line on a phone */
+    .assist-head { gap: .5rem; padding-inline: 1rem .6rem; }
+    .assist-avatar { width: 2.2rem; height: 2.2rem; }
+    .assist-head .assist-icon-btn + .assist-icon-btn { margin-inline-start: -.3rem; }
+    .assist-sub { font-size: .7rem; text-wrap: balance; }
     .assist-head::before { content: ""; position: absolute; top: .4rem; left: 50%; width: 2.5rem; height: .28rem; margin-left: -1.25rem; border-radius: 999px; background: oklch(var(--bc) / .2); }
     .assist-input { font-size: 1rem; } /* 16px, so phones don't zoom in on focus */
 }

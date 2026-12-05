@@ -68,7 +68,7 @@ def csv_response(name, columns, rows):
             _cell(get(row) if callable(get) else row.get(get))
             for _, get in columns
         ])
-    filename = 'magym-' + ''.join(c if c.isalnum() or c in '-_' else '-' for c in name) + '.csv'
+    filename = 'mishwar-' + ''.join(c if c.isalnum() or c in '-_' else '-' for c in name) + '.csv'
     return Response(
         out.getvalue().encode('utf-8'),
         mimetype='text/csv',

@@ -260,7 +260,7 @@ def assistant_shops():
 def assistant_text():
     return {
         # The panel
-        'title': _('Magym helper'),
+        'title': _('Mishwar Bolt'),
         'subtitle': _('Your orders, vouchers and shops in one tap'),
         'open': _('Help'),
         'open_aria': _('Open the help chat'),
@@ -356,7 +356,7 @@ def assistant_text():
         'c_send': _('Send it'),
         'c_again': _('Start again'),
         'c_drop': _('Never mind'),
-        'c_sent': _('Sent! Your complaint is with the Magym team, and they will get back to you. Your reference is %(ref)s.'),
+        'c_sent': _('Sent! Your complaint is with the Mishwar team, and they will get back to you. Your reference is %(ref)s.'),
         'c_dropped': _('OK, I did not send anything.'),
     }
 

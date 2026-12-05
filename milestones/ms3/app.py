@@ -5,6 +5,9 @@ from i18n import init_i18n
 from landing_data import landing_data
 from media import init_media
 from csv_report import init_csv
+from command_palette import init_palette
+from tour import init_tour
+from pwa import init_pwa
 
 from auth import auth_bp
 from blueprints.admin import admin_bp
@@ -25,6 +28,15 @@ def create_app():
 
     # CSV downloads of the report pages: ?format=csv (see csv_report.py)
     init_csv(app)
+
+    # The command palette, Ctrl+K: pages and actions for each role (see command_palette.py)
+    init_palette(app)
+
+    # The first-visit tour of each role's home page (see tour.py)
+    init_tour(app)
+
+    # Install as an app: manifest, service worker and offline page (see pwa.py)
+    init_pwa(app)
 
     # Register authentication blueprint at root level (/login, /register, /logout)
     app.register_blueprint(auth_bp)

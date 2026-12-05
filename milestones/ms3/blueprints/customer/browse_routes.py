@@ -575,6 +575,68 @@ def order_detail(order_id):
     )
 
 
+@customer_bp.route('/orders/<int:order_id>/receipt')
+@login_required
+@role_required('customer')
+def order_receipt(order_id):
+    """A printable receipt for one of the customer's orders. It only reads: My_Order_History
+    and h_OrderSubOrders, plus the order's own Milestone 2 rows (the items at the prices that
+    Checkout_Cart stored, the delivery address, the voucher and the payment)."""
+    customer_id = _cid()
+    try:
+        order = _my_order(customer_id, order_id)
+        if not order:
+            flash(_("We could not find that order in your account."), "error")
+            return redirect(url_for('customer.orders'))
+        # a receipt is for a finished order only
+        if order['status'] != 'Delivered':
+            flash(_("The receipt is ready once the order is delivered."), "info")
+            return redirect(url_for('customer.order_detail', order_id=order_id))
+
+        parts = sorted(db.call_tvf('h_OrderSubOrders', [order_id]), key=lambda r: r['suborder_id'])
+        items = db.query_all(
+            """SELECT p.business_id, p.name AS product_name, ci.quantity, ci.notes,
+                      ci.unit_price, ci.quantity * ci.unit_price AS line_total
+               FROM dbo.Orders o
+               JOIN dbo.CartItem ci ON ci.cart_id = o.cart_id
+               JOIN dbo.Product p ON p.product_id = ci.product_id
+               WHERE o.order_id = ?
+               ORDER BY p.name""",
+            [order_id]
+        )
+        extra = db.query_one(
+            """SELECT a.description AS address, v.promo_code, pay.transaction_date,
+                      RIGHT(cd.card_no, 4) AS card_last4
+               FROM dbo.Orders o
+               JOIN dbo.Cart c ON c.cart_id = o.cart_id
+               JOIN dbo.Address a ON a.address_id = c.address_id
+               LEFT JOIN dbo.Voucher v ON v.voucher_id = o.voucher_id
+               LEFT JOIN dbo.Payment pay ON pay.order_id = o.order_id
+               LEFT JOIN dbo.Card cd ON cd.card_id = pay.card_id
+               WHERE o.order_id = ?""",
+            [order_id]
+        ) or {}
+    except Exception as e:
+        print(f"Error loading the receipt of order {order_id}: {e}")
+        flash(_("We could not open this receipt right now. Please try again."), "error")
+        return redirect(url_for('customer.order_detail', order_id=order_id))
+
+    by_business = {}
+    for it in items:
+        by_business.setdefault(it['business_id'], []).append(it)
+    shops = [{'part': p, 'items': by_business.get(p['business_id'], [])} for p in parts]
+
+    return render_template(
+        'customer/receipt.html',
+        o=order,
+        shops=shops,
+        extra=extra,
+        item_count=sum(int(it['quantity'] or 0) for it in items),
+        items_total=sum((_money(p['total_price']) for p in parts), Decimal('0.00')),
+        delivery_total=sum((_money(p['delivery_fee']) for p in parts), Decimal('0.00')),
+    )
+
+
 # ==================================================
 # 3.6.d  CANCEL AND REORDER
 # ==================================================

@@ -1,0 +1,10 @@
+{# Live order updates for customers: static/live.js asks customer.orders_live every
+   20 seconds and shows a pop-up when an order moves on (blueprints/customer/live_routes.py). #}
+<div hidden data-live
+     data-url="{{ url_for('customer.orders_live') }}"
+     data-orders-path="{{ url_for('customer.orders') }}"
+     data-user="{{ session.get('user_id') }}"
+     data-track="{{ _('Track it') }}"
+     data-rate="{{ _('Rate it') }}"
+     data-refresh="{{ _('Show the change') }}"></div>
+<script src="{{ url_for('static', filename='live.js') }}" defer></script>

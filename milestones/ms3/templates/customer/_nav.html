@@ -17,7 +17,7 @@
             {% if has_endpoint(endpoint) %}
                 {% set is_active = request.endpoint == endpoint
                     or (endpoint == 'customer.browse' and request.endpoint == 'customer.business_page')
-                    or (endpoint == 'customer.orders' and request.endpoint == 'customer.order_detail')
+                    or (endpoint == 'customer.orders' and request.endpoint in ['customer.order_detail', 'customer.order_receipt'])
                     or (endpoint == 'customer.cart' and request.endpoint in ['customer.checkout', 'customer.checkout_preview'])
                     or (endpoint == 'customer.addresses' and request.endpoint == 'customer.edit_address') %}
                 <a href="{{ url_for(endpoint) }}"

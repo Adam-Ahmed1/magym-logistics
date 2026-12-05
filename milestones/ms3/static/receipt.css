@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Mishwar — the printable receipt (templates/customer/receipt.html)
+
+   A paper slip in the same paper colours by day and by night, with torn
+   (zig-zag) edges. On load it slides out of a slot like a till printing it.
+   When printed only the slip is on the page.
+   ========================================================================== */
+.receipt-page { --paper: #FFFDF7; --ink: #23201C; --muted: #6E675E; --rule: #D9D1C4;
+    max-width: 30rem; margin-inline: auto; }
+
+.receipt-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.25rem; }
+
+/* The slot the slip comes out of */
+.receipt-slot { height: .7rem; margin-inline: -.6rem; border-radius: 999px;
+    background: oklch(var(--bc) / .18); box-shadow: inset 0 2px 3px oklch(var(--bc) / .25); position: relative; z-index: 2; }
+
+/* The wrapper casts the shadow and slides out of the slot; the slip inside has the torn edge
+   (a mask, which would cut away a shadow on the slip itself) */
+.receipt-wrap { position: relative; margin-top: -.35rem; filter: drop-shadow(0 18px 22px rgb(0 0 0 / .2));
+    animation: receipt-print 1.5s cubic-bezier(.3,.7,.2,1) both .15s; }
+.receipt-slip { position: relative; padding: 2rem 1.6rem 2.4rem; border-radius: 0;
+    background: var(--paper); color: var(--ink);
+    font-size: .9rem; line-height: 1.45;
+    --tooth: 12px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
+            mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%; }
+
+@keyframes receipt-print {
+    0%   { clip-path: inset(0 -3rem 100% -3rem); transform: translateY(-2.5rem); }
+    70%  { clip-path: inset(0 -3rem -3rem -3rem); transform: translateY(.2rem); }
+    100% { clip-path: inset(0 -3rem -3rem -3rem); transform: none; }
+}
+
+.receipt-head { text-align: center; position: relative; padding-bottom: 1.1rem; border-bottom: 2px dashed var(--rule); }
+.receipt-logo { display: inline-grid; place-items: center; width: 3rem; height: 3rem; color: #6B1D33; }
+html[data-palette="classic"] .receipt-logo { color: #0B2545; }
+.receipt-logo svg { width: 100%; height: 100%; }
+.receipt-brand { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 1.6rem; line-height: 1; margin-top: .25rem; letter-spacing: -.01em; }
+.receipt-by { font-size: .68rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: .3rem; }
+[lang|="ar"] .receipt-brand { font-family: "Alexandria", "Cairo", sans-serif; font-weight: 700; letter-spacing: 0; line-height: 1.2; }
+[lang|="ar"] .receipt-by { letter-spacing: 0; font-size: .75rem; }
+.receipt-title { margin-top: 1rem; font-size: .78rem; font-weight: 800; letter-spacing: .3em; text-transform: uppercase; }
+html[dir="rtl"] .receipt-title { letter-spacing: 0; font-size: .95rem; }
+.receipt-no { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* The rubber stamp */
+.receipt-stamp { position: absolute; inset-inline-end: -.2rem; top: 5.4rem; padding: .25rem .6rem;
+    border: 2.5px solid currentColor; border-radius: .45rem; font-weight: 900; font-size: .8rem;
+    letter-spacing: .12em; text-transform: uppercase; transform: rotate(-12deg); opacity: .85;
+    animation: receipt-stamp .45s cubic-bezier(.2,1.6,.4,1) both 1.45s; }
+html[dir="rtl"] .receipt-stamp { letter-spacing: 0; transform: rotate(12deg); font-size: .9rem; }
+.receipt-stamp.is-good { color: #1F7A4D; }
+.receipt-stamp.is-bad  { color: #B42335; }
+.receipt-stamp.is-warn { color: #B86E00; }
+.receipt-stamp.is-info { color: #2B5DA8; }
+@keyframes receipt-stamp { from { opacity: 0; scale: 1.8; } to { opacity: .85; scale: 1; } }
+
+.receipt-meta { display: grid; gap: .3rem; padding: 1rem 0; border-bottom: 2px dashed var(--rule); font-size: .82rem; }
+.receipt-meta > div, .receipt-sums > div { display: flex; justify-content: space-between; gap: 1rem; }
+.receipt-meta dt { color: var(--muted); flex: none; }
+.receipt-meta dd { margin: 0; text-align: end; font-weight: 600; overflow-wrap: anywhere; }
+
+.receipt-shop { padding: .95rem 0 .8rem; border-bottom: 1px dashed var(--rule); }
+.receipt-shop h2 { display: flex; align-items: center; gap: .5rem; font-weight: 800; font-size: .95rem; margin-bottom: .45rem; }
+.receipt-tag { font-size: .65rem; font-weight: 800; color: #B42335; border: 1.5px solid currentColor; border-radius: .3rem; padding: 0 .3rem; }
+.receipt-shop ul { display: grid; gap: .35rem; }
+.receipt-shop li { display: grid; grid-template-columns: 2.1rem 1fr auto; gap: .4rem; align-items: baseline; }
+.receipt-shop li.is-fee { color: var(--muted); font-size: .82rem; }
+.receipt-qty { font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.receipt-item small { display: block; font-size: .74rem; color: var(--muted); }
+.receipt-note { font-style: italic; }
+.receipt-amt { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+.receipt-sums { display: grid; gap: .3rem; padding: 1rem 0; font-variant-numeric: tabular-nums; }
+.receipt-sums dt { color: var(--muted); }
+.receipt-sums dd { margin: 0; white-space: nowrap; font-weight: 600; }
+.receipt-sums .is-discount dd { color: #1F7A4D; }
+.receipt-sums .is-total { margin-top: .45rem; padding-top: .65rem; border-top: 2px solid var(--ink); font-size: 1.2rem; }
+.receipt-sums .is-total dt { color: var(--ink); font-weight: 900; }
+.receipt-sums .is-total dd { font-weight: 900; }
+.receipt-sums .is-refund dd { color: #B86E00; }
+
+.receipt-foot { text-align: center; padding-top: 1rem; border-top: 2px dashed var(--rule); color: var(--muted); font-size: .78rem; }
+.receipt-thanks { color: var(--ink); font-weight: 800; font-size: .92rem; margin-bottom: .15rem; }
+.receipt-barcode { display: flex; justify-content: center; align-items: stretch; height: 2.6rem; margin: 1rem auto .35rem; direction: ltr; }
+.receipt-barcode i { width: var(--w); margin-inline-end: var(--g); background: var(--ink); }
+.receipt-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .3em; font-size: .72rem; color: var(--ink); }
+
+@media (max-width: 480px) {
+    .receipt-slip { padding-inline: 1.1rem; }
+    /* a smaller thud on a phone, so the stamp never pokes past the screen's edge */
+    .receipt-stamp { top: 5.6rem; animation-name: receipt-stamp-sm; }
+}
+@keyframes receipt-stamp-sm { from { opacity: 0; scale: 1.3; } to { opacity: .85; scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+    .receipt-wrap, .receipt-stamp { animation: none; }
+}
+
+/* On paper: only the slip, in black on white, at a till-slip width */
+@media print {
+    /* No paper margin: then the browser has nowhere to print its own date, page title,
+       link and page number. The white space around the slip is inside the page instead. */
+    @page { margin: 0; }
+    html, body, .app-body { background: #fff !important; }
+    .receipt-page { padding: 12mm; }
+    .receipt-tools, .receipt-slot, .subnav-wrap, .assist, dialog { display: none !important; }
+    #main { padding: 0 !important; max-width: none !important; }
+    .receipt-page { max-width: calc(92mm + 24mm); } /* a 92mm slip plus the 12mm each side */
+    .receipt-wrap { animation: none; filter: none; clip-path: none; margin: 0; }
+    .receipt-slip { -webkit-mask: none; mask: none; padding: 6mm 6mm 7mm; background: #fff; }
+    .receipt-stamp { animation: none; opacity: .9; }
+    .receipt-slip, .receipt-slip * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

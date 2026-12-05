@@ -158,6 +158,10 @@ html[data-theme="magym-night"] { --logo-bag: #FFC233; --logo-m: #0A1626; --logo-
 .brand-sub { display: block; font-size: .58rem; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--logo-sub); margin-top: .3rem; }
 /* Arabic letters join up, so no spacing between them */
 [lang|="ar"] .brand-sub { font-size: .68rem; letter-spacing: 0; text-transform: none; }
+/* Fraunces has no Arabic letters: مشوار is set in Alexandria, the Arabic heading font. Arabic
+   letters join, so they get no letter spacing. */
+[lang|="ar"] .brand-word { font-family: "Alexandria", "Cairo", sans-serif; font-weight: 700; letter-spacing: 0; }
+[lang|="ar"] .ccard-brand { letter-spacing: 0; }
 
 .user-chip { display: inline-flex; align-items: center; gap: .6rem; padding: .3rem .85rem .3rem .3rem; border-radius: 999px; background: oklch(var(--b2)); border: 1px solid oklch(var(--b3)); }
 .avatar-dot { width: 2rem; height: 2rem; border-radius: 999px; display: grid; place-items: center; font-weight: 800; font-size: .8rem; color: #0B2545; background: linear-gradient(135deg, #FFD166, #FFB703); }
@@ -540,6 +544,8 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .toast-info .toast-icon { background: oklch(var(--in) / .12); color: oklch(var(--in)); }
 .toast-title { font-weight: 800; font-size: .88rem; }
 .toast-msg { font-size: .88rem; color: oklch(var(--bc) / .78); line-height: 1.45; }
+/* A link under the message (live order updates: "Track it") */
+.toast-link { display: inline-block; margin-top: .3rem; font-size: .82rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: oklch(var(--p)); }
 .toast-close { margin-inline-start: auto; color: oklch(var(--bc) / .45); border-radius: .5rem; padding: .15rem; transition: color .2s, background-color .2s; }
 .toast-close:hover { color: oklch(var(--bc)); background: oklch(var(--b2)); }
 .toast-timer { position: absolute; inset-inline-start: 0; bottom: 0; height: 3px; width: 100%; transform-origin: left; }
@@ -705,6 +711,20 @@ html:not(.theme-switching) .topbar { transition: background-color .35s ease; }
     .hero-map .route-draw { stroke-dashoffset: 0; }
     @view-transition { navigation: none; }
 }
+
+/* Checkout: the voucher line slides in and the total changes as soon as a voucher is picked */
+.co-voucher { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .35s cubic-bezier(.2,.8,.2,1), opacity .25s; }
+.co-voucher > div { overflow: hidden; min-height: 0; }
+.co-voucher.is-on { grid-template-rows: 1fr; opacity: 1; }
+.co-was { display: block; font-size: .85rem; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .25s, max-height .3s; }
+.co-was.is-on { opacity: 1; max-height: 1.6rem; }
+.co-total { display: inline-block; }
+.co-bump { animation: co-bump .5s cubic-bezier(.2,.8,.2,1.3); }
+@keyframes co-bump { 0% { opacity: .2; transform: translateY(8px) scale(.94); } 60% { color: oklch(var(--su)); } }
+@media (prefers-reduced-motion: reduce) { .co-voucher, .co-was { transition: none; } }
+
+/* An inactive Receipt button (the order isn't delivered yet): the wrapper keeps its tooltip */
+.receipt-off { display: inline-flex; cursor: not-allowed; }
 
 /* ---------- Print ------------------------------------------------------- */
 @media print {

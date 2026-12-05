@@ -1,0 +1,7 @@
+{# The first-visit tour (tour.py, static/tour.js). The steps are data, not code. #}
+{% set td = tour_data() %}
+{% if td %}
+<link href="{{ url_for('static', filename='tour.css') }}" rel="stylesheet" />
+<script type="application/json" id="tour-data">{{ td | tojson }}</script>
+<script src="{{ url_for('static', filename='tour.js') }}" defer></script>
+{% endif %}

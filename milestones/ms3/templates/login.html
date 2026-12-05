@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}{{ _('Log in — %(role_label)s | MAGYM Logistics', role_label=role_label) }}{% endblock %}
+{% block title %}{{ _('Log in — %(role_label)s | Mishwar', role_label=role_label) }}{% endblock %}
 
 {% block content %}
 <div class="max-w-5xl mx-auto">
@@ -39,7 +39,7 @@
 
             {% if role in ['customer', 'partner', 'rider'] %}
             <p class="mt-8 text-sm text-base-content/65" data-reveal>
-                {{ _('New to MAGYM?') }}
+                {{ _('New to Mishwar?') }}
                 <a href="{{ url_for('auth.register', role=role) }}" class="font-bold text-base-content underline decoration-primary decoration-2 underline-offset-4 hover:decoration-4">{{ _('Create a %(role_label)s account', role_label=role_label | lower) }}</a>
             </p>
             {% else %}

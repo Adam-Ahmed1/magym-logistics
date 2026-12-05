@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: MAGYM Logistics\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 07:27+0200\n"
+"POT-Creation-Date: 2026-12-05 15:23+0200\n"
 "PO-Revision-Date: 2026-12-02 01:45+0200\n"
 "Last-Translator: \n"
 "Language: ar_EG\n"
@@ -22,19 +22,20 @@ msgstr ""
 "Generated-By: Babel 2.19.0\n"
 
 #: auth.py:20 templates/admin/home.html:16 templates/admin/home.html:20
-#: templates/admin/home.html:29 templates/base.html:121 templates/login.html:13
+#: templates/admin/home.html:29 templates/base.html:126 templates/login.html:13
 msgid "Admin"
 msgstr "أدمن"
 
 #: auth.py:21 templates/admin/customer_blacklist.html:58
-#: templates/base.html:113 templates/base.html:181
-#: templates/customer/_nav.html:14 templates/landing.html:368
-#: templates/login.html:13 templates/register.html:19
+#: templates/base.html:118 templates/base.html:199
+#: templates/customer/_nav.html:14 templates/customer/receipt.html:56
+#: templates/landing.html:368 templates/login.html:13
+#: templates/register.html:19
 msgid "Customer"
 msgstr "عميل"
 
 #: auth.py:22 templates/admin/business_approvals.html:31
-#: templates/admin/business_management.html:43 templates/base.html:113
+#: templates/admin/business_management.html:43 templates/base.html:118
 #: templates/login.html:13 templates/partner/_nav.html:10
 #: templates/partner/home.html:17 templates/partner/home.html:23
 #: templates/register.html:19
@@ -42,8 +43,8 @@ msgid "Partner"
 msgstr "شريك"
 
 #: auth.py:23 blueprints/admin/routes.py:1123 blueprints/admin/routes.py:1129
-#: templates/admin/riders.html:150 templates/base.html:113
-#: templates/base.html:183 templates/landing.html:370 templates/login.html:13
+#: templates/admin/riders.html:150 templates/base.html:118
+#: templates/base.html:201 templates/landing.html:370 templates/login.html:13
 #: templates/register.html:19 templates/rider/_nav.html:9
 #: templates/rider/home.html:21 templates/rider/home.html:28
 msgid "Rider"
@@ -184,6 +185,211 @@ msgid ""
 "to log in."
 msgstr "كلمة السر الحالية مش صح. اكتبها تاني بالظبط زي ما بتدخل بيها."
 
+#: command_palette.py:19 command_palette.py:28 command_palette.py:34
+#: command_palette.py:39 command_palette.py:71 templates/customer/_nav.html:5
+#: templates/partner/_nav.html:4 templates/rider/_nav.html:4
+msgid "Home"
+msgstr "الرئيسية"
+
+#: command_palette.py:20 pwa.py:30
+msgid "Browse shops"
+msgstr "اتفرّج على المحلات"
+
+#: command_palette.py:21 templates/customer/_nav.html:7
+#: templates/customer/favorites.html:14
+msgid "Favorites"
+msgstr "المفضّلة"
+
+#: command_palette.py:22 pwa.py:30 templates/customer/_nav.html:8
+#: templates/customer/home.html:156 templates/customer/order_detail.html:13
+#: templates/customer/orders.html:82 templates/customer/receipt.html:24
+msgid "My orders"
+msgstr "طلباتي"
+
+#: command_palette.py:23 templates/customer/_checkout_steps.html:3
+#: templates/customer/_nav.html:9
+msgid "Cart"
+msgstr "السلة"
+
+#: command_palette.py:24 templates/customer/_nav.html:10
+msgid "Addresses"
+msgstr "عناويني"
+
+#: command_palette.py:25 templates/customer/_nav.html:11
+msgid "Cards"
+msgstr "كروتي"
+
+#: command_palette.py:29 templates/partner/_nav.html:5
+#: templates/partner/business.html:15 templates/partner/home.html:145
+msgid "My business"
+msgstr "محلي"
+
+#: command_palette.py:30 templates/partner/_nav.html:6
+#: templates/partner/home.html:156 templates/partner/home.html:168
+#: templates/partner/performance.html:115 templates/partner/products.html:45
+msgid "My products"
+msgstr "منتجاتي"
+
+#: command_palette.py:31 command_palette.py:36 templates/partner/_nav.html:7
+#: templates/partner/home.html:162 templates/partner/home.html:169
+#: templates/rider/_nav.html:6 templates/rider/home.html:124
+msgid "Performance"
+msgstr "الأداء"
+
+#: command_palette.py:35 templates/rider/_nav.html:5
+#: templates/rider/home.html:48 templates/rider/home.html:118
+msgid "Active deliveries"
+msgstr "التوصيلات الشغالة"
+
+#: command_palette.py:40 templates/admin/business_approvals.html:10
+#: templates/admin/home.html:149
+msgid "Business approvals"
+msgstr "موافقات المحلات"
+
+#: command_palette.py:41 templates/admin/business_management.html:10
+#: templates/admin/home.html:157
+msgid "Business management"
+msgstr "إدارة المحلات"
+
+#: command_palette.py:42 templates/admin/admin_management.html:10
+#: templates/admin/home.html:165
+msgid "Admin management"
+msgstr "إدارة الأدمنز"
+
+#: command_palette.py:43 templates/admin/home.html:173
+#: templates/admin/voucher_management.html:10
+msgid "Voucher management"
+msgstr "إدارة الكوبونات"
+
+#: command_palette.py:44 templates/admin/customer_blacklist.html:10
+#: templates/admin/home.html:180
+msgid "Customer blacklist"
+msgstr "العملاء المحظورين"
+
+#: command_palette.py:45 templates/admin/home.html:196
+#: templates/admin/zones.html:10 templates/landing.html:121
+msgid "Zones"
+msgstr "المناطق"
+
+#: command_palette.py:46 templates/admin/home.html:203
+#: templates/admin/zone_comparison.html:11
+msgid "Zone comparison"
+msgstr "مقارنة المناطق"
+
+#: command_palette.py:47 templates/admin/daily_revenue.html:11
+#: templates/admin/home.html:210
+msgid "Revenue of a day"
+msgstr "إيرادات يوم"
+
+#: command_palette.py:48 templates/admin/home.html:217
+#: templates/admin/riders.html:11
+msgid "Riders"
+msgstr "الطيارين"
+
+#: command_palette.py:49 templates/admin/home.html:224
+#: templates/admin/market.html:11
+msgid "Market"
+msgstr "السوق"
+
+#: command_palette.py:63
+msgid "Pages"
+msgstr "الصفحات"
+
+#: command_palette.py:63 templates/admin/business_management.html:45
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: command_palette.py:72 templates/landing.html:119
+msgid "How it works"
+msgstr "بيشتغل إزاي"
+
+#: command_palette.py:73 templates/landing.html:47 templates/landing.html:260
+msgid "Where we deliver"
+msgstr "بنوصّل فين"
+
+#: command_palette.py:74 templates/base.html:232
+msgid "Create an account"
+msgstr "اعمل حساب"
+
+#: command_palette.py:75
+msgid "Sign in as a customer"
+msgstr "ادخل كعميل"
+
+#: command_palette.py:76
+msgid "Sign in as a shop partner"
+msgstr "ادخل كشريك محل"
+
+#: command_palette.py:77
+msgid "Sign in as a rider"
+msgstr "ادخل كطيار"
+
+#: command_palette.py:78 templates/base.html:214 templates/base.html:229
+msgid "Staff (admin)"
+msgstr "فريق المنصة (أدمن)"
+
+#: command_palette.py:82
+msgid "Ask the help assistant"
+msgstr "اسأل مشوار بولت"
+
+#: command_palette.py:85 templates/base.html:184
+msgid "Switch between day and night mode"
+msgstr "بدّل بين الوضع النهاري والليلي"
+
+#: command_palette.py:86
+msgid "Cream & pistachio colours"
+msgstr "ألوان كريمي وفستقي"
+
+#: command_palette.py:87
+msgid "Navy & saffron colours"
+msgstr "ألوان كحلي وزعفراني"
+
+#: command_palette.py:88 templates/base.html:158
+msgid "Switch to English"
+msgstr "حوّل للإنجليزي"
+
+#: command_palette.py:88 templates/base.html:158
+msgid "Switch to Egyptian Arabic"
+msgstr "حوّل للعربي المصري"
+
+#: command_palette.py:94
+msgid "Take the tour"
+msgstr "خد جولة"
+
+#: command_palette.py:96 templates/base.html:139
+#: templates/change_password.html:33
+msgid "Change password"
+msgstr "غيّر كلمة السر"
+
+#: command_palette.py:97 templates/base.html:193
+msgid "Log out"
+msgstr "سجّل خروج"
+
+#: command_palette.py:106
+msgid "Recent"
+msgstr "فتحتها قريب"
+
+#: command_palette.py:107
+msgid "Best matches"
+msgstr "أقرب نتايج"
+
+#: command_palette.py:108
+msgid "Your latest orders"
+msgstr "آخر طلباتك"
+
+#: command_palette.py:109
+msgid "Install Mishwar as an app"
+msgstr "ثبّت مشوار كتطبيق"
+
+#: command_palette.py:110
+#, python-format
+msgid "Search shops and products for “%(q)s”"
+msgstr "دوّر على محلات ومنتجات بـ“%(q)s”"
+
+#: command_palette.py:111
+#, python-format
+msgid "Nothing matches “%(q)s”."
+msgstr "مفيش حاجة شبه “%(q)s”."
+
 #: error_codes.py:7
 msgid "Operation completed successfully."
 msgstr "تمام، العملية خلصت."
@@ -284,7 +490,7 @@ msgstr "شغالين عليه"
 msgid "Delivered"
 msgstr "اتوصّل"
 
-#: i18n.py:198
+#: i18n.py:198 templates/customer/receipt.html:69
 msgid "Cancelled"
 msgstr "اتلغى"
 
@@ -590,6 +796,167 @@ msgstr "مستني أكتر من يوم"
 #, python-format
 msgid "Over a day late: the business promised %(n)s min."
 msgstr "متأخر أكتر من يوم: المحل وعد بـ %(n)s دقيقة."
+
+#: pwa.py:28 templates/_palette.html:21 templates/base.html:9
+#: templates/base.html:65 templates/base.html:110 templates/base.html:294
+#: templates/customer/cards.html:22 templates/customer/cards.html:47
+#: templates/customer/receipt.html:47
+msgid "Mishwar"
+msgstr "مشوار"
+
+#: pwa.py:29
+msgid "Many shops, one basket: local delivery in Cairo."
+msgstr "محلات كتير، سلة واحدة: توصيل في القاهرة."
+
+#: tour.py:24
+msgid "Jump anywhere"
+msgstr "روح لأي مكان"
+
+#: tour.py:25
+msgid ""
+"Press K, or use Search, to open any page or action in a second. On a "
+"phone, Search is in your account menu."
+msgstr ""
+"دوس K، أو استخدم البحث، عشان تفتح أي صفحة أو أمر في ثانية. على الموبايل، "
+"البحث في قايمة حسابك."
+
+#: tour.py:32
+msgid "Make it yours"
+msgstr "خليه على مزاجك"
+
+#: tour.py:33
+msgid ""
+"Switch between English and Arabic here. Next to it you can pick your "
+"colours or turn on night mode."
+msgstr ""
+"من هنا تبدّل بين العربي والإنجليزي. وجنبه تقدر تختار الألوان أو تشغّل "
+"الوضع الليلي."
+
+#: tour.py:40
+#, python-format
+msgid "Welcome to Mishwar, %(name)s!"
+msgstr "أهلًا بيك في مشوار يا %(name)s!"
+
+#: tour.py:41
+msgid ""
+"Here is a quick look around. It takes about 20 seconds, and you can skip "
+"it at any time."
+msgstr "تعالى نلف لفة سريعة. هتاخد حوالي 20 ثانية، وتقدر تتخطّاها في أي وقت."
+
+#: tour.py:46
+msgid "Many shops, one basket"
+msgstr "محلات كتير، سلة واحدة"
+
+#: tour.py:47
+msgid ""
+"Browse the shops that deliver to your address and put items from any of "
+"them into a single order."
+msgstr ""
+"اتفرّج على المحلات اللي بتوصّل لعنوانك، وحط حاجات من أي محل فيهم في طلب "
+"واحد."
+
+#: tour.py:49
+msgid "Follow every order"
+msgstr "تابع كل طلب"
+
+#: tour.py:50
+msgid ""
+"See where each part of an order is and when it should arrive. Once it is "
+"delivered, you can print its receipt."
+msgstr "شوف كل جزء من الطلب فين وهيوصل إمتى. ولما يوصل، تقدر تطبع إيصاله."
+
+#: tour.py:53
+msgid "Mishwar Bolt is here to help"
+msgstr "مشوار بولت موجود عشان يساعدك"
+
+#: tour.py:54
+msgid ""
+"Ask where your order is, cancel or rate one, check your vouchers or "
+"report a problem."
+msgstr "اسأله طلبك فين، الغي أو قيّم طلب، شوف كوبوناتك أو بلّغ عن مشكلة."
+
+#: tour.py:59
+msgid "Your shop"
+msgstr "محلك"
+
+#: tour.py:60
+msgid "Open or close your shop and keep its details up to date."
+msgstr "افتح أو اقفل محلك وخلّي بياناته محدّثة."
+
+#: tour.py:62
+msgid "Your menu"
+msgstr "المنيو بتاعك"
+
+#: tour.py:63
+msgid "Add products, change prices and discounts, and mark what is out of stock."
+msgstr "ضيف منتجات، غيّر الأسعار والخصومات، وعلّم على اللي خلص."
+
+#: tour.py:65
+msgid "How you are doing"
+msgstr "إنت ماشي إزاي"
+
+#: tour.py:66
+msgid "Sales, ratings and what customers say, all in one place."
+msgstr "المبيعات والتقييمات وكلام العملاء، كله في مكان واحد."
+
+#: tour.py:72
+msgid "Your deliveries"
+msgstr "توصيلاتك"
+
+#: tour.py:73
+msgid "See what to pick up and where to take it, then mark each step as you go."
+msgstr "شوف هتستلم إيه وهتودّيه فين، وعلّم على كل خطوة وإنت ماشي."
+
+#: tour.py:75
+msgid "Your performance"
+msgstr "أداءك"
+
+#: tour.py:76
+msgid "Your deliveries, ratings and earnings over time."
+msgstr "توصيلاتك وتقييماتك وكسبك على مدار الوقت."
+
+#: tour.py:82
+msgid "Start with approvals"
+msgstr "ابدأ بالموافقات"
+
+#: tour.py:83
+msgid "New shops wait here for you to approve or reject them."
+msgstr "المحلات الجديدة مستنياك هنا عشان توافق عليها أو ترفضها."
+
+#: templates/admin/home.html:189 tour.py:85
+msgid "Zones and insights"
+msgstr "المناطق والإحصائيات"
+
+#: tour.py:86
+msgid ""
+"Manage zones and delivery fees, and see which zones, riders and products "
+"do best."
+msgstr "إدارة المناطق ورسوم التوصيل، وشوف أنهي مناطق وطيارين ومنتجات أحسن."
+
+#: tour.py:102
+#, python-format
+msgid "%(n)s of %(total)s"
+msgstr "%(n)s من %(total)s"
+
+#: tour.py:103
+msgid "Next"
+msgstr "اللي بعده"
+
+#: tour.py:104
+msgid "Back"
+msgstr "رجوع"
+
+#: tour.py:105
+msgid "Skip the tour"
+msgstr "تخطّى الجولة"
+
+#: tour.py:106
+msgid "Let’s go"
+msgstr "يلا بينا"
+
+#: tour.py:107
+msgid "Tour of Mishwar"
+msgstr "جولة في مشوار"
 
 #: blueprints/admin/routes.py:55
 msgid ""
@@ -1226,7 +1593,7 @@ msgid ", with %(rider)s"
 msgstr "، مع %(rider)s"
 
 #: blueprints/customer/assistant_routes.py:65
-#: templates/customer/_macros.html:135 templates/customer/order_detail.html:57
+#: templates/customer/_macros.html:135 templates/customer/order_detail.html:62
 msgid "Delayed"
 msgstr "متأخر"
 
@@ -1242,8 +1609,10 @@ msgstr "هيرجعلك %(amount)s في المحفظة."
 #: blueprints/customer/assistant_routes.py:74
 #: blueprints/customer/assistant_routes.py:108
 #: blueprints/customer/assistant_routes.py:340
+#: blueprints/customer/live_routes.py:54
 #: templates/customer/order_detail.html:14
 #: templates/customer/order_detail.html:22 templates/customer/orders.html:12
+#: templates/customer/receipt.html:25 templates/customer/receipt.html:50
 #: templates/rider/_macros.html:166
 #, python-format
 msgid "Order #%(order_id)s"
@@ -1280,8 +1649,9 @@ msgstr "الطلب رقم %(order_id)s، اتوصّل %(when)s"
 
 #: blueprints/customer/assistant_routes.py:166
 #: blueprints/customer/browse_routes.py:556
-#: blueprints/customer/browse_routes.py:588
-#: blueprints/customer/browse_routes.py:636
+#: blueprints/customer/browse_routes.py:589
+#: blueprints/customer/browse_routes.py:650
+#: blueprints/customer/browse_routes.py:698
 msgid "We could not find that order in your account."
 msgstr "مش لاقيين الطلب ده في حسابك."
 
@@ -1366,8 +1736,8 @@ msgid "No shops deliver to your active address yet."
 msgstr "لسه مفيش محلات بتوصّل لعنوانك الحالي."
 
 #: blueprints/customer/assistant_routes.py:263
-msgid "Magym helper"
-msgstr "مساعد MAGYM"
+msgid "Mishwar Bolt"
+msgstr "مشوار بولت"
 
 #: blueprints/customer/assistant_routes.py:264
 msgid "Your orders, vouchers and shops in one tap"
@@ -1812,10 +2182,10 @@ msgstr "خلاص، مش مهم"
 #: blueprints/customer/assistant_routes.py:359
 #, python-format
 msgid ""
-"Sent! Your complaint is with the Magym team, and they will get back to "
+"Sent! Your complaint is with the Mishwar team, and they will get back to "
 "you. Your reference is %(ref)s."
 msgstr ""
-"اتبعتت! شكوتك وصلت لفريق MAGYM، وهيردوا عليك. الرقم المرجعي بتاعها "
+"اتبعتت! شكوتك وصلت لفريق مشوار، وهيردوا عليك. الرقم المرجعي بتاعها "
 "%(ref)s."
 
 #: blueprints/customer/assistant_routes.py:360
@@ -1831,7 +2201,7 @@ msgid "Rider assigned"
 msgstr "الطيار اتحدد"
 
 #: blueprints/customer/browse_routes.py:42 templates/customer/_macros.html:60
-#: templates/customer/orders.html:90 templates/rider/_macros.html:168
+#: templates/customer/orders.html:95 templates/rider/_macros.html:168
 msgid "On the way"
 msgstr "في الطريق"
 
@@ -1978,7 +2348,7 @@ msgstr "تاريخ الطلب"
 
 #: blueprints/customer/browse_routes.py:523 blueprints/rider/routes.py:220
 #: templates/admin/business_management.html:44
-#: templates/rider/performance.html:217
+#: templates/customer/receipt.html:62 templates/rider/performance.html:217
 msgid "Status"
 msgstr "الحالة"
 
@@ -2010,7 +2380,16 @@ msgstr "مقدرناش نحمّل طلباتك دلوقتي. جرّب تاني."
 msgid "We could not open this order right now. Please try again."
 msgstr "مقدرناش نفتح الطلب ده دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:602
+#: blueprints/customer/browse_routes.py:593
+#: templates/customer/order_detail.html:32 templates/customer/orders.html:67
+msgid "The receipt is ready once the order is delivered."
+msgstr "الإيصال بيبقى جاهز لما الطلب يوصل."
+
+#: blueprints/customer/browse_routes.py:621
+msgid "We could not open this receipt right now. Please try again."
+msgstr "معرفتش أفتح الإيصال ده دلوقتي. جرّب تاني."
+
+#: blueprints/customer/browse_routes.py:664
 #, python-format
 msgid ""
 "Order #%(order_id)s was cancelled. You chose cash on delivery, so you "
@@ -2019,24 +2398,24 @@ msgstr ""
 "الطلب رقم %(order_id)s اتلغى. إنت اخترت الدفع كاش عند الاستلام، فمش هتدفع"
 " الـ %(refunded_now)s."
 
-#: blueprints/customer/browse_routes.py:604
+#: blueprints/customer/browse_routes.py:666
 #, python-format
 msgid ""
 "Order #%(order_id)s was cancelled and %(refunded_now)s was refunded to "
 "your wallet."
 msgstr "الطلب رقم %(order_id)s اتلغى و%(refunded_now)s رجعوا لمحفظتك."
 
-#: blueprints/customer/browse_routes.py:605
+#: blueprints/customer/browse_routes.py:667
 #, python-format
 msgid "Order #%(order_id)s was cancelled."
 msgstr "الطلب رقم %(order_id)s اتلغى."
 
-#: blueprints/customer/browse_routes.py:608
+#: blueprints/customer/browse_routes.py:670
 #, python-format
 msgid "Order #%(order_id)s is already cancelled."
 msgstr "الطلب رقم %(order_id)s متلغي أصلاً."
 
-#: blueprints/customer/browse_routes.py:609
+#: blueprints/customer/browse_routes.py:671
 #, python-format
 msgid ""
 "Order #%(order_id)s cannot be cancelled because a part of it was already "
@@ -2045,24 +2424,24 @@ msgstr ""
 "الطلب رقم %(order_id)s مينفعش يتلغى عشان جزء منه اتسلّم أو اتوصّل. تقدر "
 "تكتب رأيك لما يوصل."
 
-#: blueprints/customer/browse_routes.py:611
+#: blueprints/customer/browse_routes.py:673
 msgid "The order could not be cancelled right now. Please try again."
 msgstr "مقدرناش نلغي الطلب دلوقتي. جرّب تاني."
 
-#: blueprints/customer/browse_routes.py:613
-#: blueprints/customer/browse_routes.py:663
+#: blueprints/customer/browse_routes.py:675
+#: blueprints/customer/browse_routes.py:725
 msgid "We could not find that order. Refresh the page and try again."
 msgstr "مش لاقيين الطلب ده. حدّث الصفحة وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:641
+#: blueprints/customer/browse_routes.py:703
 msgid "Choose the address to deliver the new order to."
 msgstr "اختار العنوان اللي الطلب الجديد هيتوصّل عليه."
 
-#: blueprints/customer/browse_routes.py:647
+#: blueprints/customer/browse_routes.py:709
 msgid "Choose one of your own addresses from the list."
 msgstr "اختار عنوان من عناوينك اللي في القايمة."
 
-#: blueprints/customer/browse_routes.py:657
+#: blueprints/customer/browse_routes.py:719
 #, python-format
 msgid ""
 "The available products of order #%(order_id)s are now in a new cart for "
@@ -2072,7 +2451,7 @@ msgstr ""
 "المنتجات المتاحة من الطلب رقم %(order_id)s بقت في سلة جديدة لـ "
 "«%(description)s»، وده بقى عنوانك الحالي. راجع السلة وكمّل الطلب."
 
-#: blueprints/customer/browse_routes.py:664
+#: blueprints/customer/browse_routes.py:726
 #, python-format
 msgid ""
 "You already have an open cart for \"%(description)s\". Check out that "
@@ -2081,13 +2460,13 @@ msgstr ""
 "عندك سلة مفتوحة لـ «%(description)s» أصلاً. كمّل الطلب ده الأول، أو اطلب "
 "تاني على عنوان تاني في %(zone_name)s."
 
-#: blueprints/customer/browse_routes.py:665
+#: blueprints/customer/browse_routes.py:727
 msgid ""
 "Your account is blacklisted, so you cannot place new orders. Contact "
 "support."
 msgstr "حسابك محظور، فمتقدرش تعمل طلبات جديدة. كلّم الدعم."
 
-#: blueprints/customer/browse_routes.py:666
+#: blueprints/customer/browse_routes.py:728
 #, python-format
 msgid ""
 "This order was delivered in %(zone_name)s, but \"%(description)s\" is in "
@@ -2096,7 +2475,7 @@ msgstr ""
 "الطلب ده اتوصّل في %(zone_name)s، لكن «%(description)s» في "
 "%(zone_name2)s. اختار عنوان في %(zone_name3)s."
 
-#: blueprints/customer/browse_routes.py:667
+#: blueprints/customer/browse_routes.py:729
 msgid ""
 "None of the products from this order can be ordered right now (they are "
 "unavailable or the business is not taking orders). Browse for something "
@@ -2105,70 +2484,102 @@ msgstr ""
 "ولا منتج من الطلب ده ينفع يتطلب دلوقتي (مش متاحين أو المحل مش بياخد "
 "طلبات). دوّر على حاجة تانية."
 
-#: blueprints/customer/browse_routes.py:692
-#: blueprints/customer/browse_routes.py:745
+#: blueprints/customer/browse_routes.py:754
+#: blueprints/customer/browse_routes.py:807
 msgid "We could not find that part of your order."
 msgstr "مش لاقيين الجزء ده من طلبك."
 
-#: blueprints/customer/browse_routes.py:699
+#: blueprints/customer/browse_routes.py:761
 msgid "Write a short headline for your review."
 msgstr "اكتب عنوان قصير لتقييمك."
 
-#: blueprints/customer/browse_routes.py:701
+#: blueprints/customer/browse_routes.py:763
 msgid "The headline can have at most 100 characters. Shorten it and try again."
 msgstr "العنوان ممكن يكون 100 حرف بالكتير. قصّره وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:703
+#: blueprints/customer/browse_routes.py:765
 msgid "The review can have at most 500 characters. Shorten it and try again."
 msgstr "التقييم ممكن يكون 500 حرف بالكتير. قصّره وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:705
+#: blueprints/customer/browse_routes.py:767
 msgid "Pick a rating from 1 to 5 stars."
 msgstr "اختار تقييم من 1 لـ 5 نجوم."
 
-#: blueprints/customer/browse_routes.py:714
+#: blueprints/customer/browse_routes.py:776
 #, python-format
 msgid "Thank you! Your %(rating)s-star review of %(business_name)s was posted."
 msgstr "شكراً! تقييمك لـ %(business_name)s بـ %(rating)s نجوم اتنشر."
 
-#: blueprints/customer/browse_routes.py:716
+#: blueprints/customer/browse_routes.py:778
 msgid "Your review is missing a headline or a rating. Fill them in and try again."
 msgstr "تقييمك ناقصه عنوان أو عدد نجوم. كمّلهم وجرّب تاني."
 
-#: blueprints/customer/browse_routes.py:717
+#: blueprints/customer/browse_routes.py:779
 #, python-format
 msgid "You already reviewed the %(business_name)s part of this order."
 msgstr "إنت قيّمت جزء %(business_name)s من الطلب ده قبل كده."
 
-#: blueprints/customer/browse_routes.py:718
+#: blueprints/customer/browse_routes.py:780
 #, python-format
 msgid "You can review %(business_name)s once this part of the order is delivered."
 msgstr "تقدر تقيّم %(business_name)s لما الجزء ده من الطلب يتوصّل."
 
-#: blueprints/customer/browse_routes.py:750
-#: blueprints/customer/browse_routes.py:764
+#: blueprints/customer/browse_routes.py:812
+#: blueprints/customer/browse_routes.py:826
 msgid "Pick a rider rating from 1 to 5 stars."
 msgstr "اختار تقييم للطيار من 1 لـ 5 نجوم."
 
-#: blueprints/customer/browse_routes.py:759
-#: templates/customer/order_detail.html:124
+#: blueprints/customer/browse_routes.py:821
 #: templates/customer/order_detail.html:129
+#: templates/customer/order_detail.html:134
 msgid "your rider"
 msgstr "الطيار بتاعك"
 
-#: blueprints/customer/browse_routes.py:761
+#: blueprints/customer/browse_routes.py:823
 #, python-format
 msgid "Thanks! You rated %(rider)s %(rating)s out of 5."
 msgstr "شكراً! إديت %(rider)s تقييم %(rating)s من 5."
 
-#: blueprints/customer/browse_routes.py:765
+#: blueprints/customer/browse_routes.py:827
 #, python-format
 msgid "You already rated %(rider)s for this delivery."
 msgstr "إنت قيّمت %(rider)s على التوصيلة دي قبل كده."
 
-#: blueprints/customer/browse_routes.py:766
+#: blueprints/customer/browse_routes.py:828
 msgid "You can rate the rider once this part of the order is delivered."
 msgstr "تقدر تقيّم الطيار لما الجزء ده من الطلب يتوصّل."
+
+#: blueprints/customer/live_routes.py:26
+msgid "Your rider"
+msgstr "الطيار بتاعك"
+
+#: blueprints/customer/live_routes.py:28
+#, python-format
+msgid "%(rider)s will pick up your order from %(shop)s."
+msgstr "%(rider)s هيستلم طلبك من %(shop)s."
+
+#: blueprints/customer/live_routes.py:29
+#, python-format
+msgid "%(rider)s picked up your order from %(shop)s and is on the way to you."
+msgstr "%(rider)s استلم طلبك من %(shop)s وجاي لك في الطريق."
+
+#: blueprints/customer/live_routes.py:30
+#, python-format
+msgid "Your order from %(shop)s was delivered. Enjoy!"
+msgstr "طلبك من %(shop)s وصل. بالهنا والشفا!"
+
+#: blueprints/customer/live_routes.py:31
+#, python-format
+msgid "The %(shop)s part of your order was cancelled."
+msgstr "الجزء بتاع %(shop)s من طلبك اتلغى."
+
+#: blueprints/customer/live_routes.py:57
+msgid "Everything has arrived. Tell us how it went!"
+msgstr "كل حاجة وصلت. قولنا رأيك!"
+
+#: blueprints/customer/live_routes.py:58
+msgid "This order was cancelled."
+msgstr "الطلب ده اتلغى."
 
 #: blueprints/customer/routes.py:156
 msgid "This product"
@@ -2507,15 +2918,15 @@ msgstr "الكوبون ده مبقاش ينفع يتستخدم. اختار وا�
 msgid "Add a delivery address and make it active before checking out."
 msgstr "ضيف عنوان توصيل وخليه العنوان الحالي قبل ما تكمّل الطلب."
 
-#: blueprints/customer/routes.py:723 blueprints/customer/routes.py:871
+#: blueprints/customer/routes.py:723 blueprints/customer/routes.py:879
 msgid "Your cart is empty. Add products before checking out."
 msgstr "السلة فاضية. ضيف منتجات قبل ما تكمّل الطلب."
 
-#: blueprints/customer/routes.py:740
+#: blueprints/customer/routes.py:747
 msgid "We could not open checkout right now. Please try again."
 msgstr "مقدرناش نفتح صفحة الدفع دلوقتي. جرّب تاني."
 
-#: blueprints/customer/routes.py:796
+#: blueprints/customer/routes.py:804
 msgid ""
 "This cart was already checked out or belongs to another address. Open "
 "your cart to see what's in it now."
@@ -2523,41 +2934,41 @@ msgstr ""
 "السلة دي اتطلبت قبل كده أو تبع عنوان تاني. افتح سلتك عشان تشوف فيها إيه "
 "دلوقتي."
 
-#: blueprints/customer/routes.py:802
+#: blueprints/customer/routes.py:810
 #, python-format
 msgid ""
 "The voucher %(code)s was already used. Check out without it or pick "
 "another."
 msgstr "الكوبون %(code)s اتستخدم قبل كده. كمّل من غيره أو اختار واحد تاني."
 
-#: blueprints/customer/routes.py:803
+#: blueprints/customer/routes.py:811
 msgid "This cart can't be checked out right now. Refresh your cart and try again."
 msgstr "السلة دي مينفعش تتطلب دلوقتي. حدّث السلة وجرّب تاني."
 
-#: blueprints/customer/routes.py:818
+#: blueprints/customer/routes.py:826
 msgid ""
 "You don't have an open cart for your active address. It may already be "
 "checked out."
 msgstr "معندكش سلة مفتوحة لعنوانك الحالي. ممكن تكون اتطلبت خلاص."
 
-#: blueprints/customer/routes.py:832
+#: blueprints/customer/routes.py:840
 msgid "in cash on delivery"
 msgstr "كاش عند الاستلام"
 
-#: blueprints/customer/routes.py:833
+#: blueprints/customer/routes.py:841
 #, python-format
 msgid "with your card ending in %(digits)s"
 msgstr "بالكارت اللي آخره %(digits)s"
 
-#: blueprints/customer/routes.py:833
+#: blueprints/customer/routes.py:841
 msgid "by card"
 msgstr "بالكارت"
 
-#: blueprints/customer/routes.py:834
+#: blueprints/customer/routes.py:842
 msgid "from your wallet"
 msgstr "من محفظتك"
 
-#: blueprints/customer/routes.py:841
+#: blueprints/customer/routes.py:849
 #, python-format
 msgid ""
 "Order placed! You pay %(total)s %(paid_with)s. Your rider is on the way "
@@ -2572,14 +2983,14 @@ msgstr[3] "الطلب اتعمل! هتدفع %(total)s %(paid_with)s. الطيا
 msgstr[4] "الطلب اتعمل! هتدفع %(total)s %(paid_with)s. الطيارين في الطريق للمحلات."
 msgstr[5] "الطلب اتعمل! هتدفع %(total)s %(paid_with)s. الطيارين في الطريق للمحلات."
 
-#: blueprints/customer/routes.py:861
+#: blueprints/customer/routes.py:869
 #, python-format
 msgid ""
 "Your wallet has %(wallet)s, which is not enough for %(expected)s. Choose "
 "Cash or Card."
 msgstr "محفظتك فيها %(wallet)s، ودي مش كفاية لـ %(expected)s. اختار كاش أو كارت."
 
-#: blueprints/customer/routes.py:863
+#: blueprints/customer/routes.py:871
 msgid ""
 "This card can't be used: it may have expired. Choose another saved card, "
 "or pay with Cash or Wallet."
@@ -2587,7 +2998,7 @@ msgstr ""
 "الكارت ده مينفعش يتستخدم: ممكن يكون خلص. اختار كارت تاني من المحفوظين، أو"
 " ادفع كاش أو من المحفظة."
 
-#: blueprints/customer/routes.py:867
+#: blueprints/customer/routes.py:875
 msgid ""
 "That voucher can't be used anymore (it may have expired). Pick another "
 "one or check out without a voucher."
@@ -2595,17 +3006,17 @@ msgstr ""
 "الكوبون ده مبقاش ينفع يتستخدم (ممكن يكون خلص). اختار واحد تاني أو كمّل من"
 " غير كوبون."
 
-#: blueprints/customer/routes.py:868
+#: blueprints/customer/routes.py:876
 msgid "Your account is blacklisted, so you cannot check out. Contact support."
 msgstr "حسابك محظور، فمتقدرش تكمّل الطلب. كلّم الدعم."
 
-#: blueprints/customer/routes.py:869
+#: blueprints/customer/routes.py:877
 msgid ""
 "Some products come from a business that does not deliver to your active "
 "address. Remove them or change your active address."
 msgstr "في منتجات من محل مش بيوصّل لعنوانك الحالي. شيلها أو غيّر عنوانك الحالي."
 
-#: blueprints/customer/routes.py:870
+#: blueprints/customer/routes.py:878
 msgid "No rider is available in your area right now. Try again in a few minutes."
 msgstr "مفيش طيار فاضي في منطقتك دلوقتي. جرّب تاني كمان كام دقيقة."
 
@@ -2945,12 +3356,58 @@ msgid "Approve businesses, look after zones and customers, and issue vouchers."
 msgstr "وافق على المحلات، وتابع المناطق والعملاء، واعمل كوبونات."
 
 #: templates/_auth_art.html:9
-msgid "Welcome to MAGYM."
-msgstr "أهلاً بيك في MAGYM."
+msgid "Welcome to Mishwar."
+msgstr "أهلاً بيك في مشوار."
 
 #: templates/_auth_art.html:12
 msgid "Back to start"
 msgstr "ارجع للبداية"
+
+#: templates/_live.html:7
+msgid "Track it"
+msgstr "تابعه"
+
+#: templates/_live.html:8
+msgid "Rate it"
+msgstr "قيّمه"
+
+#: templates/_live.html:9
+msgid "Show the change"
+msgstr "وريني الجديد"
+
+#: templates/_palette.html:5 templates/_palette.html:13 templates/base.html:135
+#: templates/base.html:147 templates/base.html:151
+msgid "Search pages and actions"
+msgstr "دوّر في الصفحات والأوامر"
+
+#: templates/_palette.html:10
+msgid "Where to? Type a page or an action…"
+msgstr "رايح فين؟ اكتب اسم صفحة أو أمر…"
+
+#: templates/_palette.html:14 templates/base.html:315
+#: templates/customer/order_detail.html:212
+msgid "Close"
+msgstr "اقفل"
+
+#: templates/_palette.html:14
+msgid "Esc"
+msgstr "Esc"
+
+#: templates/_palette.html:16
+msgid "Results"
+msgstr "النتايج"
+
+#: templates/_palette.html:18
+msgid "to move"
+msgstr "للتنقّل"
+
+#: templates/_palette.html:19
+msgid "to open"
+msgstr "للفتح"
+
+#: templates/_palette.html:20
+msgid "to close"
+msgstr "للقفل"
 
 #: templates/_ui.html:9
 msgid "Back to dashboard"
@@ -2979,159 +3436,135 @@ msgstr "لحد"
 msgid "Show"
 msgstr "اعرض"
 
-#: templates/base.html:89
+#: templates/base.html:94
 msgid "Main"
 msgstr "القايمة الرئيسية"
 
-#: templates/base.html:95
-msgid "MAGYM Logistics home"
-msgstr "الصفحة الرئيسية لـ MAGYM"
+#: templates/base.html:100
+msgid "Mishwar home"
+msgstr "الصفحة الرئيسية لمشوار"
 
-#: templates/base.html:106
+#: templates/base.html:111
 msgid "Logistics, Cairo"
 msgstr "توصيل، القاهرة"
 
-#: templates/base.html:116 templates/base.html:127
+#: templates/base.html:121 templates/base.html:132
 #, python-format
 msgid "Signed in as %(name)s"
 msgstr "داخل باسم %(name)s"
 
-#: templates/base.html:126
+#: templates/base.html:131
 msgid "Account"
 msgstr "الحساب"
 
-#: templates/base.html:130 templates/change_password.html:33
-msgid "Change password"
-msgstr "غيّر كلمة السر"
+#: templates/base.html:149 templates/customer/browse.html:39
+msgid "Search"
+msgstr "دوّر"
 
-#: templates/base.html:140
-msgid "Switch to English"
-msgstr "حوّل للإنجليزي"
-
-#: templates/base.html:140
-msgid "Switch to Egyptian Arabic"
-msgstr "حوّل للعربي المصري"
-
-#: templates/base.html:148 templates/base.html:151 templates/base.html:152
-#: templates/base.html:154 templates/base.html:155
+#: templates/base.html:166 templates/base.html:169 templates/base.html:170
+#: templates/base.html:172 templates/base.html:173
 msgid "Choose theme"
 msgstr "اختار الألوان"
 
-#: templates/base.html:156
+#: templates/base.html:174
 msgid "Cream & pistachio"
 msgstr "كريمي وفستقي"
 
-#: templates/base.html:156
+#: templates/base.html:174
 msgid "Warm cream, pistachio and burgundy"
 msgstr "كريمي دافي وفستقي ونبيتي"
 
-#: templates/base.html:156
+#: templates/base.html:174
 msgid "Navy & saffron"
 msgstr "كحلي وزعفراني"
 
-#: templates/base.html:156
+#: templates/base.html:174
 msgid "Deep navy, saffron and white"
 msgstr "كحلي غامق وزعفراني وأبيض"
 
-#: templates/base.html:166
-msgid "Switch between day and night mode"
-msgstr "بدّل بين الوضع النهاري والليلي"
-
-#: templates/base.html:168
+#: templates/base.html:186
 msgid "Switch to day mode"
 msgstr "حوّل للوضع النهاري"
 
-#: templates/base.html:168
+#: templates/base.html:186
 msgid "Switch to night mode"
 msgstr "حوّل للوضع الليلي"
 
-#: templates/base.html:175
-msgid "Log out"
-msgstr "سجّل خروج"
-
-#: templates/base.html:181
+#: templates/base.html:199
 msgid "Order from shops in your zone"
 msgstr "اطلب من المحلات اللي في منطقتك"
 
-#: templates/base.html:182 templates/landing.html:369
+#: templates/base.html:200 templates/landing.html:369
 msgid "Shop partner"
 msgstr "صاحب محل"
 
-#: templates/base.html:182
+#: templates/base.html:200
 msgid "Manage your business"
 msgstr "إدارة محلك"
 
-#: templates/base.html:183
+#: templates/base.html:201
 msgid "Deliver and earn"
 msgstr "وصّل واكسب"
 
-#: templates/base.html:190 templates/landing.html:379
+#: templates/base.html:208 templates/landing.html:379
 msgid "Sign in"
 msgstr "سجّل دخول"
 
-#: templates/base.html:192
+#: templates/base.html:210
 msgid "Sign in as"
 msgstr "سجّل دخول كـ"
 
-#: templates/base.html:196 templates/base.html:211
-msgid "Staff (admin)"
-msgstr "فريق المنصة (أدمن)"
-
-#: templates/base.html:196
+#: templates/base.html:214
 msgid "Run the platform"
 msgstr "إدارة المنصة"
 
-#: templates/base.html:197 templates/base.html:205
+#: templates/base.html:215 templates/base.html:223
 msgid "Last used"
 msgstr "آخر مرة"
 
-#: templates/base.html:214
+#: templates/base.html:232
 msgid "New here?"
 msgstr "أول مرة هنا؟"
 
-#: templates/base.html:214
-msgid "Create an account"
-msgstr "اعمل حساب"
-
-#: templates/base.html:239 templates/base.html:252
+#: templates/base.html:257 templates/base.html:270
 msgid "Done"
 msgstr "تمام"
 
-#: templates/base.html:239 templates/base.html:252
+#: templates/base.html:257 templates/base.html:270
 msgid "That didn’t go through"
 msgstr "ماتمّتش"
 
-#: templates/base.html:239 templates/base.html:252
+#: templates/base.html:257 templates/base.html:270
 msgid "Good to know"
 msgstr "على فكرة"
 
-#: templates/base.html:242 templates/base.html:260
+#: templates/base.html:260 templates/base.html:278
 msgid "Dismiss message"
 msgstr "اقفل الرسالة"
 
-#: templates/base.html:277
+#: templates/base.html:295
 msgid "Local delivery management system."
 msgstr "نظام لإدارة التوصيل المحلي."
 
-#: templates/base.html:289
+#: templates/base.html:299
+msgid "© 2026 Mishwar, by Magym."
+msgstr "مشوار، من ⁦Magym⁩ ⁦© 2026⁩"
+
+#: templates/base.html:308
 msgid "Are you sure?"
 msgstr "متأكد؟"
 
-#: templates/base.html:292
+#: templates/base.html:311
 msgid "Go back"
 msgstr "لأ، ارجع"
 
-#: templates/base.html:293
+#: templates/base.html:312
 msgid "Yes, continue"
 msgstr "أيوه، كمّل"
 
-#: templates/base.html:296 templates/customer/order_detail.html:207
-msgid "Close"
-msgstr "اقفل"
-
 #: templates/change_password.html:8
-msgid "Change password | MAGYM Logistics"
-msgstr "غيّر كلمة السر | MAGYM"
+msgid "Change password | Mishwar"
+msgstr "غيّر كلمة السر | مشوار"
 
 #: templates/change_password.html:14 templates/login.html:31
 #: templates/register.html:57
@@ -3164,12 +3597,12 @@ msgid "Save the new password"
 msgstr "احفظ كلمة السر الجديدة"
 
 #: templates/error.html:9
-msgid "Page not found | MAGYM Logistics"
-msgstr "الصفحة مش موجودة | MAGYM"
+msgid "Page not found | Mishwar"
+msgstr "الصفحة مش موجودة | مشوار"
 
 #: templates/error.html:9
-msgid "Something went wrong | MAGYM Logistics"
-msgstr "حصلت مشكلة | MAGYM"
+msgid "Something went wrong | Mishwar"
+msgstr "حصلت مشكلة | مشوار"
 
 #: templates/error.html:19
 msgid "This page took a wrong turn"
@@ -3213,8 +3646,8 @@ msgid "Back to the last page"
 msgstr "ارجع للصفحة اللي فاتت"
 
 #: templates/landing.html:5
-msgid "MAGYM Logistics — Many shops, One basket"
-msgstr "MAGYM — محلات كتير، سلة واحدة"
+msgid "Mishwar — Many shops, One basket"
+msgstr "مشوار — محلات كتير، سلة واحدة"
 
 #: templates/landing.html:20
 msgid "Order from several shops in one checkout"
@@ -3255,10 +3688,6 @@ msgstr "كل محل في طلبك ليه طيار لوحده، فتقدر تتا
 msgid "See how it works"
 msgstr "شوف بيشتغل إزاي"
 
-#: templates/landing.html:47 templates/landing.html:260
-msgid "Where we deliver"
-msgstr "بنوصّل فين"
-
 #: templates/landing.html:52
 #, python-format
 msgid "Delivering in %(num)s Cairo zone: %(zones)s."
@@ -3289,15 +3718,6 @@ msgstr "هيوصل في"
 #: templates/landing.html:118
 msgid "On this page"
 msgstr "في الصفحة دي"
-
-#: templates/landing.html:119
-msgid "How it works"
-msgstr "بيشتغل إزاي"
-
-#: templates/admin/home.html:196 templates/admin/zones.html:10
-#: templates/landing.html:121
-msgid "Zones"
-msgstr "المناطق"
 
 #: templates/landing.html:122
 msgid "Shops and riders"
@@ -3358,8 +3778,8 @@ msgid "A real basket in %(zone_name)s"
 msgstr "سلة حقيقية في %(zone_name)s"
 
 #: templates/landing.html:156
-msgid "Built from today's menus on MAGYM."
-msgstr "معمولة من منيوهات النهارده على MAGYM."
+msgid "Built from today's menus on Mishwar."
+msgstr "معمولة من منيوهات النهارده على مشوار."
 
 #: templates/landing.html:158
 #, python-format
@@ -3370,7 +3790,7 @@ msgstr "%(zone_name)s · توصيل %(value)s ج.م لكل محل"
 msgid "Your basket"
 msgstr "سلتك"
 
-#: templates/customer/checkout.html:124 templates/landing.html:177
+#: templates/customer/checkout.html:127 templates/landing.html:177
 msgid "Items"
 msgstr "المنتجات"
 
@@ -3501,9 +3921,9 @@ msgstr "عندك محل؟ عايز تشتغل طيار؟"
 
 #: templates/landing.html:289
 msgid ""
-"MAGYM connects three sides of every delivery. Here's what it looks like "
-"from the other two."
-msgstr "MAGYM بيربط تلات أطراف في كل توصيلة. ده شكلها من ناحية الطرفين التانيين."
+"Mishwar connects three sides of every delivery. Here's what it looks like"
+" from the other two."
+msgstr "مشوار بيربط تلات أطراف في كل توصيلة. ده شكلها من ناحية الطرفين التانيين."
 
 #: templates/landing.html:294
 msgid "For restaurants and pharmacies"
@@ -3594,10 +4014,10 @@ msgstr "أدفع إزاي؟"
 
 #: templates/landing.html:330
 msgid ""
-"Cash on delivery, a saved card or your MAGYM wallet. Vouchers take money "
-"off at checkout."
+"Cash on delivery, a saved card or your Mishwar wallet. Vouchers take "
+"money off at checkout."
 msgstr ""
-"كاش عند الاستلام، أو كارت محفوظ، أو محفظة MAGYM. والكوبونات بتنزّل من "
+"كاش عند الاستلام، أو كارت محفوظ، أو محفظة مشوار. والكوبونات بتنزّل من "
 "الحساب وإنت بتدفع."
 
 #: templates/landing.html:331
@@ -3686,8 +4106,8 @@ msgstr "دخول الأدمن"
 
 #: templates/login.html:3
 #, python-format
-msgid "Log in — %(role_label)s | MAGYM Logistics"
-msgstr "تسجيل الدخول — %(role_label)s | MAGYM"
+msgid "Log in — %(role_label)s | Mishwar"
+msgstr "تسجيل الدخول — %(role_label)s | مشوار"
 
 #: templates/login.html:12
 msgid "Choose a portal"
@@ -3716,8 +4136,8 @@ msgid "Log in"
 msgstr "ادخل"
 
 #: templates/login.html:42
-msgid "New to MAGYM?"
-msgstr "أول مرة في MAGYM؟"
+msgid "New to Mishwar?"
+msgstr "أول مرة في مشوار؟"
 
 #: templates/login.html:43
 #, python-format
@@ -3730,8 +4150,8 @@ msgstr "حسابات الأدمن بيعملها السوبر أدمن."
 
 #: templates/register.html:3
 #, python-format
-msgid "Create a %(role_label)s account | MAGYM Logistics"
-msgstr "اعمل حساب %(role_label)s | MAGYM"
+msgid "Create a %(role_label)s account | Mishwar"
+msgstr "اعمل حساب %(role_label)s | مشوار"
 
 #: templates/partner/business.html:128 templates/partner/business.html:177
 #: templates/partner/business.html:216 templates/partner/business.html:220
@@ -3818,12 +4238,8 @@ msgid "Log in instead"
 msgstr "سجّل دخول"
 
 #: templates/admin/admin_management.html:5
-msgid "Admin Management | MAGYM Logistics"
-msgstr "إدارة الأدمنز | MAGYM"
-
-#: templates/admin/admin_management.html:10 templates/admin/home.html:165
-msgid "Admin management"
-msgstr "إدارة الأدمنز"
+msgid "Admin Management | Mishwar"
+msgstr "إدارة الأدمنز | مشوار"
 
 #: templates/admin/admin_management.html:10
 msgid "Create administrators and manage Zone Admin assignments."
@@ -3939,12 +4355,8 @@ msgid "No zone"
 msgstr "من غير منطقة"
 
 #: templates/admin/business_approvals.html:5
-msgid "Business Approvals | MAGYM Logistics"
-msgstr "موافقات المحلات | MAGYM"
-
-#: templates/admin/business_approvals.html:10 templates/admin/home.html:149
-msgid "Business approvals"
-msgstr "موافقات المحلات"
+msgid "Business Approvals | Mishwar"
+msgstr "موافقات المحلات | مشوار"
 
 #: templates/admin/business_approvals.html:10
 msgid ""
@@ -4030,12 +4442,8 @@ msgid "New business applications will appear here."
 msgstr "طلبات المحلات الجديدة هتظهر هنا."
 
 #: templates/admin/business_management.html:5
-msgid "Business Management | MAGYM Logistics"
-msgstr "إدارة المحلات | MAGYM"
-
-#: templates/admin/business_management.html:10 templates/admin/home.html:157
-msgid "Business management"
-msgstr "إدارة المحلات"
+msgid "Business Management | Mishwar"
+msgstr "إدارة المحلات | مشوار"
 
 #: templates/admin/business_management.html:10 templates/admin/home.html:158
 msgid "Browse registered businesses and manage their account status."
@@ -4065,10 +4473,6 @@ msgstr "فلتر بالحالة"
 #: templates/partner/products.html:74
 msgid "All"
 msgstr "الكل"
-
-#: templates/admin/business_management.html:45
-msgid "Actions"
-msgstr "الإجراءات"
 
 #: templates/admin/business_management.html:78
 #, python-format
@@ -4142,12 +4546,8 @@ msgid "No business matches this filter."
 msgstr "مفيش محل مطابق للفلتر ده."
 
 #: templates/admin/customer_blacklist.html:5
-msgid "Customer Blacklist | MAGYM Logistics"
-msgstr "العملاء المحظورين | MAGYM"
-
-#: templates/admin/customer_blacklist.html:10 templates/admin/home.html:180
-msgid "Customer blacklist"
-msgstr "العملاء المحظورين"
+msgid "Customer Blacklist | Mishwar"
+msgstr "العملاء المحظورين | مشوار"
 
 #: templates/admin/customer_blacklist.html:10 templates/admin/home.html:181
 msgid "Manage blacklisted customers and restore their accounts."
@@ -4271,12 +4671,8 @@ msgid "All customer accounts are currently active."
 msgstr "كل حسابات العملاء نشطة دلوقتي."
 
 #: templates/admin/daily_revenue.html:5
-msgid "Revenue of a Day | MAGYM Logistics"
-msgstr "إيرادات يوم | MAGYM"
-
-#: templates/admin/daily_revenue.html:11 templates/admin/home.html:210
-msgid "Revenue of a day"
-msgstr "إيرادات يوم"
+msgid "Revenue of a Day | Mishwar"
+msgstr "إيرادات يوم | مشوار"
 
 #: templates/admin/daily_revenue.html:11
 msgid ""
@@ -4308,7 +4704,7 @@ msgstr "اليوم اللي بعده"
 msgid "Gross sales"
 msgstr "إجمالي المبيعات"
 
-#: templates/admin/daily_revenue.html:43
+#: templates/admin/daily_revenue.html:43 templates/customer/checkout.html:128
 #: templates/customer/checkout_preview.html:63
 msgid "Delivery fees"
 msgstr "رسوم التوصيل"
@@ -4425,8 +4821,8 @@ msgid "Pick another day to see its revenue."
 msgstr "اختار يوم تاني عشان تشوف إيراداته."
 
 #: templates/admin/home.html:3
-msgid "Admin Dashboard | MAGYM Logistics"
-msgstr "لوحة تحكم الأدمن | MAGYM"
+msgid "Admin Dashboard | Mishwar"
+msgstr "لوحة تحكم الأدمن | مشوار"
 
 #: templates/admin/home.html:19 templates/customer/home.html:21
 msgid "Welcome back"
@@ -4520,6 +4916,7 @@ msgid "Order total"
 msgstr "إجمالي الطلب"
 
 #: templates/admin/home.html:102 templates/customer/_checkout_steps.html:3
+#: templates/customer/receipt.html:58
 msgid "Payment"
 msgstr "الدفع"
 
@@ -4571,10 +4968,6 @@ msgstr "اعمل أدمنز وحدد مناطق أدمنز المناطق."
 msgid "Manage admins"
 msgstr "ظبّط الأدمنز"
 
-#: templates/admin/home.html:173 templates/admin/voucher_management.html:10
-msgid "Voucher management"
-msgstr "إدارة الكوبونات"
-
 #: templates/admin/home.html:174 templates/admin/voucher_management.html:10
 msgid "Issue customer vouchers and view currently active vouchers."
 msgstr "اعمل كوبونات للعملاء وشوف الكوبونات الشغالة."
@@ -4586,10 +4979,6 @@ msgstr "ظبّط الكوبونات"
 #: templates/admin/home.html:182
 msgid "Manage blacklist"
 msgstr "ظبّط قايمة الحظر"
-
-#: templates/admin/home.html:189
-msgid "Zones and insights"
-msgstr "المناطق والإحصائيات"
 
 #: templates/admin/home.html:190
 msgid "Manage zones and see how the platform is performing."
@@ -4607,10 +4996,6 @@ msgstr "، واعمل مناطق وغيّر الرسوم"
 msgid "View zones"
 msgstr "شوف المناطق"
 
-#: templates/admin/home.html:203 templates/admin/zone_comparison.html:11
-msgid "Zone comparison"
-msgstr "مقارنة المناطق"
-
 #: templates/admin/home.html:204
 msgid "Find the strongest zone and the one that needs help."
 msgstr "اعرف أقوى منطقة واللي محتاجة مساعدة."
@@ -4627,10 +5012,6 @@ msgstr "شوف فلوس اليوم جت منين والمنصة كسبت قد إ
 msgid "View revenue"
 msgstr "شوف الإيرادات"
 
-#: templates/admin/home.html:217 templates/admin/riders.html:11
-msgid "Riders"
-msgstr "الطيارين"
-
 #: templates/admin/home.html:218
 msgid "The best riders of a period and the ones falling behind."
 msgstr "أحسن طيارين في فترة واللي متأخرين."
@@ -4638,10 +5019,6 @@ msgstr "أحسن طيارين في فترة واللي متأخرين."
 #: templates/admin/home.html:219
 msgid "View riders"
 msgstr "شوف الطيارين"
-
-#: templates/admin/home.html:224 templates/admin/market.html:11
-msgid "Market"
-msgstr "السوق"
 
 #: templates/admin/home.html:225
 msgid "What sells most, and which businesses customers love or avoid."
@@ -4652,8 +5029,8 @@ msgid "View market"
 msgstr "شوف السوق"
 
 #: templates/admin/market.html:5
-msgid "Market | MAGYM Logistics"
-msgstr "السوق | MAGYM"
+msgid "Market | Mishwar"
+msgstr "السوق | مشوار"
 
 #: templates/admin/market.html:11
 msgid ""
@@ -4770,8 +5147,8 @@ msgid "Ratings appear after customers leave feedback."
 msgstr "التقييمات بتظهر بعد ما العملاء يكتبوا رأيهم."
 
 #: templates/admin/riders.html:5
-msgid "Riders | MAGYM Logistics"
-msgstr "الطيارين | MAGYM"
+msgid "Riders | Mishwar"
+msgstr "الطيارين | مشوار"
 
 #: templates/admin/riders.html:11
 msgid "Who are the best riders of a period, and who is falling behind?"
@@ -4894,8 +5271,8 @@ msgid "No rider matches this filter."
 msgstr "مفيش طيار مطابق للفلتر ده."
 
 #: templates/admin/voucher_management.html:5
-msgid "Voucher Management | MAGYM Logistics"
-msgstr "إدارة الكوبونات | MAGYM"
+msgid "Voucher Management | Mishwar"
+msgstr "إدارة الكوبونات | مشوار"
 
 #: templates/admin/voucher_management.html:16
 msgid "Issue new voucher"
@@ -4957,8 +5334,8 @@ msgid "Preview"
 msgstr "معاينة"
 
 #: templates/admin/voucher_management.html:77
-msgid "MAGYM voucher"
-msgstr "كوبون MAGYM"
+msgid "Mishwar voucher"
+msgstr "كوبون مشوار"
 
 #: templates/admin/voucher_management.html:82
 msgid "Valid until"
@@ -5017,8 +5394,8 @@ msgid "Enter a fixed discount amount greater than zero."
 msgstr "اكتب مبلغ خصم ثابت أكبر من صفر."
 
 #: templates/admin/zone_comparison.html:5
-msgid "Zone Comparison | MAGYM Logistics"
-msgstr "مقارنة المناطق | MAGYM"
+msgid "Zone Comparison | Mishwar"
+msgstr "مقارنة المناطق | مشوار"
 
 #: templates/admin/zone_comparison.html:11
 msgid "Which zone is strongest and which needs help?"
@@ -5167,8 +5544,8 @@ msgid "Create a zone from the Zones page first."
 msgstr "اعمل منطقة من صفحة المناطق الأول."
 
 #: templates/admin/zones.html:5
-msgid "Zones | MAGYM Logistics"
-msgstr "المناطق | MAGYM"
+msgid "Zones | Mishwar"
+msgstr "المناطق | مشوار"
 
 #: templates/admin/zones.html:10
 msgid "All delivery zones and the fee customers pay for delivery in each one."
@@ -5212,7 +5589,7 @@ msgstr "غيّر الرسوم ودوس حفظ. التغيير بيطبّق عل�
 msgid "Only a Super Admin can create zones or change their fees."
 msgstr "السوبر أدمن بس اللي يقدر يعمل مناطق أو يغيّر رسومها."
 
-#: templates/admin/zones.html:47
+#: templates/admin/zones.html:47 templates/customer/receipt.html:85
 msgid "Delivery fee"
 msgstr "رسوم التوصيل"
 
@@ -5236,10 +5613,6 @@ msgstr "لسه مفيش مناطق"
 #: templates/admin/zones.html:73
 msgid "Zones you create will appear here."
 msgstr "المناطق اللي هتعملها هتظهر هنا."
-
-#: templates/customer/_checkout_steps.html:3 templates/customer/_nav.html:9
-msgid "Cart"
-msgstr "السلة"
 
 #: templates/customer/_checkout_steps.html:3
 msgid "Review & confirm"
@@ -5374,39 +5747,17 @@ msgstr "اتوصّل %(delivered_at)s"
 msgid ", took %(time)s"
 msgstr "، خد %(time)s"
 
-#: templates/customer/_nav.html:5 templates/partner/_nav.html:4
-#: templates/rider/_nav.html:4
-msgid "Home"
-msgstr "الرئيسية"
-
 #: templates/customer/_nav.html:6 templates/customer/browse.html:56
 #: templates/customer/business.html:15
 msgid "Browse"
 msgstr "اتفرّج"
 
-#: templates/customer/_nav.html:7 templates/customer/favorites.html:14
-msgid "Favorites"
-msgstr "المفضّلة"
-
-#: templates/customer/_nav.html:8 templates/customer/home.html:156
-#: templates/customer/order_detail.html:13 templates/customer/orders.html:77
-msgid "My orders"
-msgstr "طلباتي"
-
-#: templates/customer/_nav.html:10
-msgid "Addresses"
-msgstr "عناويني"
-
-#: templates/customer/_nav.html:11
-msgid "Cards"
-msgstr "كروتي"
-
 #: templates/customer/address_edit.html:3
-msgid "Edit address | MAGYM Logistics"
-msgstr "تعديل العنوان | MAGYM"
+msgid "Edit address | Mishwar"
+msgstr "تعديل العنوان | مشوار"
 
 #: templates/customer/address_edit.html:10 templates/customer/business.html:13
-#: templates/customer/order_detail.html:11
+#: templates/customer/order_detail.html:11 templates/customer/receipt.html:22
 msgid "Breadcrumb"
 msgstr "مسار الصفحة"
 
@@ -5432,11 +5783,6 @@ msgstr "العنوان الحالي"
 msgid "Description"
 msgstr "الوصف"
 
-#: templates/customer/address_edit.html:37 templates/customer/addresses.html:73
-#, python-format
-msgid "%(zone_name)s, delivery %(delivery_fee)s"
-msgstr "%(zone_name)s، التوصيل %(delivery_fee)s"
-
 #: templates/customer/address_edit.html:40
 msgid "Changing the zone changes which businesses can deliver to this address."
 msgstr "تغيير المنطقة بيغيّر المحلات اللي تقدر توصّل للعنوان ده."
@@ -5450,8 +5796,8 @@ msgid "Cancel"
 msgstr "إلغاء"
 
 #: templates/customer/addresses.html:3
-msgid "My addresses | MAGYM Logistics"
-msgstr "عناويني | MAGYM"
+msgid "My addresses | Mishwar"
+msgstr "عناويني | مشوار"
 
 #: templates/customer/addresses.html:12
 msgid "We deliver to your"
@@ -5525,8 +5871,8 @@ msgid "Add address"
 msgstr "ضيف العنوان"
 
 #: templates/customer/browse.html:5
-msgid "Browse | MAGYM Logistics"
-msgstr "اتفرّج | MAGYM"
+msgid "Browse | Mishwar"
+msgstr "اتفرّج | مشوار"
 
 #: templates/customer/browse.html:16
 msgid "Find a business"
@@ -5560,10 +5906,6 @@ msgstr "دوّر باسم المحل"
 #: templates/customer/browse.html:37
 msgid "Pizza, pharmacy, koshary…"
 msgstr "بيتزا، صيدلية، كشري…"
-
-#: templates/customer/browse.html:39
-msgid "Search"
-msgstr "دوّر"
 
 #: templates/customer/browse.html:41
 msgid ""
@@ -5687,8 +6029,8 @@ msgstr "أقسام مشهورة"
 
 #: templates/customer/business.html:5
 #, python-format
-msgid "%(business_name)s | MAGYM Logistics"
-msgstr "%(business_name)s | MAGYM"
+msgid "%(business_name)s | Mishwar"
+msgstr "%(business_name)s | مشوار"
 
 #: templates/customer/business.html:29 templates/partner/business.html:78
 msgid "Website"
@@ -5830,8 +6172,8 @@ msgid "No products are available from %(business_name)s right now."
 msgstr "مفيش منتجات متاحة من %(business_name)s دلوقتي."
 
 #: templates/customer/cards.html:3
-msgid "My cards | MAGYM Logistics"
-msgstr "كروتي | MAGYM"
+msgid "My cards | Mishwar"
+msgstr "كروتي | مشوار"
 
 #: templates/customer/cards.html:11 templates/customer/home.html:190
 msgid "My cards"
@@ -5898,8 +6240,8 @@ msgid "Save card"
 msgstr "احفظ الكارت"
 
 #: templates/customer/cart.html:5
-msgid "My cart | MAGYM Logistics"
-msgstr "سلتي | MAGYM"
+msgid "My cart | Mishwar"
+msgstr "سلتي | مشوار"
 
 #: templates/customer/cart.html:15 templates/customer/home.html:172
 msgid "My cart"
@@ -6003,8 +6345,8 @@ msgid "Go to checkout"
 msgstr "كمّل للدفع"
 
 #: templates/customer/checkout.html:3
-msgid "Checkout | MAGYM Logistics"
-msgstr "الدفع | MAGYM"
+msgid "Checkout | Mishwar"
+msgstr "الدفع | مشوار"
 
 #: templates/customer/checkout.html:13
 msgid "Checkout"
@@ -6012,11 +6354,9 @@ msgstr "الدفع"
 
 #: templates/customer/checkout.html:14
 msgid ""
-"Choose how to pay and whether to use a voucher. You'll see the exact "
-"total on the next step."
-msgstr ""
-"اختار هتدفع إزاي وهتستخدم كوبون ولا لأ. هتشوف الإجمالي بالظبط في الخطوة "
-"الجاية."
+"Choose how to pay and whether to use a voucher. Your total changes as "
+"soon as you pick one."
+msgstr "اختار هتدفع إزاي ولو هتستخدم كوبون. الإجمالي بيتغيّر أول ما تختار."
 
 #: templates/customer/checkout.html:21
 msgid "Your order will be refused until you fix these:"
@@ -6076,28 +6416,34 @@ msgstr "من غير كوبون"
 msgid "Keep it for another order."
 msgstr "خليه لطلب تاني."
 
-#: templates/customer/checkout.html:107
-msgid ""
-"The discount applies to your items, not the delivery fees. You'll see "
-"exactly how much it saves on the next step."
-msgstr ""
-"الخصم بيتطبّق على المنتجات، مش على رسوم التوصيل. هتشوف هيوفّرلك قد إيه "
-"بالظبط في الخطوة الجاية."
+#: templates/customer/checkout.html:101 templates/customer/checkout.html:131
+#: templates/customer/checkout_preview.html:69
+#, python-format
+msgid "Voucher %(promo_code)s"
+msgstr "كوبون %(promo_code)s"
 
-#: templates/customer/checkout.html:109
+#: templates/customer/checkout.html:108
+msgid ""
+"The discount applies to your items, not the delivery fees. Pick the "
+"voucher again to take it off."
+msgstr ""
+"الخصم على المنتجات بس، مش على رسوم التوصيل. دوس على الكوبون تاني عشان "
+"تشيله."
+
+#: templates/customer/checkout.html:110
 msgid "You have no vouchers you can use right now."
 msgstr "معندكش كوبونات تنفع دلوقتي."
 
-#: templates/customer/checkout.html:116
+#: templates/customer/checkout.html:117
 msgid "Your order"
 msgstr "طلبك"
 
-#: templates/customer/checkout.html:117
+#: templates/customer/checkout.html:118
 #, python-format
 msgid "To %(active_address)s (%(active_zone)s)"
 msgstr "لـ %(active_address)s (%(active_zone)s)"
 
-#: templates/customer/checkout.html:120
+#: templates/customer/checkout.html:121
 #, python-format
 msgid "(%(num)s product)"
 msgid_plural "(%(num)s products)"
@@ -6108,17 +6454,22 @@ msgstr[3] "(%(num)s منتجات)"
 msgstr[4] "(%(num)s منتج)"
 msgstr[5] "(%(num)s منتج)"
 
-#: templates/customer/checkout.html:126
+#: templates/customer/checkout.html:136
+#: templates/customer/checkout_preview.html:79
+msgid "Total to pay"
+msgstr "الإجمالي اللي هتدفعه"
+
+#: templates/customer/checkout.html:143
 msgid "Review the total"
 msgstr "راجع الإجمالي"
 
-#: templates/customer/checkout.html:127
+#: templates/customer/checkout.html:144
 msgid "Back to cart"
 msgstr "ارجع للسلة"
 
 #: templates/customer/checkout_preview.html:3
-msgid "Review your order | MAGYM Logistics"
-msgstr "راجع طلبك | MAGYM"
+msgid "Review your order | Mishwar"
+msgstr "راجع طلبك | مشوار"
 
 #: templates/customer/checkout_preview.html:14
 msgid "What you will pay, and why"
@@ -6172,11 +6523,6 @@ msgstr[3] "%(num)s محلات × %(zone_fee)s، كل محل بيوصّل لوح�
 msgstr[4] "%(num)s محل × %(zone_fee)s، كل محل بيوصّل لوحده"
 msgstr[5] "%(num)s محل × %(zone_fee)s، كل محل بيوصّل لوحده"
 
-#: templates/customer/checkout_preview.html:69
-#, python-format
-msgid "Voucher %(promo_code)s"
-msgstr "كوبون %(promo_code)s"
-
 #: templates/customer/checkout_preview.html:71
 #, python-format
 msgid "%(value)s%% of the items subtotal"
@@ -6190,10 +6536,6 @@ msgstr "%(amount)s خصم على المنتجات"
 #: templates/customer/checkout_preview.html:71
 msgid "(capped at the items subtotal)"
 msgstr "(بحد أقصى إجمالي المنتجات)"
-
-#: templates/customer/checkout_preview.html:79
-msgid "Total to pay"
-msgstr "الإجمالي اللي هتدفعه"
 
 #: templates/customer/checkout_preview.html:89
 msgid "Paying with"
@@ -6234,8 +6576,8 @@ msgid "Place order"
 msgstr "اطلب"
 
 #: templates/customer/favorites.html:5
-msgid "Favorites | MAGYM Logistics"
-msgstr "المفضّلة | MAGYM"
+msgid "Favorites | Mishwar"
+msgstr "المفضّلة | مشوار"
 
 #: templates/customer/favorites.html:15
 msgid ""
@@ -6297,8 +6639,8 @@ msgid "No favorite businesses yet. Tap the heart on a business to save it."
 msgstr "لسه مفيش محلات مفضّلة. دوس على القلب في أي محل عشان تحفظه."
 
 #: templates/customer/home.html:6
-msgid "Customer Home | MAGYM Logistics"
-msgstr "الرئيسية | MAGYM"
+msgid "Customer Home | Mishwar"
+msgstr "الرئيسية | مشوار"
 
 #: templates/customer/home.html:25
 msgid "Find something you like, follow your orders and tell us how they went."
@@ -6447,8 +6789,8 @@ msgstr "ظبّط الكروت"
 
 #: templates/customer/order_detail.html:4
 #, python-format
-msgid "Order #%(order_id)s | MAGYM Logistics"
-msgstr "الطلب رقم %(order_id)s | MAGYM"
+msgid "Order #%(order_id)s | Mishwar"
+msgstr "الطلب رقم %(order_id)s | مشوار"
 
 #: templates/customer/order_detail.html:23
 #, python-format
@@ -6459,90 +6801,97 @@ msgstr "اتطلب %(order_date)s، واتوصّل في %(zone_name)s"
 msgid "Cancel order"
 msgstr "الغي الطلب"
 
-#: templates/customer/order_detail.html:29
+#: templates/customer/order_detail.html:30
+#: templates/customer/order_detail.html:32 templates/customer/orders.html:65
+#: templates/customer/orders.html:67 templates/customer/receipt.html:26
+#: templates/customer/receipt.html:49
+msgid "Receipt"
+msgstr "الإيصال"
+
+#: templates/customer/order_detail.html:34
 msgid "Reorder"
 msgstr "اطلب تاني"
 
-#: templates/customer/order_detail.html:39
+#: templates/customer/order_detail.html:44
 msgid "Total paid"
 msgstr "إجمالي المدفوع"
 
-#: templates/customer/order_detail.html:41
+#: templates/customer/order_detail.html:46
 #, python-format
 msgid ", voucher saved %(discount_amount)s"
 msgstr "، والكوبون وفّر %(discount_amount)s"
 
-#: templates/customer/order_detail.html:47
+#: templates/customer/order_detail.html:52
 msgid "Refunded"
 msgstr "رجع"
 
-#: templates/customer/order_detail.html:49
+#: templates/customer/order_detail.html:54
 msgid "to your wallet"
 msgstr "لمحفظتك"
 
-#: templates/customer/order_detail.html:49
+#: templates/customer/order_detail.html:54
 msgid "not collected (cash)"
 msgstr "متحصّلش (كاش)"
 
-#: templates/customer/order_detail.html:55
+#: templates/customer/order_detail.html:60
 msgid "Estimated arrival"
 msgstr "الوصول المتوقع"
 
-#: templates/customer/order_detail.html:55
+#: templates/customer/order_detail.html:60
 msgid "Parts"
 msgstr "الأجزاء"
 
-#: templates/customer/order_detail.html:58
+#: templates/customer/order_detail.html:63
 #, python-format
 msgid "%(late)s late"
 msgstr "متأخر %(late)s"
 
-#: templates/customer/order_detail.html:61
+#: templates/customer/order_detail.html:66
 #, python-format
 msgid "in about %(eta_minutes)s min"
 msgstr "في حوالي %(eta_minutes)s دقيقة"
 
-#: templates/customer/order_detail.html:61
+#: templates/customer/order_detail.html:66
 msgid "any minute now"
 msgstr "في أي لحظة"
 
-#: templates/customer/order_detail.html:64
+#: templates/customer/order_detail.html:69
 msgid "one per business"
 msgstr "واحد لكل محل"
 
-#: templates/customer/order_detail.html:72
+#: templates/customer/order_detail.html:77
 msgid "Where each part is now"
 msgstr "كل جزء فين دلوقتي"
 
-#: templates/customer/order_detail.html:84
+#: templates/customer/order_detail.html:89
 #, python-format
 msgid "Items %(total_price)s + delivery %(delivery_fee)s"
 msgstr "منتجات %(total_price)s + توصيل %(delivery_fee)s"
 
-#: templates/customer/order_detail.html:85
+#: templates/customer/order_detail.html:90
 msgid ", rider"
 msgstr "، الطيار"
 
-#: templates/customer/order_detail.html:98
+#: templates/customer/order_detail.html:103
 #, python-format
 msgid "Review %(business_name)s"
 msgstr "قيّم %(business_name)s"
 
-#: templates/customer/order_detail.html:100
+#: templates/customer/order_detail.html:105
 msgid "You already reviewed this part. Thank you!"
 msgstr "إنت قيّمت الجزء ده قبل كده. شكراً!"
 
-#: templates/customer/order_detail.html:104 templates/rider/home.html:63
+#: templates/customer/order_detail.html:109 templates/rider/home.html:63
 msgid "Your rating"
 msgstr "تقييمك"
 
-#: templates/customer/order_detail.html:105
+#: templates/customer/order_detail.html:110
 #, python-format
 msgid "Rating for %(business_name)s"
 msgstr "تقييم %(business_name)s"
 
-#: templates/customer/order_detail.html:107
-#: templates/customer/order_detail.html:132
+#: templates/customer/order_detail.html:112
+#: templates/customer/order_detail.html:137
 #, python-format
 msgid "%(num)s star"
 msgid_plural "%(num)s stars"
@@ -6553,54 +6902,54 @@ msgstr[3] "%(num)s نجوم"
 msgstr[4] "%(num)s نجمة"
 msgstr[5] "%(num)s نجمة"
 
-#: templates/customer/order_detail.html:111
+#: templates/customer/order_detail.html:116
 msgid "Headline, e.g. Hot and on time"
 msgstr "العنوان، مثلاً سخن وفي معاده"
 
-#: templates/customer/order_detail.html:112
+#: templates/customer/order_detail.html:117
 msgid "Tell others more (optional, up to 500 characters)"
 msgstr "احكي أكتر للناس (اختياري، لحد 500 حرف)"
 
-#: templates/customer/order_detail.html:113
+#: templates/customer/order_detail.html:118
 msgid "Post review"
 msgstr "انشر التقييم"
 
-#: templates/customer/order_detail.html:120
+#: templates/customer/order_detail.html:125
 msgid "Rate your rider"
 msgstr "قيّم الطيار"
 
-#: templates/customer/order_detail.html:122
+#: templates/customer/order_detail.html:127
 msgid "No rider was assigned to this part."
 msgstr "مفيش طيار اتحدد للجزء ده."
 
-#: templates/customer/order_detail.html:124
+#: templates/customer/order_detail.html:129
 #, python-format
 msgid "You rated %(rider)s"
 msgstr "إنت قيّمت %(rider)s"
 
-#: templates/customer/order_detail.html:129
+#: templates/customer/order_detail.html:134
 #, python-format
 msgid "How was %(rider)s?"
 msgstr "%(rider)s كان عامل إيه؟"
 
-#: templates/customer/order_detail.html:130
+#: templates/customer/order_detail.html:135
 msgid "Rider rating"
 msgstr "تقييم الطيار"
 
-#: templates/customer/order_detail.html:135
+#: templates/customer/order_detail.html:140
 msgid "Rate rider"
 msgstr "قيّم الطيار"
 
-#: templates/customer/order_detail.html:141
+#: templates/customer/order_detail.html:146
 msgid "You can review this part and rate the rider once it is delivered."
 msgstr "تقدر تقيّم الجزء ده والطيار بعد ما يتوصّل."
 
-#: templates/customer/order_detail.html:153
+#: templates/customer/order_detail.html:158
 #, python-format
 msgid "Cancel order #%(order_id)s?"
 msgstr "تلغي الطلب رقم %(order_id)s؟"
 
-#: templates/customer/order_detail.html:155
+#: templates/customer/order_detail.html:160
 #, python-format
 msgid ""
 "The %(num)s part of this order that has not been picked up will be "
@@ -6621,41 +6970,41 @@ msgstr[5] ""
 "كل الـ %(num)s جزء اللي لسه متسلّموش من الطلب ده هيتلغوا والطيارين "
 "هيتسابوا."
 
-#: templates/customer/order_detail.html:159
+#: templates/customer/order_detail.html:164
 msgid "You chose cash on delivery, so you will not pay the"
 msgstr "إنت اخترت كاش عند الاستلام، فمش هتدفع الـ"
 
-#: templates/customer/order_detail.html:161
+#: templates/customer/order_detail.html:166
 msgid "will be refunded to your wallet."
 msgstr "هيرجعوا لمحفظتك."
 
-#: templates/customer/order_detail.html:163
+#: templates/customer/order_detail.html:168
 msgid "Your voucher will be returned so you can use it again."
 msgstr "الكوبون بتاعك هيرجعلك عشان تستخدمه تاني."
 
-#: templates/customer/order_detail.html:165
+#: templates/customer/order_detail.html:170
 msgid "This cannot be undone."
 msgstr "مينفعش ترجع في ده."
 
-#: templates/customer/order_detail.html:167
+#: templates/customer/order_detail.html:172
 msgid "Keep my order"
 msgstr "خلّي الطلب"
 
-#: templates/customer/order_detail.html:169
+#: templates/customer/order_detail.html:174
 msgid "Yes, cancel order"
 msgstr "أيوه، الغي الطلب"
 
-#: templates/customer/order_detail.html:173
-#: templates/customer/order_detail.html:210
+#: templates/customer/order_detail.html:178
+#: templates/customer/order_detail.html:215
 msgid "close"
 msgstr "اقفل"
 
-#: templates/customer/order_detail.html:181
+#: templates/customer/order_detail.html:186
 #, python-format
 msgid "Order #%(order_id)s again"
 msgstr "اطلب الطلب رقم %(order_id)s تاني"
 
-#: templates/customer/order_detail.html:183
+#: templates/customer/order_detail.html:188
 msgid ""
 "We put the products that are still available into a new cart. The chosen "
 "address becomes your active address."
@@ -6663,16 +7012,16 @@ msgstr ""
 "هنحط المنتجات اللي لسه متاحة في سلة جديدة. العنوان اللي هتختاره هيبقى "
 "عنوانك الحالي."
 
-#: templates/customer/order_detail.html:188
+#: templates/customer/order_detail.html:193
 #, python-format
 msgid "Deliver to (addresses in %(zone_name)s)"
 msgstr "وصّل على (عناوين في %(zone_name)s)"
 
-#: templates/customer/order_detail.html:191
+#: templates/customer/order_detail.html:196
 msgid "(active)"
 msgstr "(الحالي)"
 
-#: templates/customer/order_detail.html:196
+#: templates/customer/order_detail.html:201
 #, python-format
 msgid ""
 "%(other_zone_count)s of your address(es) are in other zones. The "
@@ -6681,15 +7030,15 @@ msgstr ""
 "%(other_zone_count)s من عناوينك في مناطق تانية. محلات الطلب ده بتوصّل في "
 "%(zone_name)s بس."
 
-#: templates/customer/order_detail.html:199
+#: templates/customer/order_detail.html:204
 msgid "Not now"
 msgstr "مش دلوقتي"
 
-#: templates/customer/order_detail.html:200
+#: templates/customer/order_detail.html:205
 msgid "Create the cart"
 msgstr "اعمل السلة"
 
-#: templates/customer/order_detail.html:205
+#: templates/customer/order_detail.html:210
 #, python-format
 msgid ""
 "You have no address in %(zone_name)s, where the businesses of this order "
@@ -6698,17 +7047,17 @@ msgstr ""
 "معندكش عنوان في %(zone_name)s، المنطقة اللي محلات الطلب ده بتوصّل فيها. "
 "ضيف عنوان في %(zone_name2)s الأول"
 
-#: templates/customer/order_detail.html:205
+#: templates/customer/order_detail.html:210
 msgid "from"
 msgstr "من"
 
-#: templates/customer/order_detail.html:205
+#: templates/customer/order_detail.html:210
 msgid "your addresses"
 msgstr "عناوينك"
 
 #: templates/customer/orders.html:5
-msgid "My Orders | MAGYM Logistics"
-msgstr "طلباتي | MAGYM"
+msgid "My Orders | Mishwar"
+msgstr "طلباتي | مشوار"
 
 #: templates/customer/orders.html:17
 #, python-format
@@ -6753,42 +7102,141 @@ msgstr "مع الطيار %(rider_name)s"
 msgid "Feedback waiting"
 msgstr "مستني رأيك"
 
-#: templates/customer/orders.html:65
+#: templates/customer/orders.html:70
 msgid "Details, cancel or reorder"
 msgstr "التفاصيل، الإلغاء أو الطلب تاني"
 
-#: templates/customer/orders.html:65
+#: templates/customer/orders.html:70
 msgid "Details, feedback or reorder"
 msgstr "التفاصيل، رأيك أو الطلب تاني"
 
-#: templates/customer/orders.html:78
+#: templates/customer/orders.html:83
 msgid "Where each order is now, and when it will arrive."
 msgstr "كل طلب فين دلوقتي، وهيوصل إمتى."
 
-#: templates/customer/orders.html:81
+#: templates/customer/orders.html:86
 msgid "Download my orders"
 msgstr "نزّل طلباتي"
 
-#: templates/customer/orders.html:83
+#: templates/customer/orders.html:88
 #, python-format
 msgid "Updated %(now)s, refresh"
 msgstr "اتحدث %(now)s، حدّث"
 
-#: templates/customer/orders.html:98
+#: templates/customer/orders.html:103
 msgid "Nothing on the way right now"
 msgstr "مفيش حاجة في الطريق دلوقتي"
 
-#: templates/customer/orders.html:99
+#: templates/customer/orders.html:104
 msgid "Find something to order"
 msgstr "دوّر على حاجة تطلبها"
 
-#: templates/customer/orders.html:107
+#: templates/customer/orders.html:112
 msgid "Past orders"
 msgstr "الطلبات اللي فاتت"
 
-#: templates/customer/orders.html:113
+#: templates/customer/orders.html:118
 msgid "No past orders yet."
 msgstr "لسه مفيش طلبات قديمة."
+
+#: templates/customer/receipt.html:6
+#, python-format
+msgid "Receipt for order #%(order_id)s | Mishwar"
+msgstr "إيصال الطلب رقم %(order_id)s | مشوار"
+
+#: templates/customer/receipt.html:13
+msgid "Partly refunded"
+msgstr "مسترجع جزء منه"
+
+#: templates/customer/receipt.html:15
+msgid "Paid"
+msgstr "مدفوع"
+
+#: templates/customer/receipt.html:30
+msgid "Back to the order"
+msgstr "ارجع للطلب"
+
+#: templates/customer/receipt.html:31
+msgid "Print or save as PDF"
+msgstr "اطبعه أو احفظه PDF"
+
+#: templates/customer/receipt.html:48
+msgid "by Magym"
+msgstr "من Magym"
+
+#: templates/customer/receipt.html:55
+msgid "Date"
+msgstr "التاريخ"
+
+#: templates/customer/receipt.html:57 templates/rider/_macros.html:182
+msgid "Deliver to"
+msgstr "وصّل لـ"
+
+#: templates/customer/receipt.html:57
+#, python-format
+msgid "%(address)s, %(zone)s"
+msgstr "%(address)s، %(zone)s"
+
+#: templates/customer/receipt.html:59
+#, python-format
+msgid "Card ending in %(last4)s"
+msgstr "كارت آخره %(last4)s"
+
+#: templates/customer/receipt.html:77
+#, python-format
+msgid "%(price)s each"
+msgstr "%(price)s للواحدة"
+
+#: templates/customer/receipt.html:93
+#, python-format
+msgid "Items (%(num)s)"
+msgid_plural "Items (%(num)s)"
+msgstr[0] "المنتجات (%(num)s)"
+msgstr[1] "المنتجات (%(num)s)"
+msgstr[2] "المنتجات (%(num)s)"
+msgstr[3] "المنتجات (%(num)s)"
+msgstr[4] "المنتجات (%(num)s)"
+msgstr[5] "المنتجات (%(num)s)"
+
+#: templates/customer/receipt.html:94
+#, python-format
+msgid "Delivery (%(num)s shop)"
+msgid_plural "Delivery (%(num)s shops)"
+msgstr[0] "التوصيل (%(num)s محل)"
+msgstr[1] "التوصيل (محل واحد)"
+msgstr[2] "التوصيل (محلين)"
+msgstr[3] "التوصيل (%(num)s محلات)"
+msgstr[4] "التوصيل (%(num)s محل)"
+msgstr[5] "التوصيل (%(num)s محل)"
+
+#: templates/customer/receipt.html:96
+#, python-format
+msgid "Voucher %(code)s"
+msgstr "كوبون %(code)s"
+
+#: templates/customer/receipt.html:96
+msgid "Voucher"
+msgstr "كوبون"
+
+#: templates/customer/receipt.html:98
+msgid "Total"
+msgstr "الإجمالي"
+
+#: templates/customer/receipt.html:100
+msgid "Refunded to your wallet"
+msgstr "رجع لمحفظتك"
+
+#: templates/customer/receipt.html:100
+msgid "Not collected (cash)"
+msgstr "متحصّلش (كاش)"
+
+#: templates/customer/receipt.html:105
+msgid "Thank you for ordering with Mishwar!"
+msgstr "شكرًا إنك طلبت من مشوار!"
+
+#: templates/customer/receipt.html:106
+msgid "Many shops, one basket, one receipt."
+msgstr "محلات كتير، سلة واحدة، وإيصال واحد."
 
 #: templates/partner/_macros.html:19
 msgid "Waiting for approval"
@@ -6804,8 +7252,8 @@ msgstr ""
 "منتجات من دلوقتي."
 
 #: templates/partner/_macros.html:21
-msgid "Live on MAGYM"
-msgstr "شغال على MAGYM"
+msgid "Live on Mishwar"
+msgstr "شغال على مشوار"
 
 #: templates/partner/_macros.html:22
 #, python-format
@@ -6901,26 +7349,9 @@ msgstr ""
 "القوس الملوّن هو الوقت اللي العملاء يقدروا يطلبوا فيه؛ والعقرب بيوضح "
 "الساعة دلوقتي ("
 
-#: templates/partner/_nav.html:5 templates/partner/business.html:15
-#: templates/partner/home.html:145
-msgid "My business"
-msgstr "محلي"
-
-#: templates/partner/_nav.html:6 templates/partner/home.html:156
-#: templates/partner/home.html:168 templates/partner/performance.html:115
-#: templates/partner/products.html:45
-msgid "My products"
-msgstr "منتجاتي"
-
-#: templates/partner/_nav.html:7 templates/partner/home.html:162
-#: templates/partner/home.html:169 templates/rider/_nav.html:6
-#: templates/rider/home.html:124
-msgid "Performance"
-msgstr "الأداء"
-
 #: templates/partner/business.html:5
-msgid "My business | MAGYM Logistics"
-msgstr "محلي | MAGYM"
+msgid "My business | Mishwar"
+msgstr "محلي | مشوار"
 
 #: templates/partner/business.html:17
 msgid ""
@@ -7133,8 +7564,8 @@ msgid "It updates as you type. Products and ratings appear after you go live."
 msgstr "بيتحدث وإنت بتكتب. المنتجات والتقييمات بتظهر بعد ما تبقى شغال."
 
 #: templates/partner/home.html:4
-msgid "Partner Home | MAGYM Logistics"
-msgstr "الرئيسية للشريك | MAGYM"
+msgid "Partner Home | Mishwar"
+msgstr "الرئيسية للشريك | مشوار"
 
 #: templates/partner/home.html:22 templates/rider/home.html:27
 msgid "Welcome"
@@ -7317,8 +7748,8 @@ msgid "Locked"
 msgstr "مقفول"
 
 #: templates/partner/performance.html:5
-msgid "Performance | MAGYM Logistics"
-msgstr "الأداء | MAGYM"
+msgid "Performance | Mishwar"
+msgstr "الأداء | مشوار"
 
 #: templates/partner/performance.html:13
 #, python-format
@@ -7436,8 +7867,8 @@ msgid "Customers can review you after a delivery."
 msgstr "العملاء يقدروا يقيّموك بعد التوصيل."
 
 #: templates/partner/products.html:5
-msgid "My products | MAGYM Logistics"
-msgstr "منتجاتي | MAGYM"
+msgid "My products | Mishwar"
+msgstr "منتجاتي | مشوار"
 
 #: templates/partner/products.html:13 templates/partner/products.html:204
 msgid "Product name"
@@ -7758,10 +8189,6 @@ msgstr "اتحدد %(assigned_at)s"
 msgid "Pick up from"
 msgstr "استلم من"
 
-#: templates/rider/_macros.html:182
-msgid "Deliver to"
-msgstr "وصّل لـ"
-
 #: templates/rider/_macros.html:199
 #, python-format
 msgid ""
@@ -7781,14 +8208,9 @@ msgid ""
 "until you pick it up."
 msgstr "الوقت من ساعة ما الطلب ده اتحددلك. العميل لسه يقدر يلغيه لحد ما تستلمه."
 
-#: templates/rider/_nav.html:5 templates/rider/home.html:48
-#: templates/rider/home.html:118
-msgid "Active deliveries"
-msgstr "التوصيلات الشغالة"
-
 #: templates/rider/deliveries.html:4
-msgid "Active deliveries | MAGYM Logistics"
-msgstr "التوصيلات الشغالة | MAGYM"
+msgid "Active deliveries | Mishwar"
+msgstr "التوصيلات الشغالة | مشوار"
 
 #: templates/rider/deliveries.html:15
 msgid "My active deliveries"
@@ -7856,8 +8278,8 @@ msgid "See your past deliveries"
 msgstr "شوف توصيلاتك القديمة"
 
 #: templates/rider/home.html:5
-msgid "Rider Home | MAGYM Logistics"
-msgstr "الرئيسية للطيار | MAGYM"
+msgid "Rider Home | Mishwar"
+msgstr "الرئيسية للطيار | مشوار"
 
 #: templates/rider/home.html:30
 #, python-format
@@ -7955,8 +8377,8 @@ msgid "What you earned in a period, how fast you are, and how customers rate you
 msgstr "كسبت قد إيه في فترة، وسرعتك قد إيه، والعملاء بيقيّموك إزاي."
 
 #: templates/rider/performance.html:6
-msgid "My performance | MAGYM Logistics"
-msgstr "أدائي | MAGYM"
+msgid "My performance | Mishwar"
+msgstr "أدائي | مشوار"
 
 #: templates/rider/performance.html:17
 msgid "My performance"
@@ -8197,4 +8619,10 @@ msgstr "مفيش توصيلات خلصت في الفترة دي."
 
 #~ msgid "Set answers from your account, not AI"
 #~ msgstr "ردود جاهزة من حسابك، مش ذكاء اصطناعي"
+
+#~ msgid "Pay on delivery"
+#~ msgstr "الدفع عند الاستلام"
+
+#~ msgid "%(zone_name)s, delivery %(delivery_fee)s"
+#~ msgstr "%(zone_name)s، التوصيل %(delivery_fee)s"
 

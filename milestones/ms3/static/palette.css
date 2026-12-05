@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Mishwar — the command palette (templates/_palette.html, static/palette.js)
+   ========================================================================== */
+
+/* The button in the top bar: an icon, and "Search  Ctrl K" on wide screens. On phones the
+   top bar is full, so it is an item of the account menu instead. */
+.cmdk-btn { gap: .5rem; }
+.cmdk-btn .cmdk-btn-text, .cmdk-btn .cmdk-kbd { display: none; }
+.cmdk-menu-item { display: none; }
+@media (min-width: 1024px) {
+    .cmdk-btn .cmdk-btn-text { display: inline; }
+    .cmdk-btn .cmdk-kbd { display: inline-grid; margin-inline-start: .15rem; }
+}
+@media (max-width: 639px) {
+    .topbar .cmdk-btn { display: none; }
+    .cmdk-menu-item { display: flex; }
+}
+.cmdk-foot kbd { display: inline-grid; }
+.cmdk-kbd, .cmdk-foot kbd {
+    place-items: center; min-width: 1.45rem; height: 1.35rem; padding: 0 .35rem;
+    border-radius: .4rem; border: 1px solid oklch(var(--bc) / .18); border-bottom-width: 2px;
+    background: oklch(var(--b2)); font: 700 .68rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: oklch(var(--bc) / .7); direction: ltr; }
+
+/* The dialog */
+.cmdk { padding: 0; margin: 12vh auto auto; width: min(38rem, calc(100vw - 1.5rem)); max-height: min(34rem, 76vh);
+    border: 0; background: transparent; color: inherit; overflow: visible; }
+.cmdk::backdrop { background: rgb(10 6 8 / .42); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.cmdk[open] { animation: cmdk-in .22s cubic-bezier(.2,.9,.3,1.15); }
+.cmdk[open]::backdrop { animation: cmdk-fade .2s ease-out; }
+@keyframes cmdk-in { from { opacity: 0; transform: translateY(-10px) scale(.97); } }
+@keyframes cmdk-fade { from { opacity: 0; } }
+
+.cmdk-box { display: flex; flex-direction: column; max-height: inherit; border-radius: 1.25rem; overflow: hidden;
+    background: oklch(var(--b1)); border: 1px solid oklch(var(--b3));
+    box-shadow: 0 30px 70px -20px rgb(0 0 0 / .55), 0 0 0 1px oklch(var(--bc) / .04); }
+
+.cmdk-search { display: flex; align-items: center; gap: .75rem; padding: .95rem 1.1rem; border-bottom: 1px solid oklch(var(--b3)); }
+.cmdk-input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: 1.05rem; font-weight: 600; color: inherit; }
+.cmdk-input::placeholder { color: oklch(var(--bc) / .45); font-weight: 500; }
+.cmdk-esc { flex: none; font: 700 .7rem/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: .35rem .5rem;
+    border-radius: .45rem; border: 1px solid oklch(var(--bc) / .18); color: oklch(var(--bc) / .6); }
+.cmdk-esc:hover { color: oklch(var(--bc)); border-color: oklch(var(--bc) / .35); }
+.cmdk-esc .cmdk-esc-x { display: none; }
+
+.cmdk-list { flex: 1; overflow-y: auto; padding: .4rem .5rem .6rem; overscroll-behavior: contain; scroll-padding: 2.2rem 0 .5rem; }
+.cmdk-group { padding: .7rem .7rem .3rem; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: oklch(var(--bc) / .5); }
+html[dir="rtl"] .cmdk-group { letter-spacing: 0; font-size: .78rem; }
+.cmdk-item { display: flex; align-items: center; gap: .8rem; padding: .55rem .7rem; border-radius: .8rem; cursor: pointer; position: relative; }
+.cmdk-icon { flex: none; width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: .65rem;
+    background: oklch(var(--b2)); color: oklch(var(--bc) / .75); transition: background-color .15s, color .15s; }
+.cmdk-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cmdk-label { font-weight: 700; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmdk-label mark { background: oklch(var(--p) / .35); color: inherit; border-radius: .2rem; padding: 0 .05rem; }
+.cmdk-sub { font-size: .75rem; color: oklch(var(--bc) / .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmdk-go { flex: none; opacity: 0; color: oklch(var(--bc) / .55); transform: translateX(-4px); transition: opacity .15s, transform .15s; }
+html[dir="rtl"] .cmdk-go { transform: translateX(4px) scaleX(-1); }
+
+.cmdk-item.is-active { background: oklch(var(--p) / .16); }
+.cmdk-item.is-active::before { content: ""; position: absolute; inset-inline-start: 0; top: .55rem; bottom: .55rem; width: 3px; border-radius: 3px; background: oklch(var(--p)); }
+.cmdk-item.is-active .cmdk-icon { background: oklch(var(--p)); color: oklch(var(--pc)); }
+.cmdk-item.is-active .cmdk-go { opacity: 1; transform: none; }
+html[dir="rtl"] .cmdk-item.is-active .cmdk-go { transform: scaleX(-1); }
+
+.cmdk-empty { padding: 2rem 1rem; text-align: center; color: oklch(var(--bc) / .55); font-weight: 600; }
+
+.cmdk-foot { display: flex; align-items: center; gap: 1rem; padding: .6rem 1rem; border-top: 1px solid oklch(var(--b3));
+    font-size: .72rem; font-weight: 600; color: oklch(var(--bc) / .55); background: oklch(var(--b2) / .5); }
+.cmdk-foot kbd { margin-inline-end: .2rem; }
+.cmdk-brand { margin-inline-start: auto; font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: .85rem; color: oklch(var(--bc) / .45); }
+[lang|="ar"] .cmdk-brand { font-family: "Alexandria", "Cairo", sans-serif; font-weight: 700; }
+
+@media (max-width: 639px) {
+    .cmdk { margin-top: .75rem; max-height: calc(100dvh - 1.5rem); }
+    .cmdk-foot { display: none; }
+    .cmdk-esc { padding: .4rem; border-radius: 999px; }
+    .cmdk-esc .cmdk-esc-key { display: none; }
+    .cmdk-esc .cmdk-esc-x { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cmdk[open], .cmdk[open]::backdrop { animation: none; }
+}
+@media print { .cmdk, .cmdk-btn { display: none !important; } }

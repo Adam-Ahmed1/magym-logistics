@@ -704,6 +704,9 @@
 
     // Draw the conversation from earlier pages in this tab, then show the menu again
     var saved = load();
+    // A chat that is still only the greeting says hello again in the page's language
+    if (saved && saved.messages && saved.messages.length === 1 && saved.messages[0].kind === 'bot'
+        && saved.messages[0].lang !== LANG) saved.messages = [];
     if (saved && saved.messages && saved.messages.length) {
         messages = saved.messages;
         messages.forEach(function (m) { draw(m, false); });

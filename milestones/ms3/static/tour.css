@@ -1,0 +1,44 @@
+/* ==========================================================================
+   Mishwar — the first-visit tour (static/tour.js)
+   ========================================================================== */
+
+/* Clicks outside the card do nothing while the tour is on */
+.tour-blocker { position: fixed; inset: 0; z-index: 80; }
+
+/* The spotlight: a rounded hole in a dark veil (its huge shadow is the veil) */
+.tour-spot { position: fixed; top: 0; left: 0; z-index: 81; pointer-events: none; border-radius: 1rem;
+    box-shadow: 0 0 0 9999px rgb(12 6 9 / .7), 0 0 0 3px oklch(var(--p)), 0 0 30px 6px oklch(var(--p) / .45);
+    transition: transform .45s cubic-bezier(.3,.8,.2,1), width .45s cubic-bezier(.3,.8,.2,1), height .45s cubic-bezier(.3,.8,.2,1), opacity .25s;
+    animation: tour-veil .35s ease-out; }
+.tour-spot.is-center { box-shadow: 0 0 0 9999px rgb(12 6 9 / .7); }
+.tour-spot.is-leaving { opacity: 0; }
+@keyframes tour-veil { from { opacity: 0; } }
+
+.tour-card { position: fixed; top: 0; left: 0; z-index: 82; width: min(22rem, calc(100vw - 1.5rem));
+    padding: 1.1rem 1.2rem 1rem; border-radius: 1.25rem;
+    background: oklch(var(--b1)); color: oklch(var(--bc)); border: 1px solid oklch(var(--b3));
+    box-shadow: 0 24px 60px -18px rgb(0 0 0 / .6);
+    transition: transform .45s cubic-bezier(.3,.8,.2,1), opacity .25s; }
+.tour-card.is-fresh .tour-title, .tour-card.is-fresh .tour-text { animation: tour-text .4s cubic-bezier(.2,.8,.2,1) both; }
+.tour-card.is-fresh .tour-text { animation-delay: .05s; }
+.tour-card.is-leaving { opacity: 0; }
+@keyframes tour-text { from { opacity: 0; transform: translateY(6px); } }
+
+.tour-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .45rem; }
+.tour-count { font-size: .72rem; font-weight: 800; color: oklch(var(--p)); letter-spacing: .04em; }
+.tour-skip { font-size: .75rem; font-weight: 700; color: oklch(var(--bc) / .55); text-decoration: underline; text-underline-offset: 3px; }
+.tour-skip:hover { color: oklch(var(--bc)); }
+.tour-title { font-family: inherit; font-weight: 800; font-size: 1.08rem; line-height: 1.3; letter-spacing: -.01em; }
+.tour-text { margin-top: .35rem; font-size: .9rem; line-height: 1.5; color: oklch(var(--bc) / .75); }
+
+.tour-foot { display: flex; align-items: center; gap: .4rem; margin-top: 1rem; }
+.tour-dots { display: flex; gap: .3rem; margin-inline-end: auto; }
+.tour-dots i { width: .45rem; height: .45rem; border-radius: 999px; background: oklch(var(--bc) / .18); transition: width .3s, background-color .3s; }
+.tour-dots i.is-past { background: oklch(var(--p) / .5); }
+.tour-dots i.is-on { width: 1.3rem; background: oklch(var(--p)); }
+
+@media (prefers-reduced-motion: reduce) {
+    .tour-spot, .tour-card { transition: none; animation: none; }
+    .tour-card.is-fresh .tour-title, .tour-card.is-fresh .tour-text { animation: none; }
+}
+@media print { .tour-blocker, .tour-spot, .tour-card { display: none !important; } }

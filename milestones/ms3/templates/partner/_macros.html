@@ -18,7 +18,7 @@
     {% set conf = {
         'Pending': ('hourglass', 'tone-blue', _('Waiting for approval'),
                     _('An admin is reviewing %(name)s. Customers will see it once it is approved. You can already add products.', name=b.business_name)),
-        'Active': ('circle-check', 'tone-teal', _('Live on MAGYM'),
+        'Active': ('circle-check', 'tone-teal', _('Live on Mishwar'),
                    _('%(name)s is visible to customers in %(zone)s and can take orders.', name=b.business_name, zone=b.zone_name | label)),
         'Suspended': ('ban', 'tone-rose', _('Suspended'),
                       _('Customers cannot see or order from %(name)s. Only a Super Admin can reinstate it. Your products stay unavailable until you re-enable them after that.', name=b.business_name)),

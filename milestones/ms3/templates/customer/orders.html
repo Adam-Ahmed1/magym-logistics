@@ -2,7 +2,7 @@
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
 {% from '_ui.html' import csv_button with context %}
-{% block title %}{{ _('My Orders | MAGYM Logistics') }}{% endblock %}
+{% block title %}{{ _('My Orders | Mishwar') }}{% endblock %}
 
 {% macro order_card(o, live) %}
 <article class="panel overflow-hidden {{ '!border-primary/50' if live }}">
@@ -61,6 +61,11 @@
 
     <footer class="px-6 sm:px-7 py-4 border-t border-base-300 bg-base-200/40 flex flex-wrap items-center justify-end gap-3">
         {% if o.needs_feedback %}<span class="chip chip-warning me-auto">{{ icon('star', 'w-3.5 h-3.5') }}{{ _('Feedback waiting') }}</span>{% endif %}
+        {% if o.status == 'Delivered' %}
+        <a href="{{ url_for('customer.order_receipt', order_id=o.order_id) }}" class="btn btn-sm btn-ghost">{{ icon('receipt', 'w-4 h-4') }} {{ _('Receipt') }}</a>
+        {% else %}
+        <span class="receipt-off" title="{{ _('The receipt is ready once the order is delivered.') }}"><span class="btn btn-sm btn-ghost btn-disabled" role="link" aria-disabled="true">{{ icon('receipt', 'w-4 h-4') }} {{ _('Receipt') }}<span class="sr-only"> ({{ _('The receipt is ready once the order is delivered.') }})</span></span></span>
+        {% endif %}
         <a href="{{ url_for('customer.order_detail', order_id=o.order_id) }}" class="btn btn-sm {{ 'btn-primary' if live else 'btn-ghost border border-base-300' }}">
             {{ _('Details, cancel or reorder') if live else _('Details, feedback or reorder') }} {{ icon('chevron-right', 'w-4 h-4 rtl:-scale-x-100') }}
         </a>

@@ -1,0 +1,20 @@
+{
+    "name": "Mishwar",
+    "short_name": "Mishwar",
+    "description": "Many shops, one basket: local delivery in Cairo.",
+    "id": "/",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#FBF3E6",
+    "theme_color": "#6B1D33",
+    "icons": [
+        { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "shortcuts": [
+        { "name": "My orders", "url": "/customer/orders", "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Browse shops", "url": "/customer/browse", "icons": [{ "src": "/static/icons/icon-192.png", "sizes": "192x192" }] }
+    ]
+}

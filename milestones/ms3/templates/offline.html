@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+{# The page the installed app shows with no connection (pwa.py, static/sw.js).
+   It is saved once, so it has both languages and needs nothing from the network:
+   no fonts, no stylesheets, no database. #}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#6B1D33">
+    <title>Mishwar · Offline</title>
+    <link rel="icon" href="/static/icons/icon-192.png">
+    <style>
+        :root { --bg: #FBF3E6; --ink: #2A1A1F; --muted: #6E5F63; --card: #FFFDF8; --line: #E9DCCB; --brand: #6B1D33; --accent: #B5D38C; }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #1B1114; --ink: #F5ECE4; --muted: #B5A6A0; --card: #261A1E; --line: #3A2A2F; --accent: #B5D38C; }
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem;
+            background: var(--bg); color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Tahoma, Arial, sans-serif; }
+        .card { width: min(26rem, 100%); background: var(--card); border: 1px solid var(--line); border-radius: 1.5rem;
+            padding: 2rem 1.75rem; text-align: center; box-shadow: 0 30px 60px -30px rgb(0 0 0 / .35); }
+        .logo { width: 4.5rem; height: 4.5rem; margin: 0 auto 1rem; animation: bob 2.6s ease-in-out infinite; }
+        @keyframes bob { 50% { transform: translateY(-6px) rotate(-3deg); } }
+        .road { height: 4px; margin: 0 auto 1.5rem; width: 9rem; border-radius: 4px;
+            background: repeating-linear-gradient(90deg, var(--accent) 0 14px, transparent 14px 24px); opacity: .8;
+            animation: road 1.2s linear infinite; background-size: 24px 4px; }
+        @keyframes road { to { background-position: -24px 0; } }
+        h1 { font-size: 1.35rem; margin: 0 0 .4rem; letter-spacing: -.01em; }
+        p { margin: 0; color: var(--muted); line-height: 1.55; }
+        .ar { margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px dashed var(--line);
+            font-family: Tahoma, "Segoe UI", Arial, sans-serif; }
+        .ar h1 { font-size: 1.25rem; }
+        button { margin-top: 1.6rem; font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: .8rem 1.6rem;
+            background: var(--brand); color: #FBF3E6; cursor: pointer; }
+        @media (prefers-color-scheme: dark) { button { background: var(--accent); color: #1B1114; } }
+        button:active { transform: scale(.97); }
+        @media (prefers-reduced-motion: reduce) { .logo, .road { animation: none; } }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <svg class="logo" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="48" height="48" rx="13" fill="#6B1D33" />
+            <g transform="translate(4.5 4.5) scale(.8125)">
+                <path d="M9.5 17 H38.5 L36.2 39.6 C36 41.5 34.6 43 32.6 43 H15.4 C13.4 43 12 41.5 11.8 39.6 Z" fill="#FBF3E6" />
+                <path d="M17.5 17 V14 C17.5 10.4 20.4 7.5 24 7.5 C27.6 7.5 30.5 10.4 30.5 14 V17" stroke="#FBF3E6" stroke-width="3.4" />
+                <path d="M18.5 36 V26 L24 31.5 L29.5 26 V36" stroke="#B5D38C" stroke-width="3.2" />
+            </g>
+        </svg>
+        <div class="road" aria-hidden="true"></div>
+
+        <section>
+            <h1>You’re offline</h1>
+            <p>Mishwar needs a connection to show your shops and orders. Your basket is safe; try again when you’re back online.</p>
+        </section>
+        <section class="ar" lang="ar" dir="rtl">
+            <h1>إنت مش متصل بالإنترنت</h1>
+            <p>مشوار محتاج إنترنت عشان يوريك المحلات وطلباتك. سلتك في أمان، جرّب تاني لما النت يرجع.</p>
+        </section>
+
+        <button type="button" onclick="location.reload()">Try again · جرّب تاني</button>
+    </main>
+    <script>
+        /* Back online: try the page again by itself */
+        window.addEventListener('online', function () { location.reload(); });
+    </script>
+</body>
+</html>

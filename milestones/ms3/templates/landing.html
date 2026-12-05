@@ -2,7 +2,7 @@
 {% import 'customer/_macros.html' as ui with context %}
 {% import '_photos.html' as ph %}
 {% from '_icons.html' import icon %}
-{% block title %}{{ _('MAGYM Logistics — Many shops, One basket') }}{% endblock %}
+{% block title %}{{ _('Mishwar — Many shops, One basket') }}{% endblock %}
 {% block main_class %}w-full{% endblock %}
 
 {% block content %}
@@ -153,7 +153,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
             <div>
                 <h3 class="section-title">{{ _('A real basket in %(zone_name)s', zone_name=ex.zone.zone_name | label) }}</h3>
-                <p class="text-sm text-base-content/60 mt-1">{{ _("Built from today's menus on MAGYM.") }}</p>
+                <p class="text-sm text-base-content/60 mt-1">{{ _("Built from today's menus on Mishwar.") }}</p>
             </div>
             <span class="chip">{{ icon('map-pin', 'w-3.5 h-3.5') }}{{ _('%(zone_name)s · EGP %(value)s delivery per shop', zone_name=ex.zone.zone_name | label, value='%.0f' | format(ex.fee)) }}</span>
         </div>
@@ -286,7 +286,7 @@
 <section id="join" class="mx-auto max-w-7xl px-4 sm:px-6 pb-20 scroll-mt-40">
     <div class="max-w-2xl mb-10" data-reveal>
         <h2 class="page-title">{{ _('Run a shop? Ride with us?') }}</h2>
-        <p class="lede mt-3 text-lg">{{ _("MAGYM connects three sides of every delivery. Here's what it looks like from the other two.") }}</p>
+        <p class="lede mt-3 text-lg">{{ _("Mishwar connects three sides of every delivery. Here's what it looks like from the other two.") }}</p>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" data-stagger="110">
@@ -327,7 +327,7 @@
             {% for q, a in [
                 (_('How much is delivery?'), _('One delivery fee for each shop in your order, set by the zone you order in.')),
                 (_('Can I mix shops from different zones?'), _('Not in one order. Shops deliver inside their own zone, so a basket can mix any shops in the zone of your delivery address.')),
-                (_('How can I pay?'), _('Cash on delivery, a saved card or your MAGYM wallet. Vouchers take money off at checkout.')),
+                (_('How can I pay?'), _('Cash on delivery, a saved card or your Mishwar wallet. Vouchers take money off at checkout.')),
                 (_('Can I cancel an order?'), _('Yes, until a rider picks up any part of it. Card and wallet payments go back to your wallet.')),
                 (_('How do I know where my order is?'), _('Each part shows its own progress, from rider assigned to delivered, with an arrival estimate based on how fast riders in your zone really are.')),
                 (_('Can I rate what I ordered?'), _("Yes. After delivery you can rate each shop's part of your order, and your ratings help other customers choose."))] %}

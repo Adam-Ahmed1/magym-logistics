@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import 'customer/_macros.html' as ui with context %}
 {% from '_icons.html' import icon %}
-{% block title %}{{ _('Order #%(order_id)s | MAGYM Logistics', order_id=o.order_id) }}{% endblock %}
+{% block title %}{{ _('Order #%(order_id)s | Mishwar', order_id=o.order_id) }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -25,6 +25,11 @@
             <div class="flex flex-wrap gap-2">
                 {% if o.can_cancel %}
                     <button type="button" class="btn btn-outline btn-error" onclick="document.getElementById('cancel-dialog').showModal()">{{ icon('circle-x', 'w-4 h-4') }} {{ _('Cancel order') }}</button>
+                {% endif %}
+                {% if o.status == 'Delivered' %}
+                <a href="{{ url_for('customer.order_receipt', order_id=o.order_id) }}" class="btn btn-ghost border border-base-300">{{ icon('receipt', 'w-4 h-4') }} {{ _('Receipt') }}</a>
+                {% else %}
+                <span class="receipt-off" title="{{ _('The receipt is ready once the order is delivered.') }}"><span class="btn btn-ghost border border-base-300 btn-disabled" role="link" aria-disabled="true">{{ icon('receipt', 'w-4 h-4') }} {{ _('Receipt') }}<span class="sr-only"> ({{ _('The receipt is ready once the order is delivered.') }})</span></span></span>
                 {% endif %}
                 <button type="button" class="btn btn-primary" onclick="document.getElementById('reorder-dialog').showModal()">{{ icon('rotate-ccw', 'w-4 h-4') }} {{ _('Reorder') }}</button>
             </div>

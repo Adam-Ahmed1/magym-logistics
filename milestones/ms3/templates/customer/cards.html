@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
-{% block title %}{{ _('My cards | MAGYM Logistics') }}{% endblock %}
+{% block title %}{{ _('My cards | Mishwar') }}{% endblock %}
 
 {% block content %}
 {% include 'customer/_nav.html' %}
@@ -19,7 +19,7 @@
         <div class="ccard" data-tilt="9" style="--hue: {{ 205 + (loop.index0 * 47) % 140 }}">
             <div class="flex items-start justify-between relative z-[2]">
                 <span class="ccard-chip"></span>
-                <span class="ccard-brand">MAGYM</span>
+                <span class="ccard-brand">{{ _('Mishwar') | upper }}</span>
             </div>
             <p class="ccard-number relative z-[2]">•••• •••• •••• {{ c.last_four_digits }}</p>
             <div class="ccard-meta relative z-[2]">
@@ -44,7 +44,7 @@
                 <div class="ccard" data-preview-card data-tilt="12" style="--hue: 222">
                     <div class="flex items-start justify-between relative z-[2]">
                         <span class="ccard-chip"></span>
-                        <span class="ccard-brand">MAGYM</span>
+                        <span class="ccard-brand">{{ _('Mishwar') | upper }}</span>
                     </div>
                     <p class="ccard-number relative z-[2]" data-preview-number>•••• •••• •••• ••••</p>
                     <div class="ccard-meta relative z-[2]">

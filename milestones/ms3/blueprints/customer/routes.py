@@ -735,6 +735,13 @@ def checkout():
         if guard:
             return guard
         my_cards, vouchers = _checkout_options()
+        # The total without a voucher, and with each one (worked out the same way as the
+        # next step, so the summary can change straight away when a voucher is picked)
+        bd = _breakdown(cart, None)
+        for v in vouchers:
+            vbd = _breakdown(cart, v)
+            v['discount_text'] = _egp(vbd['discount'])
+            v['total_text'] = _egp(vbd['total'])
     except Exception as e:
         print(f"Error loading checkout: {e}")
         flash(_("We could not open checkout right now. Please try again."), "error")
@@ -752,6 +759,7 @@ def checkout():
         cards=my_cards,
         vouchers=vouchers,
         chosen=chosen,
+        bd=bd,
         problems=_cart_problems(cart),
         **cart,
     )

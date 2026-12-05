@@ -6,7 +6,7 @@
 {% set home = url_for(role ~ '.home') if role in ['admin', 'customer', 'partner', 'rider'] else url_for('landing') %}
 {% set came_from = request.referrer if request.referrer and request.referrer.startswith(request.host_url) and request.referrer != request.url else none %}
 
-{% block title %}{{ _('Page not found | MAGYM Logistics') if code == 404 else _('Something went wrong | MAGYM Logistics') }}{% endblock %}
+{% block title %}{{ _('Page not found | Mishwar') if code == 404 else _('Something went wrong | Mishwar') }}{% endblock %}
 
 {% block content %}
 <section class="panel panel-pad error-panel max-w-2xl mx-auto text-center" data-reveal>

@@ -1,0 +1,29 @@
+{# The command palette: the K key (or Ctrl+K / ⌘K), / or the search button in the top bar.
+   command_palette.py lists what it offers; static/palette.js filters and runs it. #}
+{% set pd = palette_data() %}
+<link href="{{ url_for('static', filename='palette.css') }}" rel="stylesheet" />
+<dialog class="cmdk" data-cmdk aria-label="{{ _('Search pages and actions') }}">
+    <div class="cmdk-box">
+        <div class="cmdk-search">
+            {{ icon('search', 'w-5 h-5 flex-none opacity-60') }}
+            <input type="text" class="cmdk-input" data-palette-input
+                   placeholder="{{ _('Where to? Type a page or an action…') }}"
+                   autocomplete="off" spellcheck="false" enterkeyhint="go"
+                   role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list"
+                   aria-label="{{ _('Search pages and actions') }}">
+            <button type="button" class="cmdk-esc" data-palette-close aria-label="{{ _('Close') }}"><span class="cmdk-esc-key">{{ _('Esc') }}</span>{{ icon('x', 'cmdk-esc-x w-4 h-4') }}</button>
+        </div>
+        <ul id="cmdk-list" class="cmdk-list" role="listbox" data-palette-list aria-label="{{ _('Results') }}"></ul>
+        <div class="cmdk-foot" aria-hidden="true">
+            <span><kbd>↑</kbd><kbd>↓</kbd> {{ _('to move') }}</span>
+            <span><kbd>↵</kbd> {{ _('to open') }}</span>
+            <span class="hidden sm:inline"><kbd>Esc</kbd> {{ _('to close') }}</span>
+            <span class="cmdk-brand">{{ _('Mishwar') }}</span>
+        </div>
+    </div>
+</dialog>
+{% for name in ((pd['items'] | map(attribute='icon') | list) + ['search', 'package', 'corner-down-left', 'download']) | unique %}
+<template data-palette-icon="{{ name }}">{{ icon(name, 'w-[1.1rem] h-[1.1rem]') }}</template>
+{% endfor %}
+<script type="application/json" id="palette-data">{{ pd | tojson }}</script>
+<script src="{{ url_for('static', filename='palette.js') }}" defer></script>
