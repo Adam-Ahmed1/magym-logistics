@@ -1,21 +1,32 @@
-# MAGYM Logistics
+# Mishwar · MAGYM Logistics
 
-A database design project for a local delivery and fulfillment platform connecting customers, restaurants, pharmacies, and riders.
+A local delivery marketplace for Cairo: customers order from several restaurants and pharmacies in one checkout, and each shop's part of the order gets its own rider. Built on a SQL Server database, with a Flask website on top.
 
-**Ongoing team project · September 2026–present**  
+**Team project · September–December 2026**  
 CSEN 501 · Databases I · German University in Cairo · Winter 2026
 
 [Project walkthrough](https://Adam-Ahmed1.github.io/projects/magym-logistics/)
 
-## Project progress
+![The Mishwar landing page](docs/mishwar-landing.webp)
 
-The project is developed collaboratively across **three distinct milestones** and is still under development. This repository currently contains the Milestone 1 design artifacts and Milestone 2 TSQL implementation.
+## Milestones
 
-| Milestone | Work | Repository status |
+The project was built in three milestones, all of them done.
+
+| Milestone | Work | Folder |
 | --- | --- | --- |
-| 1 | Enhanced Entity–Relationship Diagram (EERD) and relational schema | Done |
-| 2 | TSQL Procedures, Views, and Functions for added features | Done |
-| 3 | UI | Incomplete |
+| 1 | Enhanced Entity–Relationship Diagram (EERD) and relational schema | [`milestones/ms1`](milestones/ms1) |
+| 2 | SQL Server database: tables, stored procedures, views and functions | [`milestones/ms2`](milestones/ms2) |
+| 3 | Mishwar, the website for customers, partners, riders and admins | [`milestones/ms3`](milestones/ms3) |
+
+## Milestone 3: the Mishwar website
+
+The site was first called MAGYM and is now **Mishwar** (مشوار). It is a Flask app that calls the Milestone 2 procedures, views and functions for every action, so the business rules stay in the database.
+
+- **Four roles, one site.** Customers browse shops, fill a cart, check out and follow each part of their order. Partners run their business and products. Riders go on shift and deliver. Admins approve businesses, manage zones, vouchers and blacklists, and read reports with charts and CSV downloads.
+- **English and Egyptian Arabic**, with right-to-left layout in Arabic.
+- **Two colour palettes**, each with a day and a night mode, and layouts that work on phones.
+- **Extras:** a search palette (Ctrl+K), live order updates, printable receipts, a help assistant called Mishwar Bolt, a first-visit tour, and an installable app with an offline page.
 
 ## Overview
 
