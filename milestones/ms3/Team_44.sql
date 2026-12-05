@@ -54,6 +54,17 @@ SELECT CAST(MIN(o.order_date) AS DATE) AS first_day
 FROM Orders o;
 GO
 
+-- h_LastOrderDay
+-- The latest day with an order that has a part not cancelled, which is a day
+-- Daily_Revenue_Report has sales for: "Revenue of a day" opens on it.
+CREATE OR ALTER VIEW h_LastOrderDay
+AS
+SELECT CAST(MAX(o.order_date) AS DATE) AS last_day
+FROM Orders o
+WHERE EXISTS (SELECT 1 FROM SubOrder s
+              WHERE s.order_id = o.order_id AND s.status <> 'Cancelled');
+GO
+
 -- ============================================================
 -- Photos (all pages). The database stores no pictures, so the
 -- website picks a photo by rules from these facts (see media.py).

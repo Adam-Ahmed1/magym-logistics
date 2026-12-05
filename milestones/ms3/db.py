@@ -98,6 +98,16 @@ def first_order_day():
         return None
     return row['first_day'] if row else None
 
+def last_order_day():
+    """The latest day with sales (h_LastOrderDay in Team_44.sql), where "Revenue of a
+    day" opens. None when there are no orders yet."""
+    try:
+        row = query_one("SELECT last_day FROM dbo.h_LastOrderDay")
+    except Exception as e:
+        print(f"Error reading the last order day: {e}")
+        return None
+    return row['last_day'] if row else None
+
 def all_time_preset(label, today):
     """[(label, first order day, today)] for a period picker, or [] with no orders yet."""
     first = first_order_day()

@@ -1008,14 +1008,17 @@ def zone_comparison():
 @login_required
 @role_required('admin')
 def daily_revenue():
-    report_date = date.today()
+    # Without a day in the address, open on the latest day with sales, so the
+    # report never starts empty just because nobody ordered today.
+    last_day = db.last_order_day()
+    report_date = last_day or date.today()
     date_input = request.args.get('date', '').strip()
 
     if date_input:
         try:
             report_date = datetime.strptime(date_input, '%Y-%m-%d').date()
         except ValueError:
-            flash(_("Please pick a valid date. Showing today instead."), "error")
+            flash(_("Please pick a valid date. Showing the last day with orders instead."), "error")
 
     rows = []
 
@@ -1064,7 +1067,8 @@ def daily_revenue():
         report_date=report_date,
         previous_day=report_date - timedelta(days=1),
         next_day=report_date + timedelta(days=1),
-        today=date.today()
+        today=date.today(),
+        last_day=last_day
     )
 
 

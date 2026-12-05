@@ -36,6 +36,11 @@
                 <div class="empty-art">{{ icon('bike', 'w-8 h-8', 1.6) }}</div>
                 <p class="font-display text-xl font-bold">{{ _('No deliveries in this period') }}</p>
                 <p class="text-sm text-base-content/55 mt-1">{{ _('Pick a longer period.') }}</p>
+                {# The last preset is "All time" when there are orders (period_presets in routes.py) #}
+                {% set all_time = presets[-1] if presets | length > 4 else none %}
+                {% if all_time and (all_time[1], all_time[2]) != (from_date, to_date) %}
+                <a href="{{ url_for('admin.riders', **{'from': all_time[1].isoformat(), 'to': all_time[2].isoformat()}) }}" class="btn btn-primary btn-sm mt-5">{{ icon('calendar', 'w-4 h-4') }} {{ _('Show all time') }}</a>
+                {% endif %}
             </div>
             {% endif %}
         </section>
