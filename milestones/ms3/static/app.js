@@ -783,16 +783,22 @@
     /* ------------------------------------------------------------------
        22. Instant table filters (admin lists)
        ------------------------------------------------------------------ */
+    // Each group of chips filters on one attribute of the rows: data-filter-key names it
+    // ("type" reads data-type); without one it is data-status.
     var filterState = {};
+    function stateOf(sel) { return filterState[sel] || (filterState[sel] = { q: '', keys: {} }); }
+    function chipKey(chip) { return chip.getAttribute('data-filter-key') || 'status'; }
     function applyFilter(sel) {
         var tbody = $(sel);
         if (!tbody) return;
-        var st = filterState[sel] || { q: '', status: '' };
+        var st = stateOf(sel);
         var shown = 0;
         Array.prototype.forEach.call(tbody.children, function (tr) {
-            var okQ = !st.q || tr.textContent.toLowerCase().indexOf(st.q) !== -1;
-            var okS = !st.status || tr.getAttribute('data-status') === st.status;
-            tr.hidden = !(okQ && okS);
+            var ok = !st.q || tr.textContent.toLowerCase().indexOf(st.q) !== -1;
+            Object.keys(st.keys).forEach(function (k) {
+                if (st.keys[k] && tr.getAttribute('data-' + k) !== st.keys[k]) ok = false;
+            });
+            tr.hidden = !ok;
             if (!tr.hidden) shown++;
         });
         var empty = $('[data-filter-empty="' + sel + '"]');
@@ -801,17 +807,17 @@
     $$('[data-filter-input]').forEach(function (input) {
         var sel = input.getAttribute('data-filter-input');
         input.addEventListener('input', function () {
-            filterState[sel] = filterState[sel] || { q: '', status: '' };
-            filterState[sel].q = input.value.trim().toLowerCase();
+            stateOf(sel).q = input.value.trim().toLowerCase();
             applyFilter(sel);
         });
     });
     $$('[data-filter-chip]').forEach(function (chip) {
         var sel = chip.getAttribute('data-filter-chip');
         chip.addEventListener('click', function () {
-            filterState[sel] = filterState[sel] || { q: '', status: '' };
-            filterState[sel].status = chip.getAttribute('data-value') || '';
+            var key = chipKey(chip);
+            stateOf(sel).keys[key] = chip.getAttribute('data-value') || '';
             $$('[data-filter-chip="' + sel + '"]').forEach(function (c) {
+                if (chipKey(c) !== key) return;
                 var on = c === chip;
                 c.setAttribute('aria-pressed', on ? 'true' : 'false');
                 c.classList.toggle('bg-base-100', on);
