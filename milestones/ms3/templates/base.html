@@ -19,10 +19,10 @@
             } catch (e) {}
         })();
 
-        /* PALETTE PREVIEW (static/palette-cream.css): cream, pistachio and burgundy by day
-           and by night ("cream", the default here) or the navy-and-saffron look ("classic").
-           ?palette=classic or ?palette=cream in the address switches it and remembers it,
-           and so does the pill at the bottom of the page. */
+        /* Colour palette (static/palette-cream.css): cream, pistachio and burgundy
+           ("cream", the default) or navy and saffron ("classic"), each by day and by night.
+           The "Choose theme" menu in the top bar picks one and remembers it; so does
+           ?palette=classic or ?palette=cream in the address. */
         (function () {
             var d = document.documentElement, p = 'cream';
             try {
@@ -32,18 +32,26 @@
                 if (saved === 'cream' || saved === 'classic') p = saved;
             } catch (e) {}
             d.setAttribute('data-palette', p);
-            function paintFavicon() {
+            /* The favicon follows the palette, and the menu marks the palette that is on */
+            function paint() {
+                var now = d.getAttribute('data-palette');
                 var link = document.getElementById('favicon');
-                if (link) link.href = link.getAttribute('data-' + d.getAttribute('data-palette'));
+                if (link) link.href = link.getAttribute('data-' + now);
+                var opts = document.querySelectorAll('[data-palette-set]');
+                for (var i = 0; i < opts.length; i++) opts[i].setAttribute('aria-checked', opts[i].getAttribute('data-palette-set') === now ? 'true' : 'false');
             }
-            document.addEventListener('DOMContentLoaded', paintFavicon);
+            document.addEventListener('DOMContentLoaded', paint);
             document.addEventListener('click', function (e) {
-                if (!e.target.closest || !e.target.closest('[data-palette-toggle]')) return;
-                var next = d.getAttribute('data-palette') === 'cream' ? 'classic' : 'cream';
-                d.classList.add('theme-instant');  /* colours change in one step, as for the theme switch */
+                var opt = e.target.closest && e.target.closest('[data-palette-set]');
+                if (!opt) return;
+                var next = opt.getAttribute('data-palette-set');
+                var menu = opt.closest('details');
+                if (menu) menu.removeAttribute('open');
+                if (next === d.getAttribute('data-palette')) return;
+                d.classList.add('theme-instant');  /* colours change in one step, as for the day/night switch */
                 d.setAttribute('data-palette', next);
                 try { localStorage.setItem('magym-palette', next); } catch (err) {}
-                paintFavicon();
+                paint();
                 requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.remove('theme-instant'); }); });
             });
         })();
@@ -64,7 +72,7 @@
     <link href="{{ url_for('static', filename='build/daisy.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet" />
     {% block head %}{% endblock %}
-    <!-- PALETTE PREVIEW: cream, pistachio and burgundy over the day theme (see the script above) -->
+    <!-- The cream palette over the day and night themes (see the script above) -->
     <link href="{{ url_for('static', filename='palette-cream.css') }}" rel="stylesheet" />
     <link href="{{ url_for('static', filename='build/tailwind.css') }}" rel="stylesheet" />
 </head>
@@ -133,6 +141,27 @@
                 {{ icon('languages', 'w-4 h-4 opacity-70 hidden sm:block') }}
                 <span lang="{{ other_lang.tag }}">{{ other_lang.name }}</span>
             </a>
+
+            {# Choose theme: the colour palette (the script in <head> applies and remembers it).
+               Day and night mode stay on their own switch, next to it. #}
+            <details class="relative" data-menu>
+                <summary class="icon-btn lang-toggle theme-menu-btn cursor-pointer list-none [&::-webkit-details-marker]:hidden" title="{{ _('Choose theme') }}" aria-haspopup="true">
+                    <span class="palette-dots" data-of="cream" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="palette-dots" data-of="classic" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="hidden lg:inline">{{ _('Choose theme') }}</span>
+                    <span class="sr-only lg:hidden">{{ _('Choose theme') }}</span>
+                </summary>
+                <div class="absolute end-0 mt-2 w-[16.5rem] max-w-[calc(100vw-2rem)] panel !rounded-2xl p-2 shadow-xl z-50" role="menu" aria-label="{{ _('Choose theme') }}">
+                    <p class="px-3 pt-1.5 pb-2 text-xs font-bold text-base-content/55">{{ _('Choose theme') }}</p>
+                    {% for key, name, sub in [('cream', _('Cream & pistachio'), _('Warm cream, pistachio and burgundy')), ('classic', _('Navy & saffron'), _('Deep navy, saffron and white'))] %}
+                    <button type="button" role="menuitemradio" aria-checked="false" data-palette-set="{{ key }}" class="palette-option w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-base-200">
+                        <span class="palette-dots" data-of="{{ key }}" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span class="min-w-0 flex-1"><span class="block text-sm font-bold">{{ name }}</span><span class="block text-xs text-base-content/55">{{ sub }}</span></span>
+                        {{ icon('check', 'tick w-4 h-4 flex-none') }}
+                    </button>
+                    {% endfor %}
+                </div>
+            </details>
 
             <button type="button" class="icon-btn theme-toggle relative" data-theme-toggle aria-label="{{ _('Switch between day and night mode') }}">
                 {# app.js swaps this label when the theme changes, using data-day / data-night #}
@@ -269,13 +298,6 @@
 
     {# Translations for the text app.js and roles.js write into the page (JS_TEXT in i18n.py).
        A JSON data block, not code, so editors don't check the {{ }} inside it as JavaScript. #}
-    <!-- PALETTE PREVIEW: switches the colours (a preview, so not translated) -->
-    <button type="button" class="palette-pill" data-palette-toggle title="Preview: switch the colour palette">
-        <span class="sw" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="when-cream">Cream palette <span class="other">&middot; show classic</span></span>
-        <span class="when-classic">Classic palette <span class="other">&middot; show cream</span></span>
-    </button>
-
     {% set js_strings = js_text() %}
     {% if js_strings %}<script type="application/json" id="magym-text">{{ js_strings | tojson }}</script>{% endif %}
     <script src="{{ url_for('static', filename='app.js') }}"></script>

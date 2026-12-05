@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Palette preview: cream, pistachio and burgundy, by day and by night
+   Cream palette: cream, pistachio and burgundy, by day and by night
    --------------------------------------------------------------------------
    A layer over the "magym" (day) and "magym-night" themes in style.css and
    roles.css. It is on while <html> has data-palette="cream", which base.html
@@ -10,11 +10,11 @@
    Night: deep burgundy-black page, cream text, pistachio for actions, and
           burgundy for the big feature panels.
    One rule everywhere:  saffron -> pistachio,  navy -> burgundy.
+   The roles keep a colour of their own, from the same warm family:
+          partner teal -> terracotta,  rider violet -> plum.
 
-   Compare: the palette pill at the bottom of every page, or add
+   Choose: the "Choose theme" menu in the top bar (base.html), or add
    ?palette=classic / ?palette=cream to any address (the choice is remembered).
-   Remove the preview: delete the lines marked PALETTE PREVIEW in base.html
-   and app.js, and this file.
    ========================================================================== */
 
 /* ---------- Day colours ------------------------------------------------- */
@@ -27,6 +27,16 @@ html[data-theme="magym"][data-palette="cream"] {
     --p: 80.02% 0.1008 129.50;  --pc: 28.93% 0.0804 4.62;
     /* Neutral: burgundy (#6B1D33) with cream (#FBF3E6) on it, 10:1 */
     --n: 36.31% 0.1111 7.66;    --nc: 96.69% 0.0192 80.12;
+    /* Secondary (partners): terracotta #B4532A, white on it 5:1, on cream 4.8:1
+       Accent (riders): plum #7A3B69, white on it, on cream 7.7:1 */
+    --s: 55.74% 0.1375 41.94;   --sc: 100% 0 0;
+    --a: 44.97% 0.1064 338.51;  --ac: 100% 0 0;
+    /* Info: dusk blue #4D6A86 (5.6:1), success: deep pistachio #4F7A2B (5.1:1),
+       warning: ochre #C98A1E with brown #3A1A0A (5.4:1), error: raspberry #B3263E (6.4:1) */
+    --in: 51.30% 0.0562 248.10; --inc: 100% 0 0;
+    --su: 53.02% 0.1192 133.22; --suc: 100% 0 0;
+    --wa: 68.03% 0.1356 74.40;  --wac: 26.05% 0.0568 45.56;
+    --er: 50.58% 0.1756 17.42;  --erc: 100% 0 0;
 
     --shadow-color: 345 45% 16%;
     --grid-line: rgba(91, 26, 44, 0.05);
@@ -55,6 +65,14 @@ html[data-theme="magym-night"][data-palette="cream"] {
     --p: 82.76% 0.0996 127.07;  --pc: 22.21% 0.0528 0.03;
     /* Neutral: cream (#EADFCB) with burgundy-black (#2A1419) on it, 13:1 */
     --n: 90.71% 0.0293 82.59;   --nc: 22.45% 0.0368 5.84;
+    /* Secondary: light terracotta #E39A72 (7.5:1 on the page), accent: light plum #D9A0C8 (8:1) */
+    --s: 74.94% 0.1033 49.35;   --sc: 21.61% 0.0421 37.10;
+    --a: 77.16% 0.0853 337.75;  --ac: 22.89% 0.0635 335.51;
+    /* Info #9DB6CF, success #A9CB85, warning #E8B65A, error #F08A96, each with a dark ink (7:1 or more) */
+    --in: 76.57% 0.0453 248.42; --inc: 23.83% 0.0287 249.11;
+    --su: 80.02% 0.1008 129.50; --suc: 28.76% 0.0567 128.71;
+    --wa: 80.38% 0.1238 80.66;  --wac: 24.95% 0.0455 75.44;
+    --er: 74.55% 0.1245 13.01;  --erc: 23.58% 0.0746 15.68;
 
     --shadow-color: 340 60% 3%;
     --grid-line: rgba(242, 232, 218, 0.035);
@@ -141,28 +159,65 @@ html[data-palette="cream"][data-theme] .text-\[\#0B2545\]\/55 { color: rgba(74, 
 html[data-palette="cream"][data-theme] .text-\[\#FFB703\] { color: #B5D38C !important; }
 html[data-palette="cream"][data-theme] .stroke-\[\#FFB703\] { stroke: #B5D38C !important; }
 
-/* ---------- Palette pill (preview only) --------------------------------- */
-.palette-pill {
-    position: fixed; z-index: 55; bottom: 1rem; inset-inline-start: 1rem;
-    display: inline-flex; align-items: center; gap: .6rem; padding: .45rem .85rem .45rem .5rem;
-    border-radius: 999px; font-size: .78rem; font-weight: 700; line-height: 1.2;
-    background: oklch(var(--b1)); color: oklch(var(--bc)); border: 1px solid oklch(var(--b3));
-    box-shadow: 0 14px 30px -14px hsl(var(--shadow-color) / .55);
-    transition: transform .2s cubic-bezier(.2,.8,.2,1);
+/* ---------- Partners (terracotta) and riders (plum) --------------------- */
+html[data-palette="cream"][data-theme] .avatar-dot[data-role="partner"] { color: #3A1208; background: linear-gradient(135deg, #F2B48F, #C9643A); }
+html[data-palette="cream"][data-theme] .avatar-dot[data-role="rider"]   { color: #fff; background: linear-gradient(135deg, #E3B5D6, #8E4A7C); }
+
+html[data-palette="cream"][data-theme] .auth-art[data-role="partner"] { background: linear-gradient(150deg, #4A1A0C 0%, #7A2E16 60%, #A9471F 100%); }
+html[data-palette="cream"][data-theme] .auth-art[data-role="rider"]   { background: linear-gradient(150deg, #2A0D25 0%, #4E1D45 60%, #74386A 100%); }
+html[data-palette="cream"][data-theme] .auth-art[data-role="partner"] .big-icon { background: #F6CDB4; color: #4A1A0C; box-shadow: 0 30px 60px -20px rgba(246, 205, 180, .45); }
+html[data-palette="cream"][data-theme] .auth-art[data-role="rider"] .big-icon   { background: #EBC6E0; color: #2A0D25; box-shadow: 0 30px 60px -20px rgba(235, 198, 224, .45); }
+
+/* The welcome panels on the partner and rider home pages (roles.css) */
+html[data-theme="magym"][data-palette="cream"] .hero-partner { background: radial-gradient(120% 140% at 100% 0%, #C9643A 0%, transparent 55%), linear-gradient(140deg, #3A140A, #6A2814 55%, #93401D); }
+html[data-theme="magym"][data-palette="cream"] .hero-rider   { background: radial-gradient(120% 140% at 100% 0%, #9A5088 0%, transparent 55%), linear-gradient(140deg, #240B20, #46193E 55%, #693261); }
+html[data-theme="magym-night"][data-palette="cream"] .hero-partner { background: radial-gradient(120% 140% at 100% 0%, #7A3219 0%, transparent 55%), linear-gradient(140deg, #1E0C07, #3A170C 60%, #55220F); border: 1px solid #5A2A1A; }
+html[data-theme="magym-night"][data-palette="cream"] .hero-rider   { background: radial-gradient(120% 140% at 100% 0%, #5E2654 0%, transparent 55%), linear-gradient(140deg, #170812, #2E1029 60%, #48193F); border: 1px solid #4A1C40; }
+html[data-palette="cream"][data-theme] .hero-chip.is-good { background: rgba(181, 211, 140, .18); border-color: rgba(181, 211, 140, .5); color: #D7EABD; }
+html[data-palette="cream"][data-theme] .hero-chip.is-wait { background: rgba(251, 243, 230, .12); border-color: rgba(251, 243, 230, .4); color: #FBF3E6; }
+
+/* The rider's shift switch: pistachio when on */
+html[data-palette="cream"][data-theme] .shift-switch .knob { color: #4A1626; }
+html[data-palette="cream"][data-theme] .shift-switch .word-on { color: #2E0F1A; }
+html[data-palette="cream"][data-theme] .shift-switch.is-on { background: #8DB35E; border-color: #B5D38C; box-shadow: 0 0 0 6px rgba(141, 179, 94, .2), 0 14px 30px -12px rgba(141, 179, 94, .8); }
+html[data-palette="cream"][data-theme] .shift-switch.is-on .knob { color: #4F7A2B; }
+html[data-palette="cream"][data-theme] .shift-switch.is-on .knob::before, html[data-palette="cream"][data-theme] .shift-switch.is-on .knob::after { border-color: rgba(181, 211, 140, .9); }
+
+/* Shop and product letter tiles: any hue becomes a warm one (burgundy, rose,
+   terracotta, ochre), so the tiles stay varied but match the palette */
+html[data-palette="cream"][data-theme] .cover {
+    background: radial-gradient(90% 120% at 85% 10%, hsl(calc(var(--hue) * .25 + 345) 70% 78%) 0%, transparent 60%),
+                linear-gradient(135deg, hsl(calc(var(--hue) * .25 + 335) 48% 47%), hsl(calc(var(--hue) * .25 + 320) 52% 30%));
 }
-.palette-pill:hover { transform: translateY(-2px); }
-.palette-pill:active { transform: scale(.96); }
-.palette-pill .sw { display: inline-flex; }
-.palette-pill .sw i { width: 1.05rem; height: 1.05rem; border-radius: 999px; border: 2px solid oklch(var(--b1)); box-shadow: 0 0 0 1px oklch(var(--bc) / .12); }
-.palette-pill .sw i + i { margin-inline-start: -.4rem; }
-.palette-pill .sw i:nth-child(1) { background: #FFFFFF; }
-.palette-pill .sw i:nth-child(2) { background: #FFB703; }
-.palette-pill .sw i:nth-child(3) { background: #0B2545; }
-html[data-palette="cream"] .palette-pill .sw i:nth-child(1) { background: #F5ECDD; }
-html[data-palette="cream"] .palette-pill .sw i:nth-child(2) { background: #B5D38C; }
-html[data-palette="cream"] .palette-pill .sw i:nth-child(3) { background: #6B1D33; }
-.palette-pill .other { font-weight: 600; color: oklch(var(--bc) / .6); }
-/* Room under the footer, so the pill never covers its text at the end of a page */
-.site-footer { padding-bottom: 3.75rem; }
-html:not([data-palette="cream"]) .palette-pill .when-cream, html[data-palette="cream"] .palette-pill .when-classic { display: none; }
-@media print { .palette-pill { display: none !important; } }
+
+/* Role icon tiles and the landing map's partner pin, written straight into templates */
+html[data-palette="cream"][data-theme] .bg-\[\#5EEAD4\], html[data-palette="cream"][data-theme] .bg-\[\#2DD4BF\] { background-color: #F6CDB4 !important; }
+html[data-palette="cream"][data-theme] .text-\[\#053B37\] { color: #4A1A0C !important; }
+html[data-palette="cream"][data-theme] .bg-\[\#C4B5FD\] { background-color: #EBC6E0 !important; }
+html[data-palette="cream"][data-theme] .text-\[\#1E1554\] { color: #2A0D25 !important; }
+html[data-palette="cream"][data-theme] .hero-map circle[fill="#2DD4BF"] { fill: #E39A72; }
+html[data-palette="cream"][data-theme] .hero-map [stroke="#053B37"] { stroke: #4A1626; }
+html[data-palette="cream"][data-theme] .hero-map .zone-b { fill: rgba(227, 154, 114, .08); stroke: rgba(227, 154, 114, .4); }
+html[data-palette="cream"][data-theme] .hero-map .nile { stroke: rgba(157, 182, 207, .2); }
+
+/* ---------- "Choose theme" menu (base.html) ----------------------------- */
+/* Three dots per palette: page, action colour, ink. They show each palette's own
+   colours whichever palette is on, so the menu previews the other one. */
+.palette-dots { display: inline-flex; flex: none; }
+.palette-dots i { width: 1.05rem; height: 1.05rem; border-radius: 999px; border: 2px solid oklch(var(--b1)); box-shadow: 0 0 0 1px oklch(var(--bc) / .14); }
+.palette-dots i + i { margin-inline-start: -.4rem; }
+.palette-dots[data-of="classic"] i:nth-child(1) { background: #FFFFFF; }
+.palette-dots[data-of="classic"] i:nth-child(2) { background: #FFB703; }
+.palette-dots[data-of="classic"] i:nth-child(3) { background: #0B2545; }
+.palette-dots[data-of="cream"] i:nth-child(1) { background: #F5ECDD; }
+.palette-dots[data-of="cream"] i:nth-child(2) { background: #B5D38C; }
+.palette-dots[data-of="cream"] i:nth-child(3) { background: #6B1D33; }
+/* The menu button shows the current palette's dots */
+html:not([data-palette="cream"]) .theme-menu-btn .palette-dots[data-of="cream"],
+html[data-palette="cream"] .theme-menu-btn .palette-dots[data-of="classic"] { display: none; }
+/* A tick beside the palette that is on */
+.palette-option .tick { visibility: hidden; }
+html[data-palette="cream"] .palette-option[data-palette-set="cream"],
+html:not([data-palette="cream"]) .palette-option[data-palette-set="classic"] { background: oklch(var(--p) / .12); }
+html[data-palette="cream"] .palette-option[data-palette-set="cream"] .tick,
+html:not([data-palette="cream"]) .palette-option[data-palette-set="classic"] .tick { visibility: visible; }
