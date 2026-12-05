@@ -1,5 +1,8 @@
 {% extends "base.html" %}
 {% from '_icons.html' import icon %}
+{% import 'customer/_macros.html' as ui with context %}
+{% import '_photos.html' as ph %}
+{% set hues = [32, 12, 172, 205, 262, 338, 150, 45, 290] %}
 {% block title %}{{ _('Customer Home | MAGYM Logistics') }}{% endblock %}
 
 {% block content %}
@@ -56,15 +59,81 @@
         </section>
     </div>
 
-    {% if vouchers_count %}
-    <div class="ticket" style="--cut: 5.5rem" data-reveal>
-        <div class="ticket-stub items-center !p-0 grid place-items-center tone-saffron">{{ icon('ticket', 'w-7 h-7') }}</div>
-        <div class="ticket-body flex flex-wrap items-center justify-between gap-3">
-            <p class="font-semibold">{{ _('You have') }} <span class="font-display text-xl font-extrabold">{{ vouchers_count }}</span> {{ ngettext('voucher you can use at checkout.', 'vouchers you can use at checkout.', vouchers_count) }}</p>
-            <a href="{{ url_for('customer.cart') }}" class="btn btn-sm btn-ghost border border-base-300">{{ _('Open cart') }}</a>
+    <!-- Shops near you: businesses in the zone of the active address that sell something now
+         (Nearby_Businesses_By_Category for every category), open ones and the best rated first -->
+    {% if nearby %}
+    <section>
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4" data-reveal>
+            <div>
+                <h2 class="section-title">{{ _('Shops near you') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('They deliver to %(zone)s. Open ones first.', zone=profile.active_zone | label) }}</p>
+            </div>
+            <a href="{{ url_for('customer.browse') }}" class="btn btn-sm btn-ghost border border-base-300">{{ _('Browse all') }} {{ icon('arrow-right', 'w-4 h-4 rtl:-scale-x-100') }}</a>
         </div>
-    </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-stagger="70">
+            {% for b in nearby %}
+            {% set photo = business_photo(b.business_id) %}
+            <a href="{{ url_for('customer.business_page', business_id=b.business_id) }}" class="near-card panel !rounded-[1.4rem] overflow-hidden flex flex-col">
+                <div class="cover h-32{{ ' has-photo' if photo }}" style="--hue: {{ hues[b.business_id % hues | length] }}">
+                    {{ ph.cover_img(photo) }}
+                    {% if not photo %}<span class="absolute inset-0 grid place-items-center font-display text-5xl font-extrabold text-white/90" aria-hidden="true">{{ b.business_name[:1] | upper }}</span>{% endif %}
+                    <span class="near-badge absolute start-3 top-3">{{ ui.open_badge(b.is_open_now, b.opening_hour, b.closing_hour) }}</span>
+                    <span class="absolute end-3 bottom-3 chip !bg-white/90 !border-0 !text-[#0B2545]">{{ icon('timer', 'w-3.5 h-3.5') }}{{ _('~%(expected_delivery_time)s min', expected_delivery_time=b.expected_delivery_time) }}</span>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="font-display text-lg font-bold tracking-tight truncate">{{ b.business_name }}</p>
+                        <div class="mt-1">{{ ui.stars(b.avg_rating, b.ratings_count) }}</div>
+                    </div>
+                    <span class="near-go flex-none">{{ icon('arrow-right', 'w-4 h-4 rtl:-scale-x-100') }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
     {% endif %}
+
+    <!-- Your vouchers (h_MyVouchers): unused and not expired, soonest to expire first.
+         They are picked at checkout, so this shows what each one is worth and until when. -->
+    <section id="vouchers" class="scroll-mt-28">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-4" data-reveal>
+            <div>
+                <h2 class="section-title">{{ _('Your vouchers') }}</h2>
+                <p class="text-sm text-base-content/60 mt-1">{{ _('Pick one at checkout and it comes off your order.') }}</p>
+            </div>
+            {% if vouchers %}<a href="{{ url_for('customer.cart') }}" class="btn btn-sm btn-ghost border border-base-300">{{ _('Use one now') }} {{ icon('arrow-right', 'w-4 h-4 rtl:-scale-x-100') }}</a>{% endif %}
+        </div>
+        {% if vouchers %}
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" data-stagger="80">
+            {% for v in vouchers %}
+            <article class="ticket voucher-card{{ ' ticket-hero' if loop.first }}" style="--cut: 7.25rem">
+                <div class="ticket-stub items-center text-center gap-1">
+                    <span class="voucher-off tabular">{{ v.off }}</span>
+                    <span class="text-[.7rem] font-extrabold uppercase tracking-wider opacity-70">{{ _('off') }}</span>
+                </div>
+                <div class="ticket-body">
+                    <p class="text-xs font-semibold opacity-65">{{ _('Promo code') }}</p>
+                    <p class="voucher-code" dir="ltr">{{ v.promo_code }}</p>
+                    <p class="text-xs font-semibold mt-2.5 flex items-center gap-1.5 {{ 'voucher-soon' if v.days_left is not none and v.days_left <= 7 else 'opacity-65' }}">
+                        {{ icon('calendar', 'w-3.5 h-3.5') }}
+                        {% if v.days_left == 0 %}{{ _('Expires today') }}
+                        {% elif v.days_left is not none and v.days_left <= 7 %}{{ ngettext('Expires tomorrow', 'Expires in %(num)s days', v.days_left) }}
+                        {% else %}{{ _('Expires %(date)s', date=v.expiry_date | dt('%d %b %Y')) }}{% endif %}
+                    </p>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="panel flex items-center gap-4 p-5" data-reveal>
+            <span class="w-12 h-12 rounded-2xl grid place-items-center flex-none tone-saffron">{{ icon('ticket', 'w-6 h-6') }}</span>
+            <div>
+                <p class="font-bold">{{ _('No vouchers right now') }}</p>
+                <p class="text-sm text-base-content/60">{{ _('When you get a voucher, it shows up here until you use it.') }}</p>
+            </div>
+        </div>
+        {% endif %}
+    </section>
 
     <!-- 3.6: browsing, favorites and orders -->
     <section>

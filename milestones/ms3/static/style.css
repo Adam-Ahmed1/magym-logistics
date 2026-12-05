@@ -392,6 +392,28 @@ html[data-theme="magym-night"] .jstep.current .jnode { color: oklch(var(--p)); }
 .ticket-body { flex: 1; padding: 1.1rem 1.25rem; min-width: 0; }
 .ticket-hero { background: linear-gradient(135deg, #FFB703, #FF9F1C); border: 0; color: #0B2545; }
 .ticket-hero .ticket-stub { border-inline-end-color: rgba(11,37,69,.25); }
+/* In Arabic the stub is on the right, so the notches move with it */
+[dir="rtl"] .ticket {
+    -webkit-mask: radial-gradient(var(--notch) at calc(100% - var(--cut, 34%)) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(var(--notch) at calc(100% - var(--cut, 34%)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    mask: radial-gradient(var(--notch) at calc(100% - var(--cut, 34%)) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(var(--notch) at calc(100% - var(--cut, 34%)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+
+/* Vouchers on the customer home page: the value on the stub, the code in a dashed box */
+.voucher-off { font-family: var(--font-display); font-size: 1.55rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; overflow-wrap: anywhere; }
+.voucher-code { display: inline-block; margin-top: .35rem; padding: .3rem .65rem; border-radius: .6rem; border: 1.5px dashed currentColor;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1.02rem; font-weight: 800; letter-spacing: .12em; }
+.voucher-card:not(.ticket-hero) .voucher-code { border-color: oklch(var(--bc) / .3); background: oklch(var(--b2)); }
+.voucher-soon { color: oklch(var(--er)); }
+.ticket-hero .voucher-soon { color: inherit; opacity: 1; }
+
+/* Shops near you (customer home): the photo leans in and the arrow moves on hover */
+.near-card { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+.near-card:hover { transform: translateY(-3px); box-shadow: 0 26px 40px -28px hsl(var(--shadow-color) / .7); }
+.near-card:hover .cover-photo { transform: scale(1.06); }
+.near-card .near-badge > * { background: rgba(255, 255, 255, .92); border-color: transparent; color: #1E3A12; }
+.near-card .near-badge > .chip-error, .near-card .near-badge > .chip-warning { color: #7A1A2A; }
+.near-card .near-go { width: 2.25rem; height: 2.25rem; border-radius: .8rem; display: grid; place-items: center; background: oklch(var(--b2)); border: 1px solid oklch(var(--b3)); transition: transform .3s, background-color .3s; }
+.near-card:hover .near-go { background: oklch(var(--p)); color: oklch(var(--pc)); transform: translateX(calc(3px * var(--flip))); }
+
 
 /* ---------- Credit cards ----------------------------------------------- */
 .ccard { --hue: 220; position: relative; aspect-ratio: 1.586; border-radius: 1.3rem; padding: 1.35rem 1.5rem; color: #fff; overflow: hidden; isolation: isolate; transform-style: preserve-3d; transition: transform .25s ease-out, box-shadow .3s;

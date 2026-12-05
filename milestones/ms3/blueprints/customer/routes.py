@@ -14,7 +14,7 @@
 #
 # Section 3.6 (browsing, favorites, orders, feedback) lives in browse_routes.py.
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from flask import (current_app, flash, g, get_flashed_messages, jsonify, redirect,
@@ -244,7 +244,8 @@ def home():
     profile = None
     cart_count = 0
     cards_count = 0
-    vouchers_count = 0
+    vouchers = []
+    nearby = []
 
     try:
         profile = _profile()
@@ -253,18 +254,70 @@ def home():
             if cart_id:
                 cart_count = sum(int(i['quantity']) for i in db.call_tvf('h_CartItems', [cart_id]))
         cards_count = len(db.call_tvf('h_MyCards', [cid()]))
-        vouchers_count = len(db.call_tvf('h_MyVouchers', [cid()]))
+        vouchers = _my_vouchers()
     except Exception as e:
         print(f"Error loading customer home: {e}")
         flash(_("We could not load your account details right now. Please try again in a moment."), "error")
+
+    if profile and profile.get('active_address_id'):
+        try:
+            nearby = _nearby_businesses(profile['active_address_id'])
+        except Exception as e:
+            print(f"Error loading the businesses near the customer: {e}")
 
     return render_template(
         'customer/home.html',
         profile=profile,
         cart_count=cart_count,
         cards_count=cards_count,
-        vouchers_count=vouchers_count,
+        vouchers=vouchers,
+        vouchers_count=len(vouchers),
+        nearby=nearby,
     )
+
+
+def _my_vouchers():
+    """The customer's unused, unexpired vouchers (h_MyVouchers), soonest to expire
+    first, each with how much it takes off and how many days it has left."""
+    today = date.today()
+    vouchers = db.call_tvf('h_MyVouchers', [cid()])
+    for v in vouchers:
+        if v['is_percentage']:
+            v['off'] = _('%(amount)s%%', amount=f"{_money(v['amount']).normalize():f}")
+        else:
+            v['off'] = _egp(v['amount'])
+        expiry = v['expiry_date']
+        expiry = expiry.date() if isinstance(expiry, datetime) else expiry
+        v['days_left'] = (expiry - today).days if expiry else None
+    vouchers.sort(key=lambda v: (v['days_left'] is None, v['days_left'] or 0))
+    return vouchers
+
+
+# Shops near you on the home page: at most this many, open ones and the best rated first
+NEARBY_LIMIT = 6
+
+
+def _nearby_businesses(address_id):
+    """Active businesses in the zone of the customer's active address that sell
+    something now: Nearby_Businesses_By_Category (4.6) for every product category,
+    keeping the ones in the same zone, with their rating and opening hours."""
+    rows = db.query_all(
+        """
+        SELECT x.business_id, x.business_name, x.zone_name,
+               r.avg_rating, r.ratings_count,
+               d.description, d.is_open_now, d.opening_hour, d.closing_hour,
+               d.expected_delivery_time
+        FROM (SELECT DISTINCT n.business_id, n.business_name, n.zone_name
+              FROM dbo.h_ProductCategories c
+              CROSS APPLY dbo.Nearby_Businesses_By_Category(?, c.category) n
+              WHERE n.same_zone = 1) x
+        LEFT JOIN dbo.BusinessRatingsSummary r ON r.business_id = x.business_id
+        CROSS APPLY dbo.h_BusinessDetails(x.business_id) d
+        ORDER BY d.is_open_now DESC, r.avg_rating DESC, x.business_id
+        """,
+        [address_id]
+    )
+    return rows[:NEARBY_LIMIT]
 
 
 # ==================================================
