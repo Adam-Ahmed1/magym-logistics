@@ -688,10 +688,18 @@ def customer_blacklist():
             "error"
         )
 
+    admin_names = {}
+    try:
+        admin_names = {a['admin_id']: a['admin_name'] for a in db.query_all(
+            "SELECT admin_id, admin_name FROM dbo.h_AdminList")}
+    except Exception as e:
+        print(f"Error loading admin names: {e}")
+
     return render_template(
         'customer_blacklist.html',
         customers=customers,
-        blacklisted_customers=blacklisted_customers
+        blacklisted_customers=blacklisted_customers,
+        admin_names=admin_names
     )
 
 

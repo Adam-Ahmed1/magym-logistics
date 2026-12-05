@@ -78,7 +78,7 @@
                             {% if customer.admin_id == session.get('user_id') %}
                                 <span class="chip chip-primary">{{ icon('user', 'w-3.5 h-3.5') }}{{ _('You') }}</span>
                             {% else %}
-                                <span class="id-pill">{{ _('Admin #%(admin_id)s', admin_id=customer.admin_id) }}</span>
+                                <span class="id-pill">{{ admin_names.get(customer.admin_id) or _('Admin #%(admin_id)s', admin_id=customer.admin_id) }}</span>
                             {% endif %}
                         </td>
                         <td>
