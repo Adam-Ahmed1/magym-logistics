@@ -49,6 +49,9 @@
 /* ---------- Messages --------------------------------------------------- */
 .assist-log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: .6rem; overscroll-behavior: contain; }
 .assist-msg { max-width: 88%; padding: .65rem .9rem; border-radius: 1.1rem; font-size: .9rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+/* Words run in their own language's direction: English typed on the Arabic page (or a message
+   from before a language switch) reads left to right, and the other way round */
+.assist-msg, .assist-msg p, .assist-msg dt, .assist-msg dd { unicode-bidi: plaintext; }
 .assist-msg.from-bot { align-self: flex-start; background: oklch(var(--b2)); border: 1px solid oklch(var(--b3) / .8); border-end-start-radius: .35rem; }
 .assist-msg.from-me { align-self: flex-end; background: oklch(var(--p)); color: oklch(var(--pc)); border-end-end-radius: .35rem; font-weight: 600; }
 .assist-msg.is-good { background: oklch(var(--su) / .12); border-color: oklch(var(--su) / .35); }

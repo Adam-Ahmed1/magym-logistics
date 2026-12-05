@@ -33,8 +33,11 @@
         vouchers: root.getAttribute('data-vouchers-url'),
         shops: root.getAttribute('data-shops-url')
     };
-    // The conversation survives page loads in this tab, per customer and language
-    var KEY = 'magym-assist:' + root.getAttribute('data-user') + ':' + root.getAttribute('data-lang');
+    // The conversation survives page loads in this tab, per customer. It is one chat in both
+    // languages: switching language carries on the same chat, and each message keeps the
+    // language it was written in (see draw).
+    var LANG = root.getAttribute('data-lang');
+    var KEY = 'magym-assist:' + root.getAttribute('data-user');
     var MAX_SAVED = 80;
 
     var fab = root.querySelector('[data-assist-open]');
@@ -111,6 +114,13 @@
             node.appendChild(dl);
         }
         if (!node) return;
+        // A message from before a language switch stays in its own language. Its words then
+        // run in that language's direction (assist-msg uses unicode-bidi: plaintext), and a
+        // card is laid out in it too; a bubble keeps the page's side and corner.
+        if (m.lang && m.lang !== LANG) {
+            node.lang = m.lang;
+            if (m.kind === 'cards') node.dir = m.lang.indexOf('ar') === 0 ? 'rtl' : 'ltr';
+        }
         if (fresh) node.classList.add('assist-new');
         log.appendChild(node);
         if (fresh) {
@@ -124,6 +134,7 @@
     }
 
     function add(m) {
+        m.lang = LANG;
         messages.push(m);
         draw(m, true);
         scrollDown();
